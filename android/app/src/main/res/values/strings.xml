@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tịnh Liên Bồ Đề</string>
+    <string name="title_activity_main">Tịnh Liên Bồ Đề</string>
+    <string name="package_name">vn.tinhlienbode.app</string>
+    <string name="custom_url_scheme">vn.tinhlienbode.app</string>
+</resources>

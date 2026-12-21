@@ -1,0 +1,105 @@
+// Kho trạng thái toàn cục: lưu bền vào localStorage (WebView Android & trình duyệt đều hỗ trợ).
+import { useSyncExternalStore } from 'react';
+
+const KEY = 'tlbd.state.v1';
+
+export const dateKey = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const freshToday = () => ({ date: dateKey(), nianfo: 0, meditationMin: 0, sutras: 0, leaves: 0, gilded: 0 });
+
+export const DAILY_GOALS = { meditation: 30, sutras: 3 };
+
+export function initialState() {
+  return {
+    version: 1,
+    theme: 'system', // 'light' | 'dark' | 'system'
+    today: freshToday(),
+    nianfo: { count: 0, total: 0, name: 'Nam Mô A Di Đà Phật', goal: 1080, dedicated: 0, sound: true, bell: true, vibrate: true },
+    meditation: { duration: 20, sounds: ['bell'], totalMinutes: 0, sessions: 0 },
+    sutra: { reads: {} },
+    reader: { fontScale: 1, autoScroll: false, mokugyo: false },
+    gild: { gilded: 0, donated: 0, leaves: 0, goldFound: 0, vow: '', dedicated: 0, spots: [] },
+    sweep: { level: 'Chậm rãi', music: true, sessions: 0, totalLeaves: 0, bestTime: null },
+    notices: { readOn: null },
+  };
+}
+
+function deepMerge(base, saved) {
+  if (Array.isArray(base)) return Array.isArray(saved) ? saved : base;
+  if (base && typeof base === 'object') {
+    const out = { ...base };
+    if (saved && typeof saved === 'object') {
+      for (const k of Object.keys(saved)) out[k] = k in base ? deepMerge(base[k], saved[k]) : saved[k];
+    }
+    return out;
+  }
+  return saved === undefined || saved === null ? base : saved;
+}
+
+function load() {
+  const base = initialState();
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const s = deepMerge(base, JSON.parse(raw));
+      // Sang ngày mới: đặt lại bộ đếm trong ngày
+      if (s.today.date !== base.today.date) s.today = base.today;
+      return s;
+    }
+  } catch (e) {
+    /* localStorage bị chặn hoặc dữ liệu hỏng → dùng trạng thái mặc định */
+  }
+  return base;
+}
+
+export function createStore(initial, { persistKey } = {}) {
+  let state = initial;
+  if (persistKey) {
+    try {
+      const raw = localStorage.getItem(persistKey);
+      if (raw) state = deepMerge(initial, JSON.parse(raw));
+    } catch (e) {
+      /* bỏ qua */
+    }
+  }
+  const listeners = new Set();
+  const notify = () => listeners.forEach((l) => l());
+  const persist = () => {
+    if (!persistKey) return;
+    try {
+      localStorage.setItem(persistKey, JSON.stringify(state));
+    } catch (e) {
+      /* bộ nhớ đầy: bỏ qua */
+    }
+  };
+  const set = (patch) => {
+    state = typeof patch === 'function' ? patch(state) : { ...state, ...patch };
+    persist();
+    notify();
+  };
+  const update = (key, patch) =>
+    set((s) => ({ ...s, [key]: { ...s[key], ...(typeof patch === 'function' ? patch(s[key]) : patch) } }));
+  const subscribe = (l) => {
+    listeners.add(l);
+    return () => listeners.delete(l);
+  };
+  const use = (selector = (s) => s) => useSyncExternalStore(subscribe, () => selector(state));
+  return { get: () => state, set, update, use, subscribe };
+}
+
+export const store = createStore(load(), { persistKey: KEY });
+
+/** Đảm bảo bộ đếm trong ngày thuộc về hôm nay (gọi khi ứng dụng trở lại tiền cảnh). */
+export function rollToday() {
+  const today = dateKey();
+  if (store.get().today.date !== today) store.set({ today: freshToday() });
+}
+
+export const useStore = store.use;
+
+/** Mức lá vàng tâm thành nhặt được khi quét một lá đa (tỉ lệ 1/4). */
+export const GOLD_LEAF_RATE = 0.25;
+
+/** Số lá vàng để dát trọn một tôn tượng. */
+export const GILD_TOTAL = 108;

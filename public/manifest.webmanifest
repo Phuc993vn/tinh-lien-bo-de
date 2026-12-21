@@ -1,0 +1,17 @@
+{
+  "name": "Tịnh Liên Bồ Đề – Tu tập & Tĩnh tâm",
+  "short_name": "Tịnh Liên",
+  "description": "Ứng dụng tu tập Phật giáo: Niệm Phật, Thiền Định, Tụng Kinh, Lịch Trai, Dát Vàng Tượng Phật, Quét Lá Đa.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF6F0",
+  "theme_color": "#C8A252",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

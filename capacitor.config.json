@@ -1,0 +1,22 @@
+{
+  "appId": "vn.tinhlienbode.app",
+  "appName": "Tịnh Liên Bồ Đề",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#FAF6F0",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 500,
+      "launchAutoHide": false,
+      "launchFadeOutDuration": 300,
+      "backgroundColor": "#FAF6F0",
+      "showSpinner": false
+    }
+  }
+}
