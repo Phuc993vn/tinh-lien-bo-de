@@ -1,6 +1,9 @@
 // Khung ứng dụng: trên máy tính giả lập viền iPhone, trên điện thoại chiếm toàn màn hình.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { BatteryFull, Signal, Wifi } from 'lucide-react';
+import { registerBack } from '../lib/back';
+import { hideNativeSplash } from '../lib/nativeSplash';
 
 function useFramed() {
   const [framed, setFramed] = useState(false);
@@ -27,33 +30,120 @@ function StatusBar() {
   );
 }
 
-/** Màn hình chào: logo trên nền đen đúng như thiết kế logo gốc. */
+const VIDEO = `${import.meta.env.BASE_URL}video/mo-dau.mp4`;
+const POSTER = `${import.meta.env.BASE_URL}video/mo-dau-poster.jpg`;
+const LOGO = `${import.meta.env.BASE_URL}logo/splash.jpg`;
+
+/**
+ * Đoạn mở đầu khi vào app: chiếu video (public/video/mo-dau.mp4) rồi mờ dần vào giao diện.
+ * - Trong lúc chờ video tải: hiện logo trên nền đen.
+ * - Chạm bất kỳ đâu hoặc bấm "Bỏ qua" để vào thẳng app; nút Back của Android cũng bỏ qua.
+ * - Nếu video không phát được: trở về màn hình chào logo như cũ.
+ */
 export function Splash() {
-  const [phase, setPhase] = useState('in'); // in → out → gone
-  // Màn hình chờ gốc của Android đã hiện trong lúc tải: phần web chỉ hiện bù cho đủ ~1.9 giây
-  const [hold] = useState(() => Math.min(Math.max(1900 - Math.round(performance.now()), 500), 1900));
+  const videoRef = useRef(null);
+  const abandoned = useRef(false);
+  const [phase, setPhase] = useState('logo'); // logo → video → out → gone
+
+  const finish = useCallback(() => {
+    videoRef.current?.pause();
+    setPhase((p) => (p === 'out' || p === 'gone' ? p : 'out'));
+  }, []);
+
   useEffect(() => {
-    const a = setTimeout(() => setPhase('out'), hold);
-    const b = setTimeout(() => setPhase('gone'), hold + 550);
-    return () => {
-      clearTimeout(a);
-      clearTimeout(b);
+    if (phase !== 'out') return undefined;
+    const t = setTimeout(() => setPhase('gone'), 750);
+    return () => clearTimeout(t);
+  }, [phase]);
+
+  // Nút Back của Android khi đang chiếu → bỏ qua
+  useEffect(() => registerBack(finish), [finish]);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return undefined;
+    let alive = true;
+    const fallback = () => {
+      if (!alive || abandoned.current) return;
+      abandoned.current = true;
+      v.pause();
+      hideNativeSplash();
+      setPhase('logo');
+      setTimeout(() => alive && finish(), 1500);
     };
-  }, [hold]);
+    // Quá 4 giây mà vẫn chưa phát được thì không chờ nữa
+    const guard = setTimeout(() => {
+      if (v.paused) fallback();
+    }, 4000);
+
+    const play = async () => {
+      // Trên web phải tắt tiếng mới được tự phát; trong app Android thì có tiếng
+      v.muted = !Capacitor.isNativePlatform();
+      try {
+        await v.play();
+      } catch {
+        v.muted = true;
+        try {
+          await v.play();
+        } catch {
+          fallback();
+        }
+      }
+    };
+    const onPlaying = () => {
+      if (abandoned.current || !alive) return;
+      clearTimeout(guard);
+      hideNativeSplash();
+      setPhase('video');
+    };
+    const onEnded = () => finish();
+    const onCanPlay = () => play();
+    v.addEventListener('playing', onPlaying);
+    v.addEventListener('ended', onEnded);
+    v.addEventListener('error', fallback);
+    v.addEventListener('canplay', onCanPlay);
+    if (v.readyState >= 3) play();
+    return () => {
+      alive = false;
+      clearTimeout(guard);
+      v.removeEventListener('playing', onPlaying);
+      v.removeEventListener('ended', onEnded);
+      v.removeEventListener('error', fallback);
+      v.removeEventListener('canplay', onCanPlay);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   if (phase === 'gone') return null;
   return (
     <div
-      className="absolute inset-0 z-[90] flex items-center justify-center overflow-hidden bg-[#070605] transition-opacity duration-500"
+      className="absolute inset-0 z-[90] overflow-hidden bg-[#070605] transition-opacity duration-700"
       style={{ opacity: phase === 'out' ? 0 : 1 }}
-      aria-hidden="true"
+      role="button"
+      tabIndex={-1}
+      aria-label="Video mở đầu – chạm để bỏ qua"
+      onClick={finish}
     >
-      <img
-        src={`${import.meta.env.BASE_URL}logo/splash.jpg`}
-        alt=""
-        draggable={false}
-        className="w-full max-w-[520px] select-none object-contain"
-        style={{ opacity: phase === 'in' ? 1 : 0.4, transition: 'opacity 0.5s ease' }}
+      {/* nền mờ lấy từ khung hình đầu */}
+      <img src={POSTER} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover blur-3xl brightness-[0.42]" />
+      {/* logo hiện trong lúc chờ video */}
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-500" style={{ opacity: phase === 'logo' ? 1 : 0 }}>
+        <img src={LOGO} alt="" draggable={false} className="w-full max-w-[520px] select-none object-contain" />
+      </div>
+      <video
+        ref={videoRef}
+        src={VIDEO}
+        poster={POSTER}
+        playsInline
+        preload="auto"
+        className="pointer-events-none absolute inset-x-0 top-1/2 w-full -translate-y-1/2 transition-opacity duration-500"
+        style={{ opacity: phase === 'video' ? 1 : 0 }}
       />
+      {phase === 'video' && (
+        <span className="absolute bottom-[calc(26px+env(safe-area-inset-bottom,0px))] right-[18px] rounded-full bg-black/40 px-4 py-[7px] text-[13px] font-medium leading-none text-white/90">
+          Bỏ qua
+        </span>
+      )}
     </div>
   );
 }

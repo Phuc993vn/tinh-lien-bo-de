@@ -16,6 +16,7 @@ import { TABS, go, useRoute } from './lib/router';
 import { rollToday, useStore } from './lib/store';
 import { setAmbience } from './lib/audio';
 import { fireBack } from './lib/back';
+import { hideNativeSplash } from './lib/nativeSplash';
 import { SWEEP_LEVELS } from './data/content';
 import { session, startWatcher } from './lib/meditationSession';
 
@@ -95,28 +96,12 @@ export default function App() {
     startWatcher();
   }, []);
 
-  // Android: màn hình chờ gốc giữ nguyên cho đến khi giao diện web vẽ xong màn hình chào
+  // Android: màn hình chờ gốc được đóng đúng lúc video mở đầu bắt đầu (xem components/AppShell.jsx);
+  // hẹn giờ này chỉ là lưới an toàn phòng khi video không tải được
   useEffect(() => {
     if (!native) return undefined;
-    let alive = true;
-    let raf = 0;
-    (async () => {
-      try {
-        const { SplashScreen } = await import('@capacitor/splash-screen');
-        // chờ hai khung hình để logo trên web kịp hiển thị trước khi màn hình chờ gốc mờ dần
-        raf = requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            if (alive) SplashScreen.hide().catch(() => {});
-          })
-        );
-      } catch (e) {
-        /* không có plugin */
-      }
-    })();
-    return () => {
-      alive = false;
-      cancelAnimationFrame(raf);
-    };
+    const t = setTimeout(hideNativeSplash, 6000);
+    return () => clearTimeout(t);
   }, []);
 
   // Nút Back của Android

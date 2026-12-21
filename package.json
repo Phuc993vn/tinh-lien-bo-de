@@ -10,7 +10,7 @@
     "preview": "vite preview --host",
     "check": "node scripts/check-syntax.mjs",
     "icons": "node scripts/make-logo.mjs",
-    "assets": "node scripts/make-logo.mjs && capacitor-assets generate --android",
+    "assets": "node scripts/make-logo.mjs && capacitor-assets generate --android && node scripts/shrink-splash.mjs",
     "cap:sync": "npm run build && cap sync android",
     "apk": "node scripts/build-apk.mjs",
     "apk:debug": "node scripts/build-apk.mjs --debug"

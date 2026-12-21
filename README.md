@@ -38,7 +38,7 @@ Một mã nguồn React duy nhất chạy ở hai nơi:
 | **Dát Vàng Tượng Phật** | Thỉnh lá vàng & dát vàng, chạm/vuốt trực tiếp lên tượng, *Độ trang nghiêm* 0% → 100% (108 lá), *Phát nguyện / Khấn nguyện*, *Hồi Hướng Công Đức* |
 | **Quét Lá Đa – Tĩnh Tâm** | Vuốt để điều khiển chổi tre quét lá đa rụng, đồng hồ thời gian tĩnh tâm, **tỉ lệ nhặt được lá vàng tâm thành** (dùng để dát vàng), nhạc thiền, mức độ, *Hoàn Thành Công Quả* |
 
-Kèm theo: **Chế độ Sáng / Đêm**, màn hình chào (splash) với logo, thanh điều hướng 5 tab cố định, viền iPhone giả lập khi xem trên máy tính, toàn bộ trạng thái được lưu lại (localStorage).
+Kèm theo: **Video mở đầu khi vào app** (chiếu `public/video/mo-dau.mp4` rồi mờ dần vào giao diện; chạm màn hình hoặc bấm **Bỏ qua** để vào thẳng), **Chế độ Sáng / Đêm** (chuyển trong bảng Thông báo), thanh điều hướng 5 tab cố định, viền iPhone giả lập khi xem trên máy tính, toàn bộ trạng thái được lưu lại (localStorage).
 
 > 🔗 **Luật chơi lá vàng:** khi quét lá đa, trung bình cứ 4 lá lại nhặt được 1 *lá vàng tâm thành*. Lá vàng này là "tiền tệ" duy nhất để dát lên tôn tượng – muốn dát vàng thì phải quét lá cho tâm thanh thản trước.
 
@@ -115,7 +115,7 @@ src/
   data/                   content.js (lời Phật dạy, danh hiệu, kệ, mức độ), sutras.js (kinh văn),
                           lunarData.js (bảng dữ liệu âm lịch)
   index.css               token màu, font, hoạt ảnh
-public/                   icon, manifest, font nhúng ( chạy offline )
+public/                   icon, manifest, font nhúng ( chạy offline ), video mở đầu (video/)
 assets/                   logo gốc (logo-nguon.png) và các ảnh nguồn để sinh icon / splash
 android/                  dự án Android (Capacitor)
 scripts/                  make-logo.mjs, fetch-fonts.mjs, check-syntax.mjs, build-apk.mjs
