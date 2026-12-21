@@ -46,7 +46,7 @@ Kèm theo: **Chế độ Sáng / Đêm**, màn hình chào (splash) với logo, 
 
 ## 🚀 Chạy dự án
 
-Yêu cầu: **Node.js 20+**
+Yêu cầu: **Node.js 24+** (Capacitor 9 yêu cầu)
 
 ```bash
 npm install
