@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import AppShell, { Splash } from './components/AppShell';
-import BottomNav from './components/BottomNav';
+import BottomNav, { TuVienNav } from './components/BottomNav';
+import { AccountSheet, NoticesSheet, TuVienSheet } from './components/Sheets';
 import HomeScreen from './screens/Home';
 import NianFoScreen from './screens/NianFo';
 import MeditationScreen from './screens/Meditation';
@@ -44,6 +45,8 @@ export default function App() {
   const sweepLevel = useStore((s) => s.sweep.level);
   const medStatus = session.use((s) => s.status);
   const { tab, sub, param, nav } = parseRoute(route);
+  const [sheet, setSheet] = useState(null);
+  const tuVien = sub === 'gild' || sub === 'sweep';
 
   // Chế độ Sáng / Đêm
   useEffect(() => {
@@ -178,9 +181,16 @@ export default function App() {
           </div>
         )}
       </main>
-      <BottomNav active={nav} replace={!!sub} />
+      {tuVien ? (
+        <TuVienNav onPlus={() => setSheet('tuvien')} onBell={() => setSheet('notices')} onUser={() => setSheet('account')} />
+      ) : (
+        <BottomNav active={nav} replace={!!sub} />
+      )}
       <ToastHost />
       <div id="app-overlay" className="pointer-events-none absolute inset-0 z-[55]" />
+      <TuVienSheet open={sheet === 'tuvien'} onClose={() => setSheet(null)} />
+      <AccountSheet open={sheet === 'account'} onClose={() => setSheet(null)} />
+      <NoticesSheet open={sheet === 'notices'} onClose={() => setSheet(null)} />
       <Splash />
     </AppShell>
   );

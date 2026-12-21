@@ -1,20 +1,39 @@
-// Niệm Phật & Lần Chuỗi
+// Niệm Phật & Lần Chuỗi – bố cục, cỡ chữ, khoảng cách theo đúng ảnh mẫu 1.
 import { useRef, useState } from 'react';
-import { Bell, Check, ChevronDown, Pencil, Vibrate } from 'lucide-react';
-import { MokugyoIcon } from '../components/Icons';
-import { Modal, fmt } from '../components/ui';
+import { Check, ChevronDown } from 'lucide-react';
+import { Modal, ScreenHeading, fmt } from '../components/ui';
 import { store, useStore } from '../lib/store';
 import { BUDDHA_NAMES, GOAL_PRESETS, HOI_HUONG_KE } from '../data/content';
 import { playBell, playMokugyo } from '../lib/audio';
 import { vibrate } from '../lib/haptics';
 import { toast } from '../lib/toast';
 
-const BEADS = 48; // số hạt vẽ trên vòng (gồm hạt đầu có tua)
-const STEP = 360 / BEADS;
-const CX = 150;
-const CY = 142;
-const R = 120;
-const MOTHER_ANGLE = 36; // hạt đầu (có tua) ở phía dưới bên phải
+const SLOTS = 32; // số vị trí hạt trên vòng (gồm hạt đầu mang tua)
+const STEP = 360 / SLOTS;
+const MOTHER = 12; // vị trí hạt đầu: 135° theo chiều kim đồng hồ (phía dưới bên phải)
+const CX = 160;
+const CY = 158;
+const R = 140;
+const ANG = (i) => ((i * STEP * Math.PI) / 180);
+
+const CARD = 'border border-[#efe6d6] bg-card shadow-[0_2px_10px_rgba(74,59,50,0.05)] dark:border-line';
+
+function SpeakerIcon({ size = 17 }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+      <path d="M3.5 9.2h3.6L12 5.1v13.8l-4.9-4.1H3.5z" fill="#C9A24F" stroke="#C9A24F" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M15.2 9a4.4 4.4 0 0 1 0 6M18 6.6a8 8 0 0 1 0 10.8" fill="none" stroke="#C9A24F" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+function BellIcon({ size = 17 }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+      <path d="M12 3a6 6 0 0 0-6 6v3.6c0 .7-.3 1.4-.8 1.9L4 15.7c-.6.6-.2 1.6.6 1.6h14.8c.8 0 1.2-1 .6-1.6l-1.2-1.2a2.7 2.7 0 0 1-.8-1.9V9a6 6 0 0 0-6-6z" fill="#C9A24F" stroke="#C9A24F" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M10 19.6a2.1 2.1 0 0 0 4 0" fill="none" stroke="#C9A24F" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export default function NianFoScreen() {
   const nianfo = useStore((s) => s.nianfo);
@@ -29,10 +48,11 @@ export default function NianFoScreen() {
   const seq = useRef(0);
 
   const pct = Math.min(nianfo.count / nianfo.goal, 1);
-  const arcLen = 2 * Math.PI * 98;
+  const arcLen = 2 * Math.PI * 90;
+  const mx = CX + R * Math.sin(ANG(MOTHER));
+  const my = CY - R * Math.cos(ANG(MOTHER));
 
   const count = (e) => {
-    // Thêm 1 câu niệm
     store.set((s) => ({
       ...s,
       nianfo: { ...s.nianfo, count: s.nianfo.count + 1, total: s.nianfo.total + 1 },
@@ -41,9 +61,8 @@ export default function NianFoScreen() {
     setSpin((v) => v + STEP);
     setBump((v) => v + 1);
     if (nianfo.sound) playMokugyo();
-    if (nianfo.vibrate) vibrate(12);
+    vibrate(12);
 
-    // Vòng tròn lan tỏa tại điểm chạm
     const rect = e.currentTarget.getBoundingClientRect();
     const id = ++seq.current;
     setRipples((r) => [...r, { id, x: e.clientX - rect.left, y: e.clientY - rect.top }]);
@@ -52,7 +71,7 @@ export default function NianFoScreen() {
     const next = nianfo.count + 1;
     if (nianfo.bell && next % 108 === 0) {
       setTimeout(() => playBell(0.5, 392), 90);
-      toast(`Hoàn thành ${fmt(next / 108)} vòng tràng hạt (108 câu)`, { icon: <Bell size={15} /> });
+      toast(`Hoàn thành ${fmt(next / 108)} vòng tràng hạt (108 câu)`);
     }
     if (next >= nianfo.goal && !reachedRef.current) {
       reachedRef.current = true;
@@ -84,13 +103,12 @@ export default function NianFoScreen() {
   };
 
   return (
-    <div className="h-full overflow-y-auto no-scrollbar overscroll-contain px-4 pb-4">
-      <p className="pt-3 text-center text-[10.5px] font-semibold tracking-[0.28em] text-gold-text">NIỆM PHẬT</p>
-      <h1 className="serif mt-1 text-center text-[20px] font-bold leading-tight text-wood">Niệm Phật &amp; Lần Chuỗi</h1>
+    <div className="h-full overflow-y-auto no-scrollbar overscroll-contain pb-4">
+      <ScreenHeading label="Niệm Phật" title="Niệm Phật & Lần Chuỗi" />
       <button
         type="button"
         onClick={() => setNameOpen(true)}
-        className="serif mx-auto mt-0.5 flex items-center gap-1 rounded-full px-3 py-1 text-[14.5px] font-medium text-ink transition hover:bg-gold/10 active:scale-95"
+        className="serif mx-auto mt-[3px] flex items-center gap-1 rounded-full px-3 py-[2px] text-[14.5px] text-[#3b3029] transition hover:bg-gold/10 active:scale-95 dark:text-ink"
         aria-label="Đổi danh hiệu niệm"
       >
         {nianfo.name}
@@ -98,7 +116,7 @@ export default function NianFoScreen() {
       </button>
 
       {/* Tràng hạt */}
-      <div className="relative mx-auto mt-3 w-full max-w-[318px] select-none" style={{ touchAction: 'manipulation' }}>
+      <div className="relative mx-auto mt-[24px] w-[318px] max-w-[84vw] select-none" style={{ touchAction: 'manipulation' }}>
         <button
           type="button"
           onClick={count}
@@ -106,7 +124,7 @@ export default function NianFoScreen() {
           aria-label="Chạm để niệm, lần hạt"
           className="relative block w-full cursor-pointer appearance-none rounded-full bg-transparent p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
         >
-          <svg viewBox="0 0 300 320" className="block w-full overflow-visible">
+          <svg viewBox="-15 -15 360 360" className="block w-full overflow-visible">
             <defs>
               <radialGradient id="bead" cx="35%" cy="30%" r="75%">
                 <stop offset="0" stopColor="#D7A478" />
@@ -118,133 +136,100 @@ export default function NianFoScreen() {
                 <stop offset="0.4" stopColor="#E4BE6A" />
                 <stop offset="1" stopColor="#9A742A" />
               </radialGradient>
+              <filter id="discShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="3" stdDeviation="6" floodColor="#8a6a45" floodOpacity="0.16" />
+              </filter>
             </defs>
-            {/* quỹ đạo mảnh */}
-            <circle cx={CX} cy={CY} r={R} fill="none" stroke="#D8C7AE" strokeWidth="1" strokeOpacity="0.7" />
             {/* vòng hạt gỗ xoay từng bước */}
-            <g
-              style={{
-                transform: `rotate(${spin}deg)`,
-                transformOrigin: `${CX}px ${CY}px`,
-                transition: 'transform 130ms cubic-bezier(0.3, 0.9, 0.5, 1)',
-              }}
-            >
-              {Array.from({ length: BEADS - 1 }, (_, i) => {
-                const a = ((MOTHER_ANGLE + (i + 0.5) * STEP) * Math.PI) / 180;
-                return (
-                  <circle
-                    key={i}
-                    cx={CX + R * Math.cos(a)}
-                    cy={CY + R * Math.sin(a)}
-                    r={7.2}
-                    fill="url(#bead)"
-                    stroke="#4F3019"
-                    strokeWidth="0.6"
-                  />
-                );
-              })}
+            <g style={{ transform: `rotate(${spin}deg)`, transformOrigin: `${CX}px ${CY}px`, transition: 'transform 130ms cubic-bezier(0.3, 0.9, 0.5, 1)' }}>
+              {Array.from({ length: SLOTS }, (_, i) => i)
+                .filter((i) => i !== MOTHER)
+                .map((i) => (
+                  <g key={i}>
+                    <circle cx={CX + R * Math.sin(ANG(i))} cy={CY - R * Math.cos(ANG(i))} r={12} fill="url(#bead)" stroke="#4F3019" strokeWidth="0.6" />
+                    <ellipse cx={CX + R * Math.sin(ANG(i)) - 3.5} cy={CY - R * Math.cos(ANG(i)) - 4.5} rx={3.2} ry={2.2} fill="#fff" fillOpacity="0.3" />
+                  </g>
+                ))}
             </g>
-            {/* hạt đầu + tua cửa */}
-            <g>
-              <circle
-                cx={CX + R * Math.cos((MOTHER_ANGLE * Math.PI) / 180)}
-                cy={CY + R * Math.sin((MOTHER_ANGLE * Math.PI) / 180)}
-                r={9.6}
-                fill="url(#beadHi)"
-                stroke="#7A5A17"
-                strokeWidth="0.8"
-              />
-              {[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((i) => (
-                <path
-                  key={i}
-                  d={`M${CX + 104} ${CY + 81} q ${i * 2.1} 24 ${i * 3.1} 48`}
-                  fill="none"
-                  stroke={i % 2 ? '#C98F55' : '#B57A40'}
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                />
-              ))}
-              <rect x={CX + 96} y={CY + 79} width="16" height="7" rx="2.4" fill="#A86F3D" stroke="#7A4A22" strokeWidth="0.6" />
-              <path d={`M${CX + 100.5} ${CY + 72} l3 8 l5 -2 l-3 -8z`} fill="#C98F55" stroke="#7A4A22" strokeWidth="0.6" />
-            </g>
-            {/* vòng tiến trình vàng */}
-            <circle cx={CX} cy={CY} r={98} fill="var(--card)" stroke="#E6D4B0" strokeWidth="3.5" strokeOpacity="0.55" />
+            {/* đĩa trắng + vòng tiến trình vàng */}
+            <circle cx={CX} cy={CY} r={93} fill="var(--card)" stroke="#F1EAE0" strokeWidth="1" filter="url(#discShadow)" />
+            <circle cx={CX} cy={CY} r={90} fill="none" stroke="#EDE6DE" strokeWidth="6.5" />
             <circle
               cx={CX}
               cy={CY}
-              r={98}
+              r={90}
               fill="none"
-              stroke="var(--gold)"
-              strokeWidth="3.5"
+              stroke="#C9A55A"
+              strokeWidth="6.5"
               strokeLinecap="round"
               strokeDasharray={arcLen}
               strokeDashoffset={arcLen * (1 - pct)}
               transform={`rotate(-90 ${CX} ${CY})`}
               style={{ transition: 'stroke-dashoffset 0.3s ease-out' }}
             />
+            {/* tua cửa */}
+            <g strokeLinecap="round">
+              <path d={`M${mx} ${my}l14 14`} stroke="#B8913E" strokeWidth="4" />
+              <circle cx={mx} cy={my} r={15} fill="url(#beadHi)" stroke="#7A5A17" strokeWidth="0.9" />
+              <path d={`M${mx - 11} ${my + 5}q11 7 22 0M${mx - 9} ${my - 7}q9 6 18 0`} fill="none" stroke="#7A5A17" strokeWidth="1" strokeOpacity="0.6" />
+              <circle cx={mx + 19} cy={my + 19} r={6} fill="#E2B955" stroke="#9A742A" strokeWidth="0.8" />
+              <path d={`M${mx + 22} ${my + 23}l12 12`} stroke="#C9A24F" strokeWidth="7" />
+              {Array.from({ length: 13 }, (_, k) => {
+                const t = (k - 6) / 6;
+                return <path key={k} d={`M${mx + 31} ${my + 32}q${6 + t * 12} ${16 + Math.abs(t) * 4} ${8 + t * 30} ${44 + t * 6}`} fill="none" stroke={k % 2 ? '#E0B656' : '#C7962F'} strokeWidth="2" />;
+              })}
+            </g>
           </svg>
           {/* Bộ đếm */}
-          <div className="pointer-events-none absolute inset-x-0 top-[13%] flex h-[54%] flex-col items-center justify-center">
-            <span key={bump} className="tabular animate-pop-in text-[44px] font-semibold leading-none text-wood">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ paddingBottom: 0 }}>
+            <span key={bump} className="tabular animate-pop-in text-[50px] font-bold leading-none tracking-[-0.01em] text-[#141414] dark:text-[#f5efe4]">
               {fmt(nianfo.count)}
             </span>
-            <span className="mt-1.5 text-[11.5px] tracking-[0.12em] text-muted">CÂU NIỆM</span>
           </div>
           {ripples.map((r) => (
-            <span
-              key={r.id}
-              className="anim-ring-out pointer-events-none absolute h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-gold"
-              style={{ left: r.x, top: r.y }}
-            />
+            <span key={r.id} className="anim-ring-out pointer-events-none absolute h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-gold" style={{ left: r.x, top: r.y }} />
           ))}
         </button>
       </div>
 
       {/* Nút lớn */}
-      <button type="button" onClick={count} className="gold-btn mt-3 h-[46px] w-full rounded-full text-[14px] font-bold tracking-[0.16em] active:scale-[0.97]">
-        CHẠM ĐỂ NIỆM / LẦN HẠT
+      <button type="button" onClick={count} className="gold-btn mx-auto mt-[22px] flex h-[50px] w-[291px] max-w-full items-center justify-center rounded-full text-[16px] font-bold uppercase tracking-[0.02em]">
+        Chạm để niệm / Lần hạt
       </button>
 
-      {/* Cài đặt nhanh */}
-      <div className="mt-3 flex items-center justify-center gap-2">
-        <Chip on={nianfo.sound} onClick={() => store.update('nianfo', { sound: !nianfo.sound })} icon={<MokugyoIcon size={14} />} label="Mõ" />
-        <Chip on={nianfo.bell} onClick={() => store.update('nianfo', { bell: !nianfo.bell })} icon={<Bell size={13} />} label="Chuông" />
-        <Chip on={nianfo.vibrate} onClick={() => store.update('nianfo', { vibrate: !nianfo.vibrate })} icon={<Vibrate size={14} />} label="Rung" />
+      {/* Âm thanh */}
+      <div className="mt-[16px] flex items-center justify-center gap-[36px]">
+        <button type="button" role="switch" aria-checked={nianfo.sound} onClick={() => store.update('nianfo', { sound: !nianfo.sound })} className="flex items-center gap-[7px] text-[13.5px] text-[#3b3029] transition active:scale-95 dark:text-ink">
+          <SpeakerIcon />
+          Mõ: <span className="font-semibold">{nianfo.sound ? 'Bật' : 'Tắt'}</span>
+        </button>
+        <button type="button" role="switch" aria-checked={nianfo.bell} onClick={() => store.update('nianfo', { bell: !nianfo.bell })} className="flex items-center gap-[7px] text-[13.5px] text-[#3b3029] transition active:scale-95 dark:text-ink">
+          <BellIcon />
+          Chuông: <span className="font-semibold">{nianfo.bell ? 'Bật' : 'Tắt'}</span>
+        </button>
       </div>
 
       {/* Mục tiêu & Hồi hướng */}
-      <section className="card mt-3 p-4">
+      <section className={`mx-[17px] mt-[26px] rounded-[13px] p-[16px] ${CARD}`}>
         <div className="flex items-center justify-between">
-          <p className="text-[13.5px] font-semibold text-wood">
-            Mục tiêu: <span className="tabular text-gold-text">{fmt(nianfo.goal)}</span> câu
+          <p className="tabular text-[15px] font-bold text-title">
+            Mục tiêu: {fmt(nianfo.goal)} câu
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              setCustomGoal('');
-              setGoalOpen(true);
-            }}
-            className="flex items-center gap-1 text-[12px] font-medium text-muted transition hover:text-gold-text active:scale-95"
-          >
-            <Pencil size={12} /> Chỉnh sửa
+          <button type="button" onClick={() => { setCustomGoal(''); setGoalOpen(true); }} className="flex items-center gap-1 text-[14px] text-[#6b6259] transition hover:text-wood active:scale-95 dark:text-muted">
+            Chỉnh sửa
           </button>
         </div>
-        <div className="mt-2 flex items-center gap-3">
-          <div className="h-[7px] flex-1 overflow-hidden rounded-full bg-gold/15">
-            <div className="h-full rounded-full bg-gradient-to-r from-[#D9B765] to-[#B8913C] transition-[width] duration-300 ease-out" style={{ width: `${pct * 100}%` }} />
-          </div>
-          <span className="tabular text-[11.5px] text-muted">
-            {fmt(nianfo.count)} / {fmt(nianfo.goal)}
-          </span>
+        <div className="mt-[12px] h-[9px] overflow-hidden rounded-full bg-[#EEE8E1] dark:bg-gold/15">
+          <div className="h-full rounded-full bg-[#C9A55A] transition-[width] duration-300 ease-out" style={{ width: `${pct * 100}%` }} />
         </div>
-        <button type="button" onClick={() => setDedicateOpen(true)} className="outline-btn mt-3 h-[40px] w-full rounded-full text-[13.5px] font-semibold">
+        <button type="button" onClick={() => setDedicateOpen(true)} className="mt-[16px] h-[36px] w-full rounded-[8px] border border-gold bg-card text-[15px] font-bold text-title transition active:scale-[0.98]">
           Hồi Hướng Công Đức
         </button>
       </section>
 
       {/* Chọn danh hiệu */}
       <Modal open={nameOpen} onClose={() => setNameOpen(false)} title="Chọn danh hiệu niệm">
-        <ul className="max-h-[300px] overflow-y-auto no-scrollbar">
+        <ul>
           {BUDDHA_NAMES.map((n) => (
             <li key={n}>
               <button
@@ -293,7 +278,7 @@ export default function NianFoScreen() {
             onChange={(e) => setCustomGoal(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && saveGoal()}
             placeholder="Nhập số câu khác…"
-            className="min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 py-2 text-[14px] text-wood outline-none transition focus:border-gold"
+            className="min-w-0 flex-1 rounded-xl border border-line bg-paper-2 px-3 py-2 text-[14px] text-wood outline-none transition focus:border-gold"
           />
           <button type="button" onClick={saveGoal} className="gold-btn rounded-xl px-4 text-[13px] font-semibold">
             Lưu
@@ -331,22 +316,5 @@ export default function NianFoScreen() {
         </ol>
       </Modal>
     </div>
-  );
-}
-
-function Chip({ on, onClick, icon, label }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      role="switch"
-      aria-checked={on}
-      className={`flex h-[30px] items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition active:scale-95 ${
-        on ? 'border-gold/45 bg-gold/12 text-gold-text' : 'border-line bg-card text-muted'
-      }`}
-    >
-      {icon}
-      {label}: {on ? 'Bật' : 'Tắt'}
-    </button>
   );
 }

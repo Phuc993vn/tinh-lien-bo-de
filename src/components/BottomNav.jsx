@@ -1,26 +1,25 @@
-// Thanh điều hướng cố định 5 tab ở đáy màn hình.
-import { BookOpen, CalendarDays, Home } from 'lucide-react';
+// Thanh điều hướng.
+//  - Kiểu tab (5 tab có nhãn) cho các màn chính, đúng như ảnh mẫu 1.
+//  - Kiểu biểu tượng (5 icon, không nhãn) cho hai màn khu Tự Viện, đúng như ảnh mẫu 2.
+import { Bell, ChevronLeft, Search } from 'lucide-react';
 import { go } from '../lib/router';
-import { MeditateIcon, PrayIcon } from './Icons';
+import { BookFill, BookIcon, BuddhaFill, BroomFill, CalendarFill, CalendarIcon, CalendarPlainIcon, HomeFill, HomeIcon, MeditateFill, MeditateIcon, PlusCircleIcon, PrayFill, PrayIcon, UserIcon } from './Icons';
 
 const TABS = [
-  { id: 'home', label: 'Trang Chủ', Icon: Home },
-  { id: 'nianfo', label: 'Niệm Phật', Icon: PrayIcon },
-  { id: 'meditation', label: 'Thiền Định', Icon: MeditateIcon },
-  { id: 'sutra', label: 'Tụng Kinh', Icon: BookOpen },
-  { id: 'calendar', label: 'Lịch Trai', Icon: CalendarDays },
+  { id: 'home', label: 'Trang Chủ', Line: HomeIcon, Fill: HomeFill },
+  { id: 'nianfo', label: 'Niệm Phật', Line: PrayIcon, Fill: PrayFill },
+  { id: 'meditation', label: 'Thiền Định', Line: MeditateIcon, Fill: MeditateFill },
+  { id: 'sutra', label: 'Tụng Kinh', Line: BookIcon, Fill: BookFill },
+  { id: 'calendar', label: 'Lịch Trai', Line: CalendarIcon, Fill: CalendarFill },
 ];
 
-/** `replace`: đang ở màn hình con thì thay mục lịch sử để nút Back về thẳng Trang Chủ. */
+const shell = 'relative z-20 shrink-0 border-t border-line bg-card';
+
 export default function BottomNav({ active, replace = false }) {
   return (
-    <nav
-      className="relative z-20 shrink-0 border-t border-line bg-card"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-      aria-label="Điều hướng chính"
-    >
-      <ul className="flex items-stretch justify-around">
-        {TABS.map(({ id, label, Icon }) => {
+    <nav className={shell} style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }} aria-label="Điều hướng chính">
+      <ul className="flex items-stretch">
+        {TABS.map(({ id, label, Line, Fill }) => {
           const on = active === id;
           return (
             <li key={id} className="flex-1">
@@ -29,13 +28,13 @@ export default function BottomNav({ active, replace = false }) {
                 onClick={() => go(id, { replace })}
                 aria-label={label}
                 aria-current={on ? 'page' : undefined}
-                className={`relative flex h-[60px] w-full flex-col items-center justify-center gap-[3px] text-[10px] font-medium transition-colors ${
-                  on ? 'text-gold-text' : 'text-muted hover:text-ink'
+                className={`relative flex h-[57px] w-full flex-col items-center justify-center gap-[4px] text-[12px] font-medium transition-colors ${
+                  on ? 'text-gold-text' : 'text-[#3f362e] hover:text-wood'
                 }`}
               >
-                <span className={`absolute top-0 h-[2px] w-8 rounded-full bg-gold transition-opacity ${on ? 'opacity-100' : 'opacity-0'}`} />
-                <Icon size={23} strokeWidth={on ? 1.75 : 1.5} className={on ? 'text-gold-text' : ''} />
-                <span>{label}</span>
+                <span className={`absolute left-1/2 top-0 h-[3px] w-[68px] -translate-x-1/2 rounded-b-[3px] bg-gold transition-opacity ${on ? 'opacity-100' : 'opacity-0'}`} />
+                {on ? <Fill size={24} className="text-gold" /> : <Line size={24} strokeWidth={1.45} />}
+                <span className="leading-none">{label}</span>
               </button>
             </li>
           );
@@ -44,3 +43,36 @@ export default function BottomNav({ active, replace = false }) {
     </nav>
   );
 }
+
+/** Thanh 5 biểu tượng của khu Tự Viện: Trang chủ · Lịch · Thêm · Thông báo · Cá nhân. */
+export function TuVienNav({ onPlus, onBell, onUser }) {
+  const items = [
+    { key: 'home', label: 'Trang Chủ', run: () => go('home', { replace: true }), node: <HomeFill size={25} className="text-gold" />, active: true },
+    { key: 'calendar', label: 'Lịch', run: () => go('calendar', { replace: true }), node: <CalendarPlainIcon size={25} strokeWidth={1.4} /> },
+    { key: 'plus', label: 'Tự Viện', run: onPlus, node: <PlusCircleIcon size={25} strokeWidth={1.4} /> },
+    { key: 'bell', label: 'Thông báo', run: onBell, node: <Bell size={24} strokeWidth={1.4} /> },
+    { key: 'user', label: 'Cá nhân', run: onUser, node: <UserIcon size={25} strokeWidth={1.4} /> },
+  ];
+  return (
+    <nav className={shell} style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }} aria-label="Điều hướng khu Tự Viện">
+      <ul className="flex items-stretch">
+        {items.map(({ key, label, run, node, active }) => (
+          <li key={key} className="flex-1">
+            <button
+              type="button"
+              onClick={run}
+              aria-label={label}
+              aria-current={active ? 'page' : undefined}
+              className="relative flex h-[57px] w-full items-center justify-center text-[#3f362e] transition-colors hover:text-wood active:scale-95"
+            >
+              <span className={`absolute left-1/2 top-0 h-[3px] w-[72px] -translate-x-1/2 rounded-b-[3px] bg-gold transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`} />
+              {node}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export { ChevronLeft, Search, CalendarIcon, CalendarFill, PrayFill, MeditateFill, BookFill, BuddhaFill, BroomFill };

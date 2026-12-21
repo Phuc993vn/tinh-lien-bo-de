@@ -3,42 +3,15 @@
 /** Mỗi ngày tự động đổi một câu (theo thứ tự ngày trong năm). */
 export const DAILY_QUOTES = [
   { text: 'Giữ tâm thanh tịnh,\nvạn sự an nhiên.', source: 'Lời dạy thiền môn' },
-  {
-    text: 'Tâm đi trước tất cả.\nTâm tạo tác mọi việc.',
-    source: 'Kinh Pháp Cú, kệ 1',
-  },
-  {
-    text: 'Hận thù không thể dập tắt hận thù,\nchỉ có tình thương\nmới dập tắt được hận thù.',
-    source: 'Kinh Pháp Cú, kệ 5',
-  },
-  {
-    text: 'Không lửa nào bằng tham ái,\nkhông khổ nào bằng ngũ uẩn.',
-    source: 'Kinh Pháp Cú, kệ 202',
-  },
-  {
-    text: 'Thắng vạn quân\nkhông bằng tự thắng mình,\nđó là thắng lợi tối thượng.',
-    source: 'Kinh Pháp Cú, kệ 103',
-  },
-  {
-    text: 'Sống trăm năm chẳng thấy vô thường,\nkhông bằng một ngày thấy vô thường.',
-    source: 'Kinh Pháp Cú, kệ 148',
-  },
-  {
-    text: 'Như mẹ che chở đứa con một,\nhãy rộng tâm từ đến mọi chúng sinh.',
-    source: 'Kinh Từ Bi (Metta Sutta)',
-  },
-  {
-    text: 'Đừng xem nhẹ việc lành,\nnghĩ “rồi sẽ tự đến”.\nGiọt nước nhỏ mãi cũng đầy bình.',
-    source: 'Kinh Pháp Cú, kệ 122',
-  },
-  {
-    text: 'Hãy tự mình thắp đuốc lên,\nnương tựa Chánh pháp mà sống.',
-    source: 'Kinh Đại Bát Niết-bàn',
-  },
-  {
-    text: 'Tất cả chúng sinh đều có Phật tánh,\nđều có thể thành Phật.',
-    source: 'Kinh Pháp Hoa',
-  },
+  { text: 'Tâm đi trước tất cả.\nTâm tạo tác mọi việc.', source: 'Kinh Pháp Cú, kệ 1' },
+  { text: 'Hận thù không dập được hận thù,\nchỉ có tình thương mới làm được.', source: 'Kinh Pháp Cú, kệ 5' },
+  { text: 'Không lửa nào bằng tham ái,\nkhông khổ nào bằng ngũ uẩn.', source: 'Kinh Pháp Cú, kệ 202' },
+  { text: 'Tự thắng mình\nhơn thắng vạn quân.', source: 'Kinh Pháp Cú, kệ 103' },
+  { text: 'Trăm năm không thấy vô thường,\nkhông bằng một ngày được thấy.', source: 'Kinh Pháp Cú, kệ 148' },
+  { text: 'Như mẹ che chở đứa con một,\nhãy rộng tâm từ đến muôn loài.', source: 'Kinh Từ Bi (Metta Sutta)' },
+  { text: 'Đừng xem nhẹ việc lành,\ngiọt nước nhỏ mãi cũng đầy bình.', source: 'Kinh Pháp Cú, kệ 122' },
+  { text: 'Hãy tự mình thắp đuốc lên,\nnương tựa Chánh pháp mà sống.', source: 'Kinh Đại Bát Niết-bàn' },
+  { text: 'Chúng sinh ai cũng có Phật tánh,\nđều có thể thành Phật.', source: 'Kinh Pháp Hoa' },
 ];
 
 /** Câu nói của ngày hiện tại (đổi lúc 0h). */

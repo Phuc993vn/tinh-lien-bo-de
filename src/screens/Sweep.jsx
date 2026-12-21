@@ -1,8 +1,9 @@
-// Quét Lá Đa – Tĩnh Tâm (khu Tự Viện – Công đức)
+// Quét Lá Đa – Tĩnh Tâm (khu Tự Viện) – bố cục, cỡ chữ, khoảng cách theo đúng ảnh mẫu 2.
+// Lá đa nhặt được lá vàng tâm thành (tỉ lệ GOLD_LEAF_RATE) dùng để dát vàng tôn tượng.
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Music } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import CourtyardArt from '../components/CourtyardArt';
-import { GoldLeaf } from '../components/Icons';
+import { GoldLeaf, MusicNoteIcon } from '../components/Icons';
 import { Modal, ProgressRing, SubHeader, mmss } from '../components/ui';
 import { GOLD_LEAF_RATE, store, useStore } from '../lib/store';
 import { HOI_HUONG_KE, SWEEP_LEVELS } from '../data/content';
@@ -12,29 +13,34 @@ import { go } from '../lib/router';
 import { toast } from '../lib/toast';
 
 const SW = 360;
-const SH = 300;
-const BRUSH_R = 25;
-const REST = { x: 236, y: 262 };
+const SH = 376;
+const BRUSH_R = 36;
+const REST = { x: 262, y: 296 };
 const LEAF_COLORS = ['#DFAE45', '#E7BC58', '#D39C33', '#EACB7C', '#D8A43B'];
+const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
 
 function makeLeaves(total) {
   const leaves = [];
   let guard = 0;
+  const pileN = Math.round(total * 0.42);
   while (leaves.length < total && guard++ < 20000) {
-    const x = 14 + Math.random() * 244;
-    const y = 225 + Math.random() * 66;
-    if (leaves.some((l) => (l.tx - x) ** 2 + (l.ty - y) ** 2 < 74)) continue;
+    const inPile = leaves.length < pileN;
+    const x = inPile ? Math.min(290, Math.max(128, 206 + gauss() * 40)) : 12 + Math.random() * 290;
+    const y = inPile ? Math.min(358, Math.max(316, 336 + gauss() * 12)) : 262 + Math.random() * 106;
+    // không rơi vào vườn cây (bể trồng cây bên phải)
+    if (!inPile && x > 236 && y < 316) continue;
+    if (leaves.some((l) => (l.tx - x) ** 2 + (l.ty - y) ** 2 < (inPile ? 52 : 84))) continue;
     leaves.push({
       tx: x,
       ty: y,
-      x: x + (Math.random() - 0.5) * 70,
-      y: -34 + Math.random() * 54,
+      x: x + (Math.random() - 0.5) * 90,
+      y: 120 + Math.random() * 70,
       rot: Math.random() * 360,
-      s: 0.85 + Math.random() * 0.5,
+      s: 0.78 + Math.random() * 0.38,
       color: LEAF_COLORS[Math.floor(Math.random() * LEAF_COLORS.length)],
-      delay: Math.random() * 0.9,
+      delay: Math.random() * 0.8,
       t: 0,
-      dur: 0.9 + Math.random() * 0.7,
+      dur: 1 + Math.random() * 0.8,
       phase: 'fall',
       alpha: 1,
       vx: 0,
@@ -47,28 +53,25 @@ function makeLeaves(total) {
 }
 
 function drawLeaf(ctx, l) {
-  const s = 1.05;
+  const s = 1.15;
   ctx.save();
   ctx.globalAlpha = l.alpha;
   ctx.translate(l.x, l.y);
   ctx.rotate((l.rot * Math.PI) / 180);
   ctx.scale(l.s, l.s);
-  const shape = () => {
-    ctx.beginPath();
-    ctx.moveTo(0, -6 * s);
-    ctx.bezierCurveTo(-8 * s, -10 * s, -10 * s, 0, -4 * s, 4 * s);
-    ctx.quadraticCurveTo(-1.2 * s, 6 * s, 0, 9.5 * s);
-    ctx.quadraticCurveTo(1.2 * s, 6 * s, 4 * s, 4 * s);
-    ctx.bezierCurveTo(10 * s, 0, 8 * s, -10 * s, 0, -6 * s);
-    ctx.closePath();
-  };
-  if (l.phase !== 'swept' || l.gold) {
+  if (l.phase !== 'swept') {
     ctx.beginPath();
     ctx.ellipse(0.8, 2, 7.5, 6, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(40,28,14,0.17)';
+    ctx.fillStyle = 'rgba(40,28,14,0.18)';
     ctx.fill();
   }
-  shape();
+  ctx.beginPath();
+  ctx.moveTo(0, -6 * s);
+  ctx.bezierCurveTo(-8 * s, -10 * s, -10 * s, 0, -4 * s, 4 * s);
+  ctx.quadraticCurveTo(-1.2 * s, 6 * s, 0, 9.5 * s);
+  ctx.quadraticCurveTo(1.2 * s, 6 * s, 4 * s, 4 * s);
+  ctx.bezierCurveTo(10 * s, 0, 8 * s, -10 * s, 0, -6 * s);
+  ctx.closePath();
   ctx.fillStyle = l.gold ? '#FFE48A' : l.color;
   ctx.fill();
   if (l.gold) {
@@ -99,66 +102,56 @@ function drawLeaf(ctx, l) {
   ctx.restore();
 }
 
+/** Chổi tre: chổi cầm tay to, cán nghiêng lên bên phải như ảnh mẫu. */
 function drawBroom(ctx, bx, by) {
-  const ox = bx + 7;
-  const oy = by - 9;
-  const dir = Math.atan2(66, -40);
+  const kx = bx + 8;
+  const ky = by - 52;
   ctx.save();
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.ellipse(bx - 5, by + 8, 21, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(bx - 6, by + 46, 50, 7, 0, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(40,28,14,0.2)';
   ctx.fill();
-  for (let i = 0; i < 17; i++) {
-    const a = dir + (i / 16 - 0.5) * 1.25;
-    const len = 27 + (i % 3) * 3;
+  for (let i = 0; i < 25; i++) {
+    const t = i / 24 - 0.5;
+    const ex = bx + t * 92;
+    const ey = by + 44 - Math.abs(t) * 12;
     ctx.beginPath();
-    ctx.moveTo(ox, oy);
-    ctx.quadraticCurveTo(ox + Math.cos(a) * len * 0.55 + Math.cos(dir) * 3, oy + Math.sin(a) * len * 0.55 + Math.sin(dir) * 3, ox + Math.cos(a) * len, oy + Math.sin(a) * len);
-    ctx.strokeStyle = i % 3 === 0 ? '#A97B42' : i % 2 ? '#D2AC72' : '#C3985B';
-    ctx.lineWidth = 1.35;
+    ctx.moveTo(kx, ky);
+    ctx.quadraticCurveTo(kx + t * 52, ky + 52, ex, ey);
+    ctx.strokeStyle = i % 3 === 0 ? '#B98A4B' : i % 2 ? '#DDB877' : '#CDA25B';
+    ctx.lineWidth = 2.3;
     ctx.stroke();
   }
   ctx.beginPath();
-  ctx.moveTo(ox - 4, oy - 2);
-  ctx.lineTo(ox + 5, oy + 4);
-  ctx.strokeStyle = '#6E4220';
-  ctx.lineWidth = 3.6;
+  ctx.moveTo(kx - 15, ky + 14);
+  ctx.lineTo(kx + 17, ky + 17);
+  ctx.strokeStyle = '#B5462A';
+  ctx.lineWidth = 4.2;
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(ox - 4, oy - 1.2);
-  ctx.lineTo(ox + 5, oy + 4.8);
-  ctx.strokeStyle = '#C8A252';
-  ctx.lineWidth = 1;
+  ctx.moveTo(kx - 13, ky + 1);
+  ctx.lineTo(kx + 15, ky + 3);
+  ctx.strokeStyle = '#8A5A2B';
+  ctx.lineWidth = 5.4;
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(ox, oy);
-  ctx.lineTo(bx + 58, by - 92);
-  ctx.strokeStyle = '#A67C45';
-  ctx.lineWidth = 3.4;
+  ctx.moveTo(kx + 1, ky - 2);
+  ctx.lineTo(bx + 76, by - 244);
+  ctx.strokeStyle = '#B98A4B';
+  ctx.lineWidth = 5.6;
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(ox - 0.6, oy - 1);
-  ctx.lineTo(bx + 57, by - 93);
-  ctx.strokeStyle = 'rgba(255,236,196,0.55)';
-  ctx.lineWidth = 0.9;
+  ctx.moveTo(kx, ky - 3);
+  ctx.lineTo(bx + 74, by - 245);
+  ctx.strokeStyle = 'rgba(255,236,196,0.6)';
+  ctx.lineWidth = 1.4;
   ctx.stroke();
   ctx.restore();
 }
 
 function makeState(total) {
-  return {
-    total,
-    leaves: makeLeaves(total),
-    swept: 0,
-    gold: 0,
-    startAt: 0,
-    stopAt: 0,
-    brush: { ...REST },
-    target: { ...REST },
-    dragging: false,
-    lastSwish: 0,
-  };
+  return { total, leaves: makeLeaves(total), swept: 0, gold: 0, startAt: 0, stopAt: 0, brush: { ...REST }, target: { ...REST }, dragging: false, lastSwish: 0 };
 }
 
 export default function SweepScreen() {
@@ -178,16 +171,13 @@ export default function SweepScreen() {
   const [floaters, setFloaters] = useState([]);
   const seq = useRef(0);
 
-  // Đồng hồ thời gian tĩnh tâm
   useEffect(() => {
     const t = setInterval(() => {
-      if (!st.startAt) return;
-      setElapsed(Math.floor(((st.stopAt || performance.now()) - st.startAt) / 1000));
+      if (st.startAt) setElapsed(Math.floor(((st.stopAt || performance.now()) - st.startAt) / 1000));
     }, 250);
     return () => clearInterval(t);
   }, [st]);
 
-  // Vòng lặp vẽ
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
@@ -209,15 +199,19 @@ export default function SweepScreen() {
             l.delay -= dt;
             continue;
           }
+          if (l.y0 === undefined) {
+            l.y0 = l.y;
+            l.x0 = l.x;
+          }
           l.t = Math.min(1, l.t + dt / l.dur);
           const k = l.t * l.t;
-          l.x = l.tx + (1 - k) * (l.x0 ?? l.x - l.tx) + Math.sin(l.t * 6 + l.ty) * 6 * (1 - l.t);
-          if (l.x0 === undefined) l.x0 = l.x - l.tx;
-          l.y = -34 + (l.ty + 34) * k;
-          l.rot += dt * 90;
+          l.x = l.tx + (l.x0 - l.tx) * (1 - k) + Math.sin(l.t * 6 + l.ty) * 7 * (1 - l.t);
+          l.y = l.y0 + (l.ty - l.y0) * k;
+          l.rot += dt * 110;
           if (l.t >= 1) {
             l.phase = 'idle';
             l.x = l.tx;
+            l.y = l.ty;
             l.rot = Math.random() * 360;
           }
         } else if (l.phase === 'swept') {
@@ -229,7 +223,6 @@ export default function SweepScreen() {
           if (l.alpha <= 0) l.phase = 'gone';
         }
       }
-      // chổi bám theo ngón tay
       const k = Math.min(1, dt * 16);
       st.brush.x += (st.target.x - st.brush.x) * k;
       st.brush.y += (st.target.y - st.brush.y) * k;
@@ -239,26 +232,16 @@ export default function SweepScreen() {
       const scale = canvas.width / SW;
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
       ctx.clearRect(0, 0, SW, SH);
-      for (const l of st.leaves) if (l.phase === 'fall' || l.phase === 'idle' || l.phase === 'swept') if (!(l.phase === 'fall' && l.delay > 0)) drawLeaf(ctx, l);
+      for (const l of st.leaves) if ((l.phase === 'fall' && l.delay <= 0) || l.phase === 'idle') drawLeaf(ctx, l);
       drawBroom(ctx, st.brush.x, st.brush.y);
+      for (const l of st.leaves) if (l.phase === 'swept') drawLeaf(ctx, l);
     };
 
-    const loop = (now) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      // quét dọc theo đoạn chổi vừa đi
-      const p0 = { ...st.brush };
-      step(dt);
-      if (st.dragging) sweepAlong(p0, st.brush);
-      draw();
-      raf = requestAnimationFrame(loop);
-    };
-
-    /** Lá nằm trong bán kính chổi trên đoạn p0→p1 sẽ bị quét dạt. */
-    function sweepAlong(p0, p1) {
+    const sweepAlong = (p0, p1) => {
       const dx = p1.x - p0.x;
       const dy = p1.y - p0.y;
       const len2 = dx * dx + dy * dy;
+      const len = Math.sqrt(len2);
       for (const l of st.leaves) {
         if (l.phase !== 'idle') continue;
         let t = len2 ? ((l.x - p0.x) * dx + (l.y - p0.y) * dy) / len2 : 0;
@@ -266,11 +249,11 @@ export default function SweepScreen() {
         const qx = p0.x + dx * t;
         const qy = p0.y + dy * t;
         if ((l.x - qx) ** 2 + (l.y - qy) ** 2 > BRUSH_R * BRUSH_R) continue;
-        sweepLeaf(l, len2 ? dx / Math.sqrt(len2) : l.x - p0.x, len2 ? dy / Math.sqrt(len2) : l.y - p0.y);
+        sweepLeaf(l, len ? dx / len : l.x - p0.x, len ? dy / len : l.y - p0.y);
       }
-    }
+    };
 
-    function sweepLeaf(l, nx, ny) {
+    const sweepLeaf = (l, nx, ny) => {
       l.phase = 'swept';
       l.gold = Math.random() < GOLD_LEAF_RATE;
       st.swept += 1;
@@ -283,7 +266,6 @@ export default function SweepScreen() {
         playBell(0.22, 1567.98);
         vibrate([12, 40, 12]);
         store.update('gild', (g) => ({ leaves: g.leaves + 1, goldFound: g.goldFound + 1 }));
-        store.set((s) => ({ ...s, today: { ...s.today, leaves: s.today.leaves + 1 } }));
         const id = ++seq.current;
         setFloaters((f) => [...f, { id, x: l.x, y: l.y }]);
         setTimeout(() => setFloaters((f) => f.filter((x) => x.id !== id)), 1400);
@@ -307,8 +289,17 @@ export default function SweepScreen() {
         setTimeout(() => playBell(0.45, 659.25), 700);
         toast('Đã quét sạch sân chùa. Hãy Hoàn Thành Công Quả.', { duration: 3000 });
       }
-    }
+    };
 
+    const loop = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const p0 = { ...st.brush };
+      step(dt);
+      if (st.dragging) sweepAlong(p0, st.brush);
+      draw();
+      raf = requestAnimationFrame(loop);
+    };
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
@@ -324,26 +315,18 @@ export default function SweepScreen() {
 
   const newSession = () => {
     const total = (SWEEP_LEVELS.find((l) => l.id === store.get().sweep.level) || SWEEP_LEVELS[0]).leaves;
-    st.total = total;
-    st.leaves = makeLeaves(total);
-    st.swept = 0;
-    st.gold = 0;
-    st.startAt = 0;
-    st.stopAt = 0;
+    Object.assign(st, makeState(total));
     setStat({ swept: 0, total, gold: 0 });
     setElapsed(0);
     setDone(false);
+    setTouched(false);
   };
 
   const dedicate = () => {
     playBell(0.55, 440);
     setTimeout(() => playBell(0.5, 523.25), 700);
     const sec = elapsed;
-    store.update('sweep', (s) => ({
-      sessions: s.sessions + 1,
-      totalLeaves: s.totalLeaves + st.total,
-      bestTime: s.bestTime ? Math.min(s.bestTime, sec) : sec,
-    }));
+    store.update('sweep', (s) => ({ sessions: s.sessions + 1, totalLeaves: s.totalLeaves + st.total, bestTime: s.bestTime ? Math.min(s.bestTime, sec) : sec }));
     setFinishOpen(false);
     toast(`Đã hồi hướng công đức quét ${st.total} lá đa`);
     newSession();
@@ -358,153 +341,129 @@ export default function SweepScreen() {
   };
 
   const pctDone = Math.round((stat.swept / stat.total) * 100);
+  const BTN = 'h-[35px] rounded-[8px] border border-[#E3D9CC] bg-card text-[14px] text-title transition active:scale-[0.97] hover:border-gold/50 dark:border-line';
 
   return (
-    <div className="h-full overflow-y-auto no-scrollbar overscroll-contain pb-4">
-      <SubHeader
-        title="Quét Lá Đa - Tĩnh Tâm"
-        subtitle="Quét lá sân chùa, gột rửa phiền não"
-        onBack={() => go('home', { replace: true })}
-        right={
-          <button
-            type="button"
-            onClick={() => store.update('sweep', { music: !sweep.music })}
-            aria-label="Nhạc thiền"
-            aria-pressed={sweep.music}
-            className={`relative flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-gold/10 active:scale-95 ${sweep.music ? 'text-gold-text' : 'text-muted'}`}
-          >
-            <Music size={19} strokeWidth={1.7} />
-            {!sweep.music && <span className="absolute h-[22px] w-px rotate-45 bg-muted" />}
-          </button>
-        }
-      />
+    <div className="flex h-full flex-col">
+      <SubHeader title="Quét Lá Đa - Tĩnh Tâm" subtitle="Quét lá sân chùa, gột rửa phiền não" onBack={() => go('home', { replace: true })} />
 
-      {/* Sân chùa */}
-      <div className="relative mx-4 overflow-hidden rounded-[18px] border border-gold/35 bg-[#E3E8D8] shadow-card">
-        <CourtyardArt className="block w-full" />
-        <canvas
-          ref={canvasRef}
-          className="absolute inset-0 block h-full w-full touch-none select-none"
-          style={{ cursor: 'grab' }}
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture?.(e.pointerId);
-            const p = toScene(e);
-            st.dragging = true;
-            st.target = p;
-            if (!st.startAt) st.startAt = performance.now();
-            setTouched(true);
-          }}
-          onPointerMove={(e) => {
-            if (!st.dragging) return;
-            st.target = toScene(e);
-          }}
-          onPointerUp={() => {
-            st.dragging = false;
-          }}
-          onPointerCancel={() => {
-            st.dragging = false;
-          }}
-          aria-label="Vuốt để quét lá đa"
-        />
-        {/* Lá vàng nhặt được bay lên */}
-        {floaters.map((f) => (
-          <span key={f.id} className="pointer-events-none absolute flex animate-rise-fade items-center gap-1 whitespace-nowrap rounded-full bg-[rgba(30,18,12,0.72)] px-2.5 py-1 text-[11.5px] font-semibold text-[#FFF3CF]" style={{ left: `${(f.x / SW) * 100}%`, top: `${(f.y / SH) * 100}%` }}>
-            <GoldLeaf size={13} /> +1 lá vàng
-          </span>
-        ))}
-        {!touched && (
-          <>
-            <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-[rgba(30,18,12,0.62)] px-4 py-1.5 text-[12.5px] font-medium text-[#FFF7E2]">
-              Vuốt để quét
+      <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {/* Sân chùa */}
+        <div className="relative h-[407px] w-full shrink-0 overflow-hidden bg-[#E3E8D8]">
+          <CourtyardArt className="absolute inset-0 block h-full w-full" />
+          <canvas
+            ref={canvasRef}
+            className="absolute inset-0 block h-full w-full touch-none select-none"
+            style={{ cursor: 'grab' }}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture?.(e.pointerId);
+              st.dragging = true;
+              st.target = toScene(e);
+              if (!st.startAt) st.startAt = performance.now();
+              setTouched(true);
+            }}
+            onPointerMove={(e) => {
+              if (!st.dragging) return;
+              st.target = toScene(e);
+            }}
+            onPointerUp={() => {
+              st.dragging = false;
+            }}
+            onPointerCancel={() => {
+              st.dragging = false;
+            }}
+            aria-label="Vuốt để quét lá đa"
+          />
+          {floaters.map((f) => (
+            <span key={f.id} className="anim-rise-fade pointer-events-none absolute flex items-center gap-1 whitespace-nowrap rounded-full bg-[rgba(30,18,12,0.72)] px-2.5 py-1 text-[11.5px] font-semibold text-[#FFF3CF]" style={{ left: `${(f.x / SW) * 100}%`, top: `${(f.y / SH) * 100}%` }}>
+              <GoldLeaf size={13} /> +1 lá vàng
             </span>
-            <svg viewBox="0 0 80 44" className="pointer-events-none absolute bottom-9 right-6 h-[44px] w-[80px] text-[#FFF7E2]" aria-hidden="true">
-              <path d="M6 30c14-20 40-24 66-12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-              <path d="M62 10l12 7l-15 5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </>
-        )}
-        {/* Kho lá vàng */}
-        <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-[rgba(255,252,244,0.9)] px-3 py-1.5 text-[12.5px] font-medium text-wood shadow-card">
-          <GoldLeaf size={16} />
-          <span className="tabular">{leavesInStock}</span> lá vàng
-        </div>
-      </div>
-
-      {/* Tiến độ & thời gian */}
-      <div className="mx-4 mt-3 grid grid-cols-2 gap-3">
-        <div className="card flex items-center gap-3 p-3">
-          <ProgressRing value={stat.swept} max={stat.total} size={50} stroke={4.5}>
-            <span className="tabular text-[12px] font-semibold text-gold-text">{pctDone}%</span>
-          </ProgressRing>
-          <div className="min-w-0">
-            <p className="text-[11px] text-muted">Tiến độ:</p>
-            <p className="tabular text-[15px] font-semibold leading-tight text-wood">
-              {stat.swept} / {stat.total} <span className="text-[12px] font-medium">lá đa</span>
-            </p>
+          ))}
+          {!touched && (
+            <>
+              <span className="pointer-events-none absolute bottom-[14px] left-1/2 -translate-x-1/2 rounded-[6px] bg-[rgba(250,246,236,0.82)] px-[14px] py-[6px] text-[14px] text-[#2f2620]">Vuốt để quét</span>
+              <svg viewBox="0 0 90 60" className="pointer-events-none absolute bottom-[52px] right-[62px] h-[60px] w-[90px] text-white" style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.35))' }} aria-hidden="true">
+                <path d="M84 8C70 34 46 50 14 50" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                <path d="M24 40L13 50l14 5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </>
+          )}
+          {/* Kho lá vàng tâm thành */}
+          <div className="pointer-events-none absolute right-[12px] top-[12px] flex items-center gap-[6px] rounded-full bg-[rgba(250,246,236,0.92)] px-[12px] py-[5px] text-[13px] font-medium text-[#2f2620] shadow-[0_2px_8px_rgba(40,28,14,0.18)]">
+            <GoldLeaf size={16} />
+            <span className="tabular">{leavesInStock}</span> lá vàng
           </div>
         </div>
-        <div className="card p-3">
-          <p className="text-[11px] text-muted">Thời gian tĩnh tâm:</p>
-          <p className="tabular mt-0.5 text-[24px] font-semibold leading-none tracking-tight text-wood">{mmss(elapsed)}</p>
+
+        <div className="px-[17px] pb-[18px] pt-[17px]">
+          {/* Tiến độ & thời gian */}
+          <div className="flex gap-[15px]">
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-[12px] border border-[#efe6d6] bg-card px-[14px] py-[10px] shadow-[0_2px_10px_rgba(74,59,50,0.06)] dark:border-line">
+              <div className="min-w-0">
+                <p className="text-[13px] leading-tight text-[#4f4a44] dark:text-muted">Tiến độ:</p>
+                <p className="tabular mt-[2px] whitespace-nowrap text-[15px] leading-tight text-[#5b4a3a] dark:text-ink">
+                  <span className="text-[19px] font-bold">{stat.swept}</span> / {stat.total} lá đa
+                </p>
+              </div>
+              <ProgressRing value={stat.swept} max={stat.total} size={47} stroke={4} track="#EFE8DC" bar="#C9A24F">
+                <span className="tabular text-[12px] font-medium text-[#2f2620] dark:text-wood">{pctDone}%</span>
+              </ProgressRing>
+            </div>
+            <div className="w-[147px] shrink-0 rounded-[12px] border border-[#efe6d6] bg-card px-[12px] py-[10px] shadow-[0_2px_10px_rgba(74,59,50,0.06)] dark:border-line">
+              <p className="whitespace-nowrap text-[12.5px] leading-tight text-[#4f4a44] dark:text-muted">Thời gian tĩnh tâm:</p>
+              <p className="tabular mt-[2px] text-[24px] font-bold leading-tight text-[#5a4632] dark:text-wood">{mmss(elapsed)}</p>
+            </div>
+          </div>
+
+          {/* Lời nhắc */}
+          <p className="mt-[16px] rounded-[6px] bg-[#F3EDE3] py-[8px] text-center text-[14px] leading-snug text-[#2f2620] dark:bg-paper-2 dark:text-ink">Quét sạch rác sân, quét sạch phiền não trong tâm.</p>
+
+          {/* Nhạc thiền & mức độ */}
+          <div className="relative mt-[14px] flex gap-[15px]">
+            <button type="button" role="switch" aria-checked={sweep.music} onClick={() => store.update('sweep', { music: !sweep.music })} className={`flex flex-1 items-center justify-center gap-[6px] ${BTN}`}>
+              Nhạc Thiền: <span className="font-bold">{sweep.music ? 'Bật' : 'Tắt'}</span>
+              <MusicNoteIcon size={17} className="text-[#2f2620] dark:text-wood" />
+            </button>
+            <button type="button" onClick={() => setLevelOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={levelOpen} className={`flex flex-1 items-center justify-center gap-[4px] ${BTN}`}>
+              Mức độ: <span className="font-bold text-[#A98434]">{sweep.level}</span>
+              <ChevronDown size={15} strokeWidth={1.8} className={`transition-transform ${levelOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {levelOpen && (
+              <>
+                <div className="fixed inset-0 z-20" onClick={() => setLevelOpen(false)} />
+                <ul role="listbox" className="card absolute bottom-[44px] right-0 z-30 w-[170px] overflow-hidden p-1.5 animate-pop-in">
+                  {SWEEP_LEVELS.map((l) => (
+                    <li key={l.id}>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={l.id === sweep.level}
+                        onClick={() => {
+                          store.update('sweep', { level: l.id });
+                          setLevelOpen(false);
+                          toast(`Mức độ “${l.id}” áp dụng cho phiên quét tiếp theo (${l.leaves} lá đa)`);
+                        }}
+                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] transition active:scale-95 ${
+                          l.id === sweep.level ? 'bg-gold/15 font-semibold text-gold-text' : 'text-ink hover:bg-gold/8'
+                        }`}
+                      >
+                        {l.id}
+                        <span className="tabular text-[11.5px] text-muted">{l.leaves} lá</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+
+          {/* Hoàn thành */}
+          <div className="mt-[17px] flex justify-center">
+            <button type="button" onClick={finish} className={`flex h-[35px] w-[189px] items-center justify-center rounded-[8px] border border-gold bg-card text-[16px] font-bold text-[#B08A3C] transition active:scale-[0.97] ${done ? 'animate-pulse-soft' : ''}`}>
+              Hoàn Thành Công Quả
+            </button>
+          </div>
         </div>
-      </div>
-
-      {/* Lá vàng nhặt được trong phiên */}
-      <div className="mx-4 mt-3 flex items-center justify-center gap-2 rounded-[14px] border border-gold/40 bg-[#FBF4E4] py-2.5 text-[13px] font-medium text-wood dark:bg-[#2E2718]">
-        <GoldLeaf size={20} />
-        Lá vàng tâm thành nhặt được:
-        <span className="tabular text-[15px] font-bold text-gold-text">{stat.gold}</span> lá
-      </div>
-
-      {/* Lời nhắc */}
-      <p className="serif mx-4 mt-3 rounded-[14px] border border-line bg-card px-4 py-3 text-center text-[13.5px] italic leading-relaxed text-ink shadow-card">
-        “Quét sạch rác sân, quét sạch phiền não trong tâm.”
-      </p>
-
-      {/* Nhạc thiền & mức độ */}
-      <div className="relative mx-4 mt-3 grid grid-cols-2 gap-3">
-        <button type="button" role="switch" aria-checked={sweep.music} onClick={() => store.update('sweep', { music: !sweep.music })} className="card flex h-[38px] items-center justify-center gap-1.5 text-[12.5px] font-semibold text-wood transition hover:border-gold/50 active:scale-[0.97]">
-          Nhạc Thiền: <span className={sweep.music ? 'text-gold-text' : 'text-muted'}>{sweep.music ? 'Bật' : 'Tắt'}</span>
-          <Music size={15} strokeWidth={1.8} className={sweep.music ? 'text-gold-text' : 'text-muted'} />
-        </button>
-        <button type="button" onClick={() => setLevelOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={levelOpen} className="card flex h-[38px] items-center justify-center gap-1 text-[12.5px] font-semibold text-wood transition hover:border-gold/50 active:scale-[0.97]">
-          Mức độ: <span className="text-gold-text">{sweep.level}</span>
-          <ChevronDown size={15} strokeWidth={1.8} className={`transition-transform ${levelOpen ? 'rotate-180' : ''}`} />
-        </button>
-        {levelOpen && (
-          <>
-            <div className="fixed inset-0 z-20" onClick={() => setLevelOpen(false)} />
-            <ul role="listbox" className="card absolute bottom-[46px] right-0 z-30 w-[170px] overflow-hidden p-1.5 animate-pop-in">
-              {SWEEP_LEVELS.map((l) => (
-                <li key={l.id}>
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={l.id === sweep.level}
-                    onClick={() => {
-                      store.update('sweep', { level: l.id });
-                      setLevelOpen(false);
-                      toast(`Mức độ “${l.id}” áp dụng cho phiên quét tiếp theo (${l.leaves} lá đa)`);
-                    }}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] transition active:scale-95 ${
-                      l.id === sweep.level ? 'bg-gold/15 font-semibold text-gold-text' : 'text-ink hover:bg-gold/8'
-                    }`}
-                  >
-                    {l.id}
-                    <span className="tabular text-[11.5px] text-muted">{l.leaves} lá</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
-
-      {/* Hoàn thành */}
-      <div className="mx-4 mt-3 flex justify-center">
-        <button type="button" onClick={finish} className={`gold-btn h-[42px] rounded-full px-8 text-[14px] font-semibold tracking-wide ${done ? 'animate-pulse-soft' : ''}`}>
-          Hoàn Thành Công Quả
-        </button>
       </div>
 
       {/* Phiên quét đã xong */}
@@ -521,7 +480,7 @@ export default function SweepScreen() {
               type="button"
               onClick={() => {
                 setFinishOpen(false);
-                go('gild');
+                go('gild', { replace: true });
               }}
               className="outline-btn h-[38px] w-full rounded-full text-[13px] font-semibold"
             >
@@ -531,8 +490,7 @@ export default function SweepScreen() {
         }
       >
         <p className="text-center text-[13px] leading-relaxed text-ink">
-          Đã quét sạch <span className="tabular font-semibold text-wood">{st.total} lá đa</span> trong{' '}
-          <span className="tabular font-semibold text-wood">{mmss(elapsed)}</span>.
+          Đã quét sạch <span className="tabular font-semibold text-wood">{st.total} lá đa</span> trong <span className="tabular font-semibold text-wood">{mmss(elapsed)}</span>.
           <br />
           Nhặt được <span className="tabular font-semibold text-gold-text">{st.gold} lá vàng tâm thành</span> để dát vàng tôn tượng.
         </p>

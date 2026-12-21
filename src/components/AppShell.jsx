@@ -1,7 +1,6 @@
 // Khung ứng dụng: trên máy tính giả lập viền iPhone, trên điện thoại chiếm toàn màn hình.
 import { useEffect, useState } from 'react';
 import { BatteryFull, Signal, Wifi } from 'lucide-react';
-import { Lotus, LogoMark } from './Logo';
 
 function useFramed() {
   const [framed, setFramed] = useState(false);
@@ -28,7 +27,7 @@ function StatusBar() {
   );
 }
 
-/** Màn hình chào với logo. */
+/** Màn hình chào: logo trên nền đen đúng như thiết kế logo gốc. */
 export function Splash() {
   const [phase, setPhase] = useState('in'); // in → out → gone
   // Màn hình chờ gốc của Android đã hiện trong lúc tải: phần web chỉ hiện bù cho đủ ~1.9 giây
@@ -44,23 +43,17 @@ export function Splash() {
   if (phase === 'gone') return null;
   return (
     <div
-      className="absolute inset-0 z-[90] flex flex-col items-center justify-center overflow-hidden bg-paper transition-opacity duration-500"
+      className="absolute inset-0 z-[90] flex items-center justify-center overflow-hidden bg-[#070605] transition-opacity duration-500"
       style={{ opacity: phase === 'out' ? 0 : 1 }}
       aria-hidden="true"
     >
-      <Lotus id="sp-bg" className="absolute -left-16 top-10 w-64 opacity-[0.07]" />
-      <Lotus id="sp-bg2" className="absolute -bottom-12 -right-14 w-72 rotate-[18deg] opacity-[0.07]" />
-      <div className="animate-pop-in">
-        <LogoMark size={104} />
-      </div>
-      <h1 className="serif mt-6 animate-fade-up text-[24px] font-bold tracking-[0.2em] text-wood [text-indent:0.2em]">
-        TỊNH LIÊN BỒ ĐỀ
-      </h1>
-      <div className="mt-3 flex animate-fade-up items-center gap-3 text-[12px] tracking-[0.16em] text-gold-text">
-        <span className="h-px w-9 bg-gold/70" />
-        TỊNH TÂM · AN LẠC
-        <span className="h-px w-9 bg-gold/70" />
-      </div>
+      <img
+        src={`${import.meta.env.BASE_URL}logo/splash.jpg`}
+        alt=""
+        draggable={false}
+        className="w-full max-w-[520px] select-none object-contain"
+        style={{ opacity: phase === 'in' ? 1 : 0.4, transition: 'opacity 0.5s ease' }}
+      />
     </div>
   );
 }

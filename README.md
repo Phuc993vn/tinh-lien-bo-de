@@ -116,9 +116,9 @@ src/
                           lunarData.js (bảng dữ liệu âm lịch)
   index.css               token màu, font, hoạt ảnh
 public/                   icon, manifest, font nhúng ( chạy offline )
-assets/                   logo PNG gốc dùng để sinh icon / splash
+assets/                   logo gốc (logo-nguon.png) và các ảnh nguồn để sinh icon / splash
 android/                  dự án Android (Capacitor)
-scripts/                  make-icons.mjs, fetch-fonts.mjs, check-syntax.mjs, build-apk.mjs
+scripts/                  make-logo.mjs, fetch-fonts.mjs, check-syntax.mjs, build-apk.mjs
 .github/workflows/        deploy-web.yml, android.yml
 ```
 
@@ -141,7 +141,8 @@ Toàn bộ tiến trình lưu trong `localStorage` với khoá `tlbd.state.v1` (
 
 ## 📝 Nguồn & giấy phép
 
-- Logo, tôn tượng, sân chùa, tràng hạt, đài sen: **vector tự vẽ** trong dự án, không lấy từ nguồn khác.
+- Logo: hình khách cung cấp (`assets/logo-nguon.png`), được `scripts/make-logo.mjs` tách nền và sinh ra icon ứng dụng, màn hình chờ, huy hiệu ở Header.
+- Tôn tượng, sân chùa, tràng hạt, đài sen, các icon: **vector tự vẽ** trong dự án, không lấy từ nguồn khác.
 - Font: *Be Vietnam Pro*, *Playfair Display*, *Noto Serif* – giấy phép SIL Open Font License 1.1, nhúng cục bộ trong `public/fonts`.
 - Bảng dữ liệu âm lịch Việt Nam 1900–2199: dữ liệu lịch của ông Hồ Ngọc Đức (tham chiếu qua gói `lunar-date-vn`, giấy phép ISC); thuật toán chuyển đổi viết lại trong `src/lib/lunar.js`.
 - Kinh văn: chữ Hán-Việt của kinh điển cổ (phạm vi công cộng), dòng nghĩa Việt là lời giải giản dị.

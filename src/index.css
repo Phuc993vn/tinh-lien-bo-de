@@ -15,9 +15,11 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-lotus: var(--lotus);
+  --color-title: var(--title);
+  --color-sub: var(--sub);
 
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Playfair Display', 'Noto Serif', 'Times New Roman', serif;
+  --font-serif: 'Noto Serif', 'Playfair Display', 'Times New Roman', serif;
   --font-scripture: 'Noto Serif', 'Playfair Display', 'Times New Roman', serif;
 
   --shadow-card: 0 2px 12px var(--shadow), 0 1px 2px var(--shadow);
@@ -48,6 +50,8 @@
   --lotus: #e9a9b8;
   --shadow: rgba(74, 59, 50, 0.08);
   --scrim: rgba(40, 31, 26, 0.45);
+  --title: #1f1b18;
+  --sub: #4f4a44;
   color-scheme: light;
 }
 
@@ -65,6 +69,8 @@
   --lotus: #dc9cab;
   --shadow: rgba(0, 0, 0, 0.35);
   --scrim: rgba(0, 0, 0, 0.6);
+  --title: #f3ebdd;
+  --sub: #cfc3b5;
   color-scheme: dark;
 }
 
@@ -131,6 +137,14 @@ button:disabled {
 .dark .paper-grain::before {
   filter: invert(1);
   opacity: 0.1;
+}
+
+/* Ô icon kinh văn: hồng/kem ở chế độ sáng, màu đất đậm ở chế độ tối */
+.tile {
+  background: var(--tile);
+}
+.dark .tile {
+  background: var(--tile-dark);
 }
 
 /* Nét vàng mảnh cho thẻ */

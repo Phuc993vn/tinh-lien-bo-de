@@ -1,6 +1,7 @@
 // Lịch Trai: lịch tháng song song Dương – Âm, đánh dấu Sóc, Vọng, ngày Thập trai và nhắc giờ công phu.
 import { useMemo, useState } from 'react';
 import { Bell, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ScreenHeading } from '../components/ui';
 import { PRACTICE_TIMES, WEEKDAYS, canChiDay, canChiYear, lunarShort, solarLong, toLunar, traiInfo } from '../lib/lunar';
 
 const LUNAR_MONTHS = ['Một', 'Hai', 'Ba', 'Tư', 'Năm', 'Sáu', 'Bảy', 'Tám', 'Chín', 'Mười', 'Mười Một', 'Mười Hai'];
@@ -69,12 +70,10 @@ export default function CalendarScreen() {
 
   return (
     <div className="h-full overflow-y-auto no-scrollbar overscroll-contain px-4 pb-4">
-      <p className="pt-3 text-center text-[10.5px] font-semibold tracking-[0.28em] text-gold-text">LỊCH TRAI</p>
-      <h1 className="serif mt-1 text-center text-[20px] font-bold leading-tight text-wood">Lịch Trai</h1>
-      <p className="mt-0.5 text-center text-[13px] text-ink">Dương lịch – Âm lịch song song</p>
+      <ScreenHeading label="Lịch Trai" title="Lịch Trai" subtitle="Dương lịch – Âm lịch song song" />
 
       {/* Điều hướng tháng */}
-      <section className="card mt-3 p-3">
+      <section className="mt-[16px] rounded-[13px] border border-[#efe6d6] bg-card px-3 pb-3 pt-3 shadow-[0_2px_10px_rgba(74,59,50,0.05)] dark:border-line">
         <div className="flex items-center justify-between gap-1">
           <button type="button" onClick={() => shift(-1)} aria-label="Tháng trước" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-wood transition hover:bg-gold/10 active:scale-90">
             <ChevronLeft size={20} />
@@ -167,7 +166,7 @@ export default function CalendarScreen() {
       </section>
 
       {/* Chi tiết ngày đang chọn */}
-      <section className="card mt-3 p-3.5">
+      <section className="mt-[16px] rounded-[13px] border border-[#efe6d6] bg-card p-3.5 shadow-[0_2px_10px_rgba(74,59,50,0.05)] dark:border-line">
         <h3 className="serif text-[16px] font-bold leading-tight text-wood">{selLunar ? solarLong({ year: sel.y, month: sel.m, day: sel.d }) : 'Ngoài phạm vi 1900–2199'}</h3>
         {selLunar && (
           <>
@@ -198,7 +197,7 @@ export default function CalendarScreen() {
       </section>
 
       {/* Giờ công phu */}
-      <section className="card mt-3 p-3.5">
+      <section className="mt-[16px] rounded-[13px] border border-[#efe6d6] bg-card p-3.5 shadow-[0_2px_10px_rgba(74,59,50,0.05)] dark:border-line">
         <h3 className="flex items-center gap-2 text-[14px] font-semibold text-wood">
           <Bell size={15} className="text-gold-text" strokeWidth={1.8} />
           Giờ công phu {isSelToday ? 'hôm nay' : WEEKDAYS[new Date(sel.y, sel.m - 1, sel.d).getDay()].toLowerCase()}

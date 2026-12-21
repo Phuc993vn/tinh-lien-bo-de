@@ -4,25 +4,32 @@ import { ChevronLeft, X } from 'lucide-react';
 import { back } from '../lib/router';
 import { registerBack } from '../lib/back';
 
-/** Vòng tròn tiến trình vàng. */
-export function ProgressRing({ value, max = 100, size = 64, stroke = 5, children, className = '' }) {
+/**
+ * Vòng tròn tiến trình.
+ * @param track  màu vòng nền
+ * @param bar    màu vòng tiến trình
+ */
+export function ProgressRing({ value, max = 100, size = 64, stroke = 5, track = '#EFE9E1', bar, children, className = '', linecap = 'round' }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const pct = max > 0 ? Math.min(Math.max(value, 0) / max, 1) : 0;
   return (
     <div className={`relative shrink-0 ${className}`} style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="progress-ring -rotate-90" aria-hidden="true">
-        <circle className="track" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} />
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
         <circle
-          className="bar"
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
+          stroke={bar || 'var(--gold)'}
           strokeWidth={stroke}
+          strokeLinecap={linecap}
           strokeDasharray={c}
           strokeDashoffset={c * (1 - pct)}
+          style={{ transition: 'stroke-dashoffset 0.3s ease-out' }}
         />
+        {pct <= 0 && <circle cx={size / 2} cy={stroke / 2 + 0.5} r={stroke * 0.78} fill={bar || 'var(--gold)'} />}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</div>
     </div>
@@ -56,9 +63,7 @@ export function Modal({ open, onClose, title, children, footer, maxW = 'max-w-[3
         >
           <X size={18} />
         </button>
-        {title && (
-          <h3 className="serif pr-8 text-center text-[18px] font-semibold leading-snug text-wood">{title}</h3>
-        )}
+        {title && <h3 className="serif pr-8 text-center text-[19px] font-bold leading-snug text-[#1f1b18]">{title}</h3>}
         <div className="no-scrollbar mt-3 min-h-0 overflow-y-auto">{children}</div>
         {footer && <div className="mt-4">{footer}</div>}
       </div>
@@ -67,34 +72,31 @@ export function Modal({ open, onClose, title, children, footer, maxW = 'max-w-[3
   );
 }
 
-/** Thanh tiêu đề cho màn hình con (Đọc kinh, Dát vàng, Quét lá). */
-export function SubHeader({ title, subtitle, right, onBack = () => back(), accent = false }) {
+/** Thanh tiêu đề cho màn hình con (Đọc kinh, Dát vàng, Quét lá) – đúng bố cục ảnh mẫu 2. */
+export function SubHeader({ title, subtitle, right, onBack = () => back() }) {
   return (
-    <header className="relative z-10 shrink-0 px-2 pb-2 pt-1">
-      <div className="flex items-start gap-1">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Quay lại"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-wood transition hover:bg-gold/10 active:scale-95"
-        >
-          <ChevronLeft size={22} />
-        </button>
-        <div className="min-w-0 flex-1 pt-0.5 text-center">
-          <h1 className="serif truncate text-[19px] font-bold leading-tight text-wood">{title}</h1>
-          {subtitle && <p className="mt-0.5 truncate text-[11.5px] text-muted">{subtitle}</p>}
-        </div>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center">{right}</div>
+    <header className="relative z-10 flex h-[64px] shrink-0 items-start px-2 pt-[4px]">
+      <button
+        type="button"
+        onClick={onBack}
+        aria-label="Quay lại"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#4a3b32] transition hover:bg-gold/10 active:scale-95 dark:text-wood"
+      >
+        <ChevronLeft size={26} strokeWidth={1.7} />
+      </button>
+      <div className="min-w-0 flex-1 text-center">
+        <h1 className="serif truncate text-[22px] font-bold leading-[1.25] text-title">{title}</h1>
       </div>
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center">{right}</div>
+      {subtitle && <p className="absolute inset-x-3 bottom-[9px] truncate text-center text-[13.5px] leading-tight text-sub">{subtitle}</p>}
     </header>
   );
 }
 
-/** Tiêu đề mục nhỏ. */
 export function SectionTitle({ children, right, className = '' }) {
   return (
-    <div className={`mb-2 flex items-center justify-between px-0.5 ${className}`}>
-      <h2 className="text-[14px] font-semibold text-wood">{children}</h2>
+    <div className={`mb-2.5 flex items-center justify-between px-0.5 ${className}`}>
+      <h2 className="text-[16px] font-semibold text-[#1f1b18]">{children}</h2>
       {right}
     </div>
   );
@@ -109,18 +111,22 @@ export const mmss = (s) => {
   return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 };
 
-/** Nút tròn bọc icon. */
-export function IconButton({ label, onClick, children, badge = false, className = '' }) {
+/** Nhãn đầu màn hình: chữ vàng nhỏ, tiêu đề serif đậm, dòng phụ. */
+export function ScreenHeading({ label, title, subtitle, center = true }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      title={label}
-      className={`relative flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card text-wood shadow-[0_1px_3px_var(--shadow)] transition hover:bg-gold/10 active:scale-95 ${className}`}
-    >
+    <div className={`pt-[18px] ${center ? 'text-center' : ''}`}>
+      <p className="text-[12px] font-bold uppercase tracking-[0.22em] text-[#a07f36]">{label}</p>
+      <h1 className="serif mt-[2px] text-[24px] font-bold leading-[1.2] text-[#1f1b18]">{title}</h1>
+      {subtitle && <p className="mt-[3px] text-[14px] leading-tight text-[#4f4a44]">{subtitle}</p>}
+    </div>
+  );
+}
+
+/** Nút chữ nổi bật. */
+export function TextButton({ onClick, children, className = '' }) {
+  return (
+    <button type="button" onClick={onClick} className={`text-[14px] text-[#6b6259] transition hover:text-wood active:scale-95 ${className}`}>
       {children}
-      {badge && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-[#d9534f]" />}
     </button>
   );
 }

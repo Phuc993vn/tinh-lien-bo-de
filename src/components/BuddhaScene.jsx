@@ -1,5 +1,5 @@
-// Cảnh chánh điện với tôn tượng Đức Phật – vector gốc. Tượng gồm hai lớp: lớp vàng (dưới) và lớp gỗ son (trên,
-// bị " khoét " dần theo từng lá vàng đã dát).
+// Cảnh chánh điện với tôn tượng Đức Phật – vector gốc, hệ tọa độ 360×414 (khung cảnh 390×449 như ảnh mẫu 2).
+// Tượng gồm hai lớp: lớp vàng lá (dưới) và lớp đồng son (trên) được "khoét" dần theo từng lá vàng đã dát.
 import { STATUE_SHAPES } from '../lib/gildSpots';
 
 const LOTUS = 'M180 252C206 254 228 261 242 273C240 281 232 287 216 290H144C128 287 120 281 118 273C132 261 154 254 180 252Z';
@@ -9,9 +9,16 @@ const ARM_L = '147,130 161,138 172,180 179,206 167,213 157,198 144,160';
 const ARM_R = '213,130 199,138 188,180 181,206 193,213 203,198 216,160';
 const ROBE = '214,126 219,140 212,176 204,208 158,208 172,186 198,152 209,130';
 
+/** Tọa độ tượng bên trong cảnh 312×376: phóng 1.28 lần, đặt đế tượng tại y=352 */
+const K = 1.28;
+const CX = 156;
+const BASE_Y = 352;
+const FEET_Y = 302;
+export const toStatue = (x, y) => ({ x: (x - CX) / K + 180, y: (y - BASE_Y) / K + FEET_Y });
+
 const PALETTES = {
   gold: { body: 'url(#g-body)', robe: 'url(#g-robe)', petal: 'url(#g-petal)', base: 'url(#g-base)', line: '#9A6A12', soft: 'rgba(140,92,10,0.4)', face: '#7E5510' },
-  clay: { body: 'url(#c-body)', robe: 'url(#c-robe)', petal: 'url(#c-petal)', base: 'url(#c-base)', line: '#6F5B43', soft: 'rgba(90,72,50,0.4)', face: '#5C4A37' },
+  bronze: { body: 'url(#b-body)', robe: 'url(#b-robe)', petal: 'url(#b-petal)', base: 'url(#b-base)', line: '#7A5A2A', soft: 'rgba(90,65,25,0.42)', face: '#6E4F1E' },
 };
 
 function Shape({ s, ...rest }) {
@@ -26,27 +33,20 @@ function Figure({ p }) {
     <g strokeLinecap="round" strokeLinejoin="round">
       <rect x={130} y={286} width={100} height={16} rx={3} fill={p.base} stroke={p.line} strokeWidth="1" />
       <path d="M136 294h88" stroke={p.soft} fill="none" />
-      {/* tòa sen */}
       <path d={LOTUS} fill={p.petal} stroke={p.line} strokeWidth="1.1" />
       <path d="M180 256c-9 8-11 22-8 33M180 256c9 8 11 22 8 33M154 259c-7 8-8 20-4 30M206 259c7 8 8 20 4 30M134 266c-3 7-2 14 3 21M226 266c3 7 2 14-3 21" stroke={p.soft} fill="none" strokeWidth="1" />
-      {/* chân xếp bằng */}
       <polygon points={LEGS} fill={p.robe} stroke={p.line} strokeWidth="1.1" />
       <path d="M126 238c14-10 34-16 54-16s40 6 54 16M132 246c14 5 30 8 48 8s34-3 48-8M126 232c10-12 24-20 38-23M234 232c-10-12-24-20-38-23" stroke={p.soft} fill="none" strokeWidth="1" />
       <ellipse cx={150} cy={228} rx={13} ry={5} fill={p.body} stroke={p.line} strokeWidth="0.9" />
-      {/* hai tay */}
       <polygon points={ARM_L} fill={p.body} stroke={p.line} strokeWidth="1" />
       <polygon points={ARM_R} fill={p.body} stroke={p.line} strokeWidth="1" />
-      {/* thân, vai tròn */}
       <polygon points={TORSO} fill={p.body} stroke={p.line} strokeWidth="1" />
       <ellipse cx={180} cy={138} rx={39} ry={15} fill={p.body} />
       <path d="M141 138a39 15 0 0 1 78 0" fill="none" stroke={p.line} strokeWidth="1" />
-      {/* áo cà sa */}
       <polygon points={ROBE} fill={p.robe} stroke={p.line} strokeWidth="1.1" />
       <path d="M211 138c-14 22-30 44-46 60M207 162c-8 14-16 26-25 38M166 136c-5 22-9 46-10 70" stroke={p.soft} fill="none" strokeWidth="1" />
-      {/* hai tay kiết gia đặt trên lòng */}
       <ellipse cx={180} cy={212} rx={23} ry={8} fill={p.body} stroke={p.line} strokeWidth="1" />
       <path d="M163 213c6 3 28 3 34 0" stroke={p.soft} fill="none" />
-      {/* cổ & mặt */}
       <rect x={171.5} y={111} width={17} height={20} rx={7} fill={p.body} stroke={p.line} strokeWidth="1" />
       <ellipse cx={153.5} cy={99} rx={4.5} ry={11.5} fill={p.body} stroke={p.line} strokeWidth="1" />
       <ellipse cx={206.5} cy={99} rx={4.5} ry={11.5} fill={p.body} stroke={p.line} strokeWidth="1" />
@@ -105,31 +105,33 @@ const lin = (id, stops) => (
 );
 
 /**
- * @param {Array} applied  danh sách vị trí lá đã dát {x,y,size}
- * @param {Array} fresh   lá vừa dát (để chạy hiệu ứng)
- * @param {Array} sparks  các tia lấp lánh {id,x,y}
+ * @param applied  vị trí lá đã dát {x,y,size} (tọa độ tượng)
+ * @param fresh    lá vừa dát
+ * @param sparks   tia lấp lánh
+ * @param onPoint  (x, y, phase) với x,y theo tọa độ tượng
  */
 export default function BuddhaScene({ applied = [], fresh = [], sparks = [], complete = false, onPoint, interactive = true }) {
   const rays = Array.from({ length: 28 }, (_, i) => (i * 360) / 28);
-  const toScene = (e) => {
+  const toStatueXY = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    return { x: ((e.clientX - rect.left) / rect.width) * 360, y: ((e.clientY - rect.top) / rect.height) * 330 };
+    return toStatue(((e.clientX - rect.left) / rect.width) * 312, ((e.clientY - rect.top) / rect.height) * 376);
   };
 
   return (
     <svg
-      viewBox="0 0 360 330"
+      viewBox="0 0 312 376"
+      preserveAspectRatio="xMidYMid slice"
       className="block h-full w-full touch-none select-none"
       style={{ cursor: interactive ? 'pointer' : 'default' }}
       onPointerDown={(e) => {
         if (!interactive) return;
         e.currentTarget.setPointerCapture?.(e.pointerId);
-        const p = toScene(e);
+        const p = toStatueXY(e);
         onPoint?.(p.x, p.y, 'down');
       }}
       onPointerMove={(e) => {
         if (!interactive || e.buttons === 0) return;
-        const p = toScene(e);
+        const p = toStatueXY(e);
         onPoint?.(p.x, p.y, 'move');
       }}
       role="img"
@@ -141,11 +143,22 @@ export default function BuddhaScene({ applied = [], fresh = [], sparks = [], com
           [0.6, '#432016'],
           [1, '#2E1511'],
         ])}
-        {lin('hall-pillar', [[0, '#9A3B2C'], [0.5, '#7A2A1F'], [1, '#551A12']])}
-        {lin('hall-altar', [[0, '#5A3322'], [1, '#33190F']])}
+        {lin('hall-pillar', [
+          [0, '#9A3B2C'],
+          [0.5, '#7A2A1F'],
+          [1, '#551A12'],
+        ])}
+        {lin('hall-altar', [
+          [0, '#5A3322'],
+          [1, '#33190F'],
+        ])}
+        {lin('hall-floor', [
+          [0, '#C9B897'],
+          [1, '#A89672'],
+        ])}
         <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#FFE9AE" stopOpacity="0.75" />
-          <stop offset="0.55" stopColor="#F2C45A" stopOpacity="0.32" />
+          <stop offset="0" stopColor="#FFE9AE" stopOpacity="0.8" />
+          <stop offset="0.55" stopColor="#F2C45A" stopOpacity="0.34" />
           <stop offset="1" stopColor="#F2C45A" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="lamp" cx="50%" cy="50%" r="50%">
@@ -156,12 +169,12 @@ export default function BuddhaScene({ applied = [], fresh = [], sparks = [], com
         {lin('g-robe', [[0, '#FFDC92'], [0.5, '#EDB63E'], [1, '#C2851E']])}
         {lin('g-petal', [[0, '#FFF2C4'], [0.5, '#EDC45C'], [1, '#C48A24']])}
         {lin('g-base', [[0, '#DCAE42'], [1, '#A5751C']])}
-        {lin('c-body', [[0, '#EADFCB'], [0.5, '#D0BD9E'], [1, '#AD9574']])}
-        {lin('c-robe', [[0, '#E0D2B9'], [0.5, '#C6B18F'], [1, '#A48B67']])}
-        {lin('c-petal', [[0, '#E7DBC4'], [0.5, '#CCB896'], [1, '#A98F6C']])}
-        {lin('c-base', [[0, '#BCA787'], [1, '#8C775A']])}
+        {lin('b-body', [[0, '#D6B983'], [0.5, '#B89459'], [1, '#926F38']])}
+        {lin('b-robe', [[0, '#CBAC72'], [0.5, '#AE884A'], [1, '#8A6832']])}
+        {lin('b-petal', [[0, '#D8BC86'], [0.5, '#BB985C'], [1, '#94723A']])}
+        {lin('b-base', [[0, '#B99A61'], [1, '#896A36']])}
         <linearGradient id="leaf-sheen" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FFF8DC" stopOpacity="0.75" />
+          <stop offset="0" stopColor="#FFF8DC" stopOpacity="0.8" />
           <stop offset="1" stopColor="#FFE9A8" stopOpacity="0.05" />
         </linearGradient>
         <filter id="soft-blur" x="-10%" y="-10%" width="120%" height="120%">
@@ -172,8 +185,8 @@ export default function BuddhaScene({ applied = [], fresh = [], sparks = [], com
             <Shape key={i} s={s} />
           ))}
         </clipPath>
-        <mask id="gild-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="330">
-          <rect width="360" height="330" fill="#fff" />
+        <mask id="gild-mask" maskUnits="userSpaceOnUse" x="60" y="0" width="240" height="330">
+          <rect x="60" y="0" width="240" height="330" fill="#fff" />
           <g filter="url(#soft-blur)">
             {applied.map((s, i) => (
               <rect key={i} x={s.x - s.size / 2} y={s.y - s.size / 2} width={s.size} height={s.size} rx={2} fill="#000" />
@@ -183,100 +196,110 @@ export default function BuddhaScene({ applied = [], fresh = [], sparks = [], com
       </defs>
 
       {/* Chánh điện */}
-      <rect width="360" height="330" fill="url(#hall-wall)" />
-      <g stroke="#2A130E" strokeWidth="1" opacity="0.55">
-        {[92, 128, 232, 268].map((x) => (
-          <path key={x} d={`M${x} 0v300`} />
+      <rect width="312" height="376" fill="url(#hall-wall)" />
+      <g stroke="#2A130E" strokeWidth="1" opacity="0.5">
+        {[86, 110, 202, 226].map((x) => (
+          <path key={x} d={`M${x} 0v348`} />
         ))}
       </g>
-      <rect x="0" y="0" width="360" height="14" fill="#2A130E" />
+      {/* xà ngang */}
+      <rect x="0" y="0" width="312" height="50" fill="#2E1710" />
+      <rect x="0" y="44" width="312" height="11" rx="2" fill="#5A2B1C" />
+      <path d="M0 55h312" stroke="#C8A252" strokeWidth="1.2" strokeOpacity="0.7" />
+      {Array.from({ length: 15 }, (_, i) => (
+        <path key={i} d={`M${12 + i * 21} 9c4 5 4 11 0 16c-4 -5 -4 -11 0 -16zM${12 + i * 21} 27v10`} fill="none" stroke="#C8A252" strokeWidth="0.9" strokeOpacity="0.55" />
+      ))}
       {/* quang minh */}
-      <circle cx="180" cy="96" r="118" fill="url(#halo)" />
-      <g stroke="#F6D786" strokeWidth="1" strokeOpacity="0.28" strokeLinecap="round" className="animate-spin-slower" style={{ transformOrigin: '180px 96px' }}>
+      <circle cx={CX} cy="104" r="150" fill="url(#halo)" />
+      <g stroke="#F6D786" strokeWidth="1" strokeOpacity="0.3" strokeLinecap="round" className="animate-spin-slower" style={{ transformOrigin: `${CX}px 104px` }}>
         {rays.map((a) => {
           const r = (a * Math.PI) / 180;
-          return <path key={a} d={`M${180 + 62 * Math.cos(r)} ${96 + 62 * Math.sin(r)}L${180 + (a % 3 ? 108 : 122) * Math.cos(r)} ${96 + (a % 3 ? 108 : 122) * Math.sin(r)}`} />;
+          const len = a % 3 ? 134 : 148;
+          return <path key={a} d={`M${CX + 78 * Math.cos(r)} ${104 + 78 * Math.sin(r)}L${CX + len * Math.cos(r)} ${104 + len * Math.sin(r)}`} />;
         })}
       </g>
       {/* đèn lồng */}
       {[
-        [78, 0],
-        [282, 0],
+        [64, 0],
+        [248, 0],
       ].map(([x]) => (
         <g key={x}>
-          <path d={`M${x} 14v22`} stroke="#1F0E0A" strokeWidth="1.2" />
-          <ellipse cx={x} cy={52} rx={22} ry={26} fill="url(#lamp)" />
-          <rect x={x - 8} y={34} width={16} height={22} rx={7} fill="#E8A33A" stroke="#8A4B12" strokeWidth="0.9" />
-          <path d={`M${x - 8} 41h16M${x - 8} 49h16`} stroke="#B86A1A" strokeWidth="0.8" />
-          <path d={`M${x - 3} 56l3 9l3 -9z`} fill="#C23B22" />
+          <path d={`M${x} 55v16`} stroke="#1F0E0A" strokeWidth="1.2" />
+          <ellipse cx={x} cy={87} rx={22} ry={26} fill="url(#lamp)" />
+          <rect x={x - 8} y={70} width={16} height={22} rx={7} fill="#E8A33A" stroke="#8A4B12" strokeWidth="0.9" />
+          <path d={`M${x - 8} 77h16M${x - 8} 85h16`} stroke="#B86A1A" strokeWidth="0.8" />
+          <path d={`M${x - 3} 92l3 9l3 -9z`} fill="#C23B22" />
         </g>
       ))}
       {/* cột đình */}
       {[
-        [14, 42],
-        [304, 42],
+        [0, 30],
+        [282, 30],
       ].map(([x, w]) => (
         <g key={x}>
-          <rect x={x} y={0} width={w} height={300} fill="url(#hall-pillar)" />
-          <rect x={x} y={0} width={w} height={300} fill="none" stroke="#3D120C" strokeWidth="1.2" />
-          <rect x={x} y={226} width={w} height={10} fill="#C8A252" opacity="0.85" />
-          <rect x={x} y={0} width={w} height={10} fill="#C8A252" opacity="0.85" />
-          <rect x={x - 5} y={290} width={w + 10} height={12} rx={2} fill="#3A1D16" stroke="#1F0E0A" strokeWidth="1" />
+          <rect x={x} y={0} width={w} height={352} fill="url(#hall-pillar)" />
+          <rect x={x} y={0} width={w} height={352} fill="none" stroke="#3D120C" strokeWidth="1.2" />
+          <rect x={x} y={0} width={w} height={8} fill="#C8A252" opacity="0.85" />
+          <rect x={x} y={294} width={w} height={9} fill="#C8A252" opacity="0.85" />
+          {Array.from({ length: 5 }, (_, i) => (
+            <path key={i} d={`M${x + 4} ${86 + i * 42}c6 5 6 12 0 17c-6 -5 -6 -12 0 -17`} fill="none" stroke="#C8A252" strokeWidth="0.8" strokeOpacity="0.35" />
+          ))}
+          <rect x={x - 4} y={340} width={w + 8} height={13} rx={2} fill="#3A1D16" stroke="#1F0E0A" strokeWidth="1" />
         </g>
       ))}
-      {/* án gian */}
-      <rect x="0" y="302" width="360" height={28} fill="url(#hall-altar)" />
-      <path d="M0 302.5h360" stroke="#C8A252" strokeWidth="1.4" strokeOpacity="0.8" />
-      <ellipse cx="180" cy="303" rx={96} ry={9} fill="#F2C45A" opacity="0.16" />
+      {/* nền gạch & án gian */}
+      <rect x="0" y="352" width="312" height="24" fill="url(#hall-floor)" />
+      <g stroke="#7C6A4C" strokeWidth="0.7" strokeOpacity="0.7">
+        {Array.from({ length: 11 }, (_, i) => (
+          <path key={i} d={`M${i * 30} 352v24`} />
+        ))}
+        <path d="M0 364h312" />
+      </g>
+      <rect x="0" y="346" width="312" height="9" fill="url(#hall-altar)" />
+      <path d="M0 346.5h312" stroke="#C8A252" strokeWidth="1.3" strokeOpacity="0.8" />
+      <ellipse cx={CX} cy="348" rx={96} ry={6} fill="#F2C45A" opacity="0.2" />
       {[
-        [86, 0],
-        [274, 0],
+        [90, 0],
+        [222, 0],
       ].map(([x]) => (
         <g key={x}>
-          <ellipse cx={x} cy={288} rx={16} ry={16} fill="url(#lamp)" />
-          <rect x={x - 4} y={286} width={8} height={16} rx={2.5} fill="#D9482B" stroke="#7A1F10" strokeWidth="0.8" />
-          <ellipse cx={x} cy={283} rx={2.6} ry={4.6} fill="#FFE08A" />
+          <ellipse cx={x} cy={337} rx={16} ry={16} fill="url(#lamp)" />
+          <rect x={x - 4} y={333} width={8} height={14} rx={2.5} fill="#D9482B" stroke="#7A1F10" strokeWidth="0.8" />
+          <ellipse cx={x} cy={330} rx={2.6} ry={4.6} fill="#FFE08A" />
         </g>
       ))}
 
-      {/* Tượng: lớp vàng ở dưới */}
-      <g clipPath="url(#statue-clip)">
-        <Figure p={PALETTES.gold} />
-        <g style={{ opacity: complete ? 0 : 0.55, transition: 'opacity 1.2s ease' }}>
-          {applied.map((s, i) => (
-            <rect key={i} x={s.x - s.size / 2} y={s.y - s.size / 2} width={s.size} height={s.size} rx={2} fill="url(#leaf-sheen)" />
-          ))}
+      {/* Tôn tượng */}
+      <g transform={`translate(${CX} ${BASE_Y}) scale(${K}) translate(-180 -${FEET_Y})`}>
+        <g clipPath="url(#statue-clip)">
+          <Figure p={PALETTES.gold} />
+          <g style={{ opacity: complete ? 0 : 0.6, transition: 'opacity 1.2s ease' }}>
+            {applied.map((s, i) => (
+              <rect key={i} x={s.x - s.size / 2} y={s.y - s.size / 2} width={s.size} height={s.size} rx={2} fill="url(#leaf-sheen)" />
+            ))}
+          </g>
         </g>
-      </g>
-      {/* Tượng: lớp gỗ son ở trên, khoét dần theo lá vàng */}
-      <g
-        clipPath="url(#statue-clip)"
-        mask="url(#gild-mask)"
-        style={{ opacity: complete ? 0 : 1, transition: 'opacity 1.2s ease' }}
-      >
-        <Figure p={PALETTES.clay} />
-      </g>
-      {/* Tóc và nhục ut (không dát vàng) */}
-      <Hair />
-
-      {/* Lá vừa dát: hiệu ứng hạ xuống */}
-      {fresh.map((f) => (
-        <g key={f.id} className="leaf-land" style={{ transformOrigin: `${f.x}px ${f.y}px` }}>
-          <rect x={f.x - f.size / 2} y={f.y - f.size / 2} width={f.size} height={f.size} rx={2} fill="#F7DF8F" stroke="#A8781E" strokeWidth="0.7" />
+        <g clipPath="url(#statue-clip)" mask="url(#gild-mask)" style={{ opacity: complete ? 0 : 1, transition: 'opacity 1.2s ease' }}>
+          <Figure p={PALETTES.bronze} />
         </g>
-      ))}
-      {/* Tia lấp lánh */}
-      {sparks.map((s) => (
-        <path
-          key={s.id}
-          className="anim-sparkle"
-          style={{ transformOrigin: `${s.x}px ${s.y}px` }}
-          d={`M${s.x} ${s.y - s.r}L${s.x + s.r * 0.28} ${s.y - s.r * 0.28}L${s.x + s.r} ${s.y}L${s.x + s.r * 0.28} ${s.y + s.r * 0.28}L${s.x} ${s.y + s.r}L${s.x - s.r * 0.28} ${s.y + s.r * 0.28}L${s.x - s.r} ${s.y}L${s.x - s.r * 0.28} ${s.y - s.r * 0.28}Z`}
-          fill="#FFF6CF"
-          stroke="#E2B24A"
-          strokeWidth="0.6"
-        />
-      ))}
+        <Hair />
+        {fresh.map((f) => (
+          <g key={f.id} className="leaf-land" style={{ transformOrigin: `${f.x}px ${f.y}px` }}>
+            <rect x={f.x - f.size / 2} y={f.y - f.size / 2} width={f.size} height={f.size} rx={2} fill="#F7DF8F" stroke="#A8781E" strokeWidth="0.7" />
+          </g>
+        ))}
+        {sparks.map((s) => (
+          <path
+            key={s.id}
+            className="anim-sparkle"
+            style={{ transformOrigin: `${s.x}px ${s.y}px` }}
+            d={`M${s.x} ${s.y - s.r}L${s.x + s.r * 0.28} ${s.y - s.r * 0.28}L${s.x + s.r} ${s.y}L${s.x + s.r * 0.28} ${s.y + s.r * 0.28}L${s.x} ${s.y + s.r}L${s.x - s.r * 0.28} ${s.y + s.r * 0.28}L${s.x - s.r} ${s.y}L${s.x - s.r * 0.28} ${s.y - s.r * 0.28}Z`}
+            fill="#FFF6CF"
+            stroke="#E2B24A"
+            strokeWidth="0.6"
+          />
+        ))}
+      </g>
     </svg>
   );
 }

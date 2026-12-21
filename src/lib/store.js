@@ -16,7 +16,7 @@ export function initialState() {
     theme: 'system', // 'light' | 'dark' | 'system'
     today: freshToday(),
     nianfo: { count: 0, total: 0, name: 'Nam Mô A Di Đà Phật', goal: 1080, dedicated: 0, sound: true, bell: true, vibrate: true },
-    meditation: { duration: 20, sounds: ['bell'], totalMinutes: 0, sessions: 0 },
+    meditation: { duration: 15, sounds: ['bell'], totalMinutes: 0, sessions: 0 },
     sutra: { reads: {} },
     reader: { fontScale: 1, autoScroll: false, mokugyo: false },
     gild: { gilded: 0, donated: 0, leaves: 0, goldFound: 0, vow: '', dedicated: 0, spots: [] },
