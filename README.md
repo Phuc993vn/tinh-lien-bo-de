@@ -133,7 +133,18 @@ scripts/                  make-logo.mjs, fetch-fonts.mjs, check-syntax.mjs, buil
 | Số lá đa mỗi phiên, nhịp nhạc thiền | `SWEEP_LEVELS` trong `src/data/content.js` |
 | Giờ công phu | `PRACTICE_TIMES` trong `src/lib/lunar.js` |
 | Kinh văn | `src/data/sutras.js` |
+| Video mở đầu | thay `public/video/mo-dau.mp4` (1280×720, H.264) rồi chạy `npm run apk` |
 | Màu sắc, font chữ | các biến `--paper`, `--gold`, `--wood`… trong `src/index.css` |
+
+### Xóa logo Gemini ở góc video
+
+Nền sau logo là mặt nước mờ nên có thể xóa bằng bộ lọc `delogo` của ffmpeg (video hiện tại đã được xử lý):
+
+```bash
+ffmpeg -i video-goc.mp4 -vf "delogo=x=1134:y=574:w=62:h=62" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart -c:a copy mo-dau.mp4
+```
+
+Toạ độ trên tính cho video 1280×720; với video khác cần đo lại vị trí logo.
 
 ## 🗄️ Dữ liệu người dùng
 
