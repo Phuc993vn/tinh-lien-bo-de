@@ -1,6 +1,7 @@
 // Cảnh chánh điện với tôn tượng Đức Phật – vector gốc, hệ tọa độ 360×414 (khung cảnh 390×449 như ảnh mẫu 2).
 // Tượng gồm hai lớp: lớp vàng lá (dưới) và lớp đồng son (trên) được "khoét" dần theo từng lá vàng đã dát.
 import { STATUE_SHAPES } from '../lib/gildSpots';
+import { useId } from 'react';
 
 const LOTUS = 'M180 252C206 254 228 261 242 273C240 281 232 287 216 290H144C128 287 120 281 118 273C132 261 154 254 180 252Z';
 const LEGS = '118,236 126,222 150,210 180,207 210,210 234,222 242,236 238,246 216,253 180,255 144,253 122,246';
@@ -17,8 +18,8 @@ const FEET_Y = 302;
 export const toStatue = (x, y) => ({ x: (x - CX) / K + 180, y: (y - BASE_Y) / K + FEET_Y });
 
 const PALETTES = {
-  gold: { body: 'url(#g-body)', robe: 'url(#g-robe)', petal: 'url(#g-petal)', base: 'url(#g-base)', line: '#9A6A12', soft: 'rgba(140,92,10,0.4)', face: '#7E5510' },
-  bronze: { body: 'url(#b-body)', robe: 'url(#b-robe)', petal: 'url(#b-petal)', base: 'url(#b-base)', line: '#7A5A2A', soft: 'rgba(90,65,25,0.42)', face: '#6E4F1E' },
+  gold: { body: 'g-body', robe: 'g-robe', petal: 'g-petal', base: 'g-base', line: '#9A6A12', soft: 'rgba(140,92,10,0.4)', face: '#7E5510' },
+  bronze: { body: 'b-body', robe: 'b-robe', petal: 'b-petal', base: 'b-base', line: '#7A5A2A', soft: 'rgba(90,65,25,0.42)', face: '#6E4F1E' },
 };
 
 function Shape({ s, ...rest }) {
@@ -96,8 +97,8 @@ function Hair() {
   );
 }
 
-const lin = (id, stops) => (
-  <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+const lin = (uid, id, stops) => (
+  <linearGradient id={`${uid}-${id}`} x1="0" y1="0" x2="0" y2="1">
     {stops.map(([o, c]) => (
       <stop key={o} offset={o} stopColor={c} />
     ))}
@@ -110,7 +111,13 @@ const lin = (id, stops) => (
  * @param sparks   tia lấp lánh
  * @param onPoint  (x, y, phase) với x,y theo tọa độ tượng
  */
-export default function BuddhaScene({ applied = [], fresh = [], sparks = [], complete = false, onPoint, interactive = true }) {
+export default function BuddhaScene({ applied = [], fresh = [], sparks = [], glow = 0, complete = false, onPoint, interactive = true }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const ref = (n) => `url(#${uid}-${n})`;
+  const pal = (name) => {
+    const p = PALETTES[name];
+    return { ...p, body: ref(p.body), robe: ref(p.robe), petal: ref(p.petal), base: ref(p.base) };
+  };
   const rays = Array.from({ length: 28 }, (_, i) => (i * 360) / 28);
   const toStatueXY = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -138,56 +145,56 @@ export default function BuddhaScene({ applied = [], fresh = [], sparks = [], com
       aria-label="Tôn tượng Đức Phật ngồi thiền trên tòa sen trong chánh điện"
     >
       <defs>
-        {lin('hall-wall', [
+        {lin(uid, 'hall-wall', [
           [0, '#5A2B20'],
           [0.6, '#432016'],
           [1, '#2E1511'],
         ])}
-        {lin('hall-pillar', [
+        {lin(uid, 'hall-pillar', [
           [0, '#9A3B2C'],
           [0.5, '#7A2A1F'],
           [1, '#551A12'],
         ])}
-        {lin('hall-altar', [
+        {lin(uid, 'hall-altar', [
           [0, '#5A3322'],
           [1, '#33190F'],
         ])}
-        {lin('hall-floor', [
+        {lin(uid, 'hall-floor', [
           [0, '#C9B897'],
           [1, '#A89672'],
         ])}
-        <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+        <radialGradient id={`${uid}-halo`} cx="50%" cy="50%" r="50%">
           <stop offset="0" stopColor="#FFE9AE" stopOpacity="0.8" />
           <stop offset="0.55" stopColor="#F2C45A" stopOpacity="0.34" />
           <stop offset="1" stopColor="#F2C45A" stopOpacity="0" />
         </radialGradient>
-        <radialGradient id="lamp" cx="50%" cy="50%" r="50%">
+        <radialGradient id={`${uid}-lamp`} cx="50%" cy="50%" r="50%">
           <stop offset="0" stopColor="#FFE7A6" stopOpacity="0.9" />
           <stop offset="1" stopColor="#FFB347" stopOpacity="0" />
         </radialGradient>
-        {lin('g-body', [[0, '#FFE9A8'], [0.5, '#F3C74F'], [1, '#D6962A']])}
-        {lin('g-robe', [[0, '#FFDC92'], [0.5, '#EDB63E'], [1, '#C2851E']])}
-        {lin('g-petal', [[0, '#FFF2C4'], [0.5, '#EDC45C'], [1, '#C48A24']])}
-        {lin('g-base', [[0, '#DCAE42'], [1, '#A5751C']])}
-        {lin('b-body', [[0, '#D6B983'], [0.5, '#B89459'], [1, '#926F38']])}
-        {lin('b-robe', [[0, '#CBAC72'], [0.5, '#AE884A'], [1, '#8A6832']])}
-        {lin('b-petal', [[0, '#D8BC86'], [0.5, '#BB985C'], [1, '#94723A']])}
-        {lin('b-base', [[0, '#B99A61'], [1, '#896A36']])}
-        <linearGradient id="leaf-sheen" x1="0" y1="0" x2="1" y2="1">
+        {lin(uid, 'g-body', [[0, '#FFE9A8'], [0.5, '#F3C74F'], [1, '#D6962A']])}
+        {lin(uid, 'g-robe', [[0, '#FFDC92'], [0.5, '#EDB63E'], [1, '#C2851E']])}
+        {lin(uid, 'g-petal', [[0, '#FFF2C4'], [0.5, '#EDC45C'], [1, '#C48A24']])}
+        {lin(uid, 'g-base', [[0, '#DCAE42'], [1, '#A5751C']])}
+        {lin(uid, 'b-body', [[0, '#D6B983'], [0.5, '#B89459'], [1, '#926F38']])}
+        {lin(uid, 'b-robe', [[0, '#CBAC72'], [0.5, '#AE884A'], [1, '#8A6832']])}
+        {lin(uid, 'b-petal', [[0, '#D8BC86'], [0.5, '#BB985C'], [1, '#94723A']])}
+        {lin(uid, 'b-base', [[0, '#B99A61'], [1, '#896A36']])}
+        <linearGradient id={`${uid}-leaf-sheen`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#FFF8DC" stopOpacity="0.8" />
           <stop offset="1" stopColor="#FFE9A8" stopOpacity="0.05" />
         </linearGradient>
-        <filter id="soft-blur" x="-10%" y="-10%" width="120%" height="120%">
+        <filter id={`${uid}-soft-blur`} x="-10%" y="-10%" width="120%" height="120%">
           <feGaussianBlur stdDeviation="0.7" />
         </filter>
-        <clipPath id="statue-clip">
+        <clipPath id={`${uid}-statue-clip`}>
           {STATUE_SHAPES.map((s, i) => (
             <Shape key={i} s={s} />
           ))}
         </clipPath>
-        <mask id="gild-mask" maskUnits="userSpaceOnUse" x="60" y="0" width="240" height="330">
+        <mask id={`${uid}-gild-mask`} maskUnits="userSpaceOnUse" x="60" y="0" width="240" height="330">
           <rect x="60" y="0" width="240" height="330" fill="#fff" />
-          <g filter="url(#soft-blur)">
+          <g filter={ref('soft-blur')}>
             {applied.map((s, i) => (
               <rect key={i} x={s.x - s.size / 2} y={s.y - s.size / 2} width={s.size} height={s.size} rx={2} fill="#000" />
             ))}
@@ -196,7 +203,7 @@ export default function BuddhaScene({ applied = [], fresh = [], sparks = [], com
       </defs>
 
       {/* Chánh điện */}
-      <rect width="312" height="376" fill="url(#hall-wall)" />
+      <rect width="312" height="376" fill={ref('hall-wall')} />
       <g stroke="#2A130E" strokeWidth="1" opacity="0.5">
         {[86, 110, 202, 226].map((x) => (
           <path key={x} d={`M${x} 0v348`} />
@@ -210,7 +217,7 @@ export default function BuddhaScene({ applied = [], fresh = [], sparks = [], com
         <path key={i} d={`M${12 + i * 21} 9c4 5 4 11 0 16c-4 -5 -4 -11 0 -16zM${12 + i * 21} 27v10`} fill="none" stroke="#C8A252" strokeWidth="0.9" strokeOpacity="0.55" />
       ))}
       {/* quang minh */}
-      <circle cx={CX} cy="104" r="150" fill="url(#halo)" />
+      <circle key={`halo-${glow}`} cx={CX} cy="104" r="150" fill={ref('halo')} className={glow ? 'halo-pulse' : undefined} style={{ transformOrigin: `${CX}px 104px` }} />
       <g stroke="#F6D786" strokeWidth="1" strokeOpacity="0.3" strokeLinecap="round" className="animate-spin-slower" style={{ transformOrigin: `${CX}px 104px` }}>
         {rays.map((a) => {
           const r = (a * Math.PI) / 180;
@@ -225,7 +232,7 @@ export default function BuddhaScene({ applied = [], fresh = [], sparks = [], com
       ].map(([x]) => (
         <g key={x}>
           <path d={`M${x} 55v16`} stroke="#1F0E0A" strokeWidth="1.2" />
-          <ellipse cx={x} cy={87} rx={22} ry={26} fill="url(#lamp)" />
+          <ellipse cx={x} cy={87} rx={22} ry={26} fill={ref('lamp')} />
           <rect x={x - 8} y={70} width={16} height={22} rx={7} fill="#E8A33A" stroke="#8A4B12" strokeWidth="0.9" />
           <path d={`M${x - 8} 77h16M${x - 8} 85h16`} stroke="#B86A1A" strokeWidth="0.8" />
           <path d={`M${x - 3} 92l3 9l3 -9z`} fill="#C23B22" />
@@ -237,7 +244,7 @@ export default function BuddhaScene({ applied = [], fresh = [], sparks = [], com
         [282, 30],
       ].map(([x, w]) => (
         <g key={x}>
-          <rect x={x} y={0} width={w} height={352} fill="url(#hall-pillar)" />
+          <rect x={x} y={0} width={w} height={352} fill={ref('hall-pillar')} />
           <rect x={x} y={0} width={w} height={352} fill="none" stroke="#3D120C" strokeWidth="1.2" />
           <rect x={x} y={0} width={w} height={8} fill="#C8A252" opacity="0.85" />
           <rect x={x} y={294} width={w} height={9} fill="#C8A252" opacity="0.85" />
@@ -248,14 +255,14 @@ export default function BuddhaScene({ applied = [], fresh = [], sparks = [], com
         </g>
       ))}
       {/* nền gạch & án gian */}
-      <rect x="0" y="352" width="312" height="24" fill="url(#hall-floor)" />
+      <rect x="0" y="352" width="312" height="24" fill={ref('hall-floor')} />
       <g stroke="#7C6A4C" strokeWidth="0.7" strokeOpacity="0.7">
         {Array.from({ length: 11 }, (_, i) => (
           <path key={i} d={`M${i * 30} 352v24`} />
         ))}
         <path d="M0 364h312" />
       </g>
-      <rect x="0" y="346" width="312" height="9" fill="url(#hall-altar)" />
+      <rect x="0" y="346" width="312" height="9" fill={ref('hall-altar')} />
       <path d="M0 346.5h312" stroke="#C8A252" strokeWidth="1.3" strokeOpacity="0.8" />
       <ellipse cx={CX} cy="348" rx={96} ry={6} fill="#F2C45A" opacity="0.2" />
       {[
@@ -263,7 +270,7 @@ export default function BuddhaScene({ applied = [], fresh = [], sparks = [], com
         [222, 0],
       ].map(([x]) => (
         <g key={x}>
-          <ellipse cx={x} cy={337} rx={16} ry={16} fill="url(#lamp)" />
+          <ellipse cx={x} cy={337} rx={16} ry={16} fill={ref('lamp')} />
           <rect x={x - 4} y={333} width={8} height={14} rx={2.5} fill="#D9482B" stroke="#7A1F10" strokeWidth="0.8" />
           <ellipse cx={x} cy={330} rx={2.6} ry={4.6} fill="#FFE08A" />
         </g>
@@ -271,16 +278,16 @@ export default function BuddhaScene({ applied = [], fresh = [], sparks = [], com
 
       {/* Tôn tượng */}
       <g transform={`translate(${CX} ${BASE_Y}) scale(${K}) translate(-180 -${FEET_Y})`}>
-        <g clipPath="url(#statue-clip)">
-          <Figure p={PALETTES.gold} />
+        <g clipPath={ref('statue-clip')}>
+          <Figure p={pal('gold')} />
           <g style={{ opacity: complete ? 0 : 0.6, transition: 'opacity 1.2s ease' }}>
             {applied.map((s, i) => (
-              <rect key={i} x={s.x - s.size / 2} y={s.y - s.size / 2} width={s.size} height={s.size} rx={2} fill="url(#leaf-sheen)" />
+              <rect key={i} x={s.x - s.size / 2} y={s.y - s.size / 2} width={s.size} height={s.size} rx={2} fill={ref('leaf-sheen')} />
             ))}
           </g>
         </g>
-        <g clipPath="url(#statue-clip)" mask="url(#gild-mask)" style={{ opacity: complete ? 0 : 1, transition: 'opacity 1.2s ease' }}>
-          <Figure p={PALETTES.bronze} />
+        <g clipPath={ref('statue-clip')} mask={ref('gild-mask')} style={{ opacity: complete ? 0 : 1, transition: 'opacity 1.2s ease' }}>
+          <Figure p={pal('bronze')} />
         </g>
         <Hair />
         {fresh.map((f) => (

@@ -63,7 +63,7 @@ export function Modal({ open, onClose, title, children, footer, maxW = 'max-w-[3
         >
           <X size={18} />
         </button>
-        {title && <h3 className="serif pr-8 text-center text-[19px] font-bold leading-snug text-[#1f1b18]">{title}</h3>}
+        {title && <h3 className="serif pr-8 text-center text-[19px] font-bold leading-snug text-title">{title}</h3>}
         <div className="no-scrollbar mt-3 min-h-0 overflow-y-auto">{children}</div>
         {footer && <div className="mt-4">{footer}</div>}
       </div>
@@ -96,7 +96,7 @@ export function SubHeader({ title, subtitle, right, onBack = () => back() }) {
 export function SectionTitle({ children, right, className = '' }) {
   return (
     <div className={`mb-2.5 flex items-center justify-between px-0.5 ${className}`}>
-      <h2 className="text-[16px] font-semibold text-[#1f1b18]">{children}</h2>
+      <h2 className="text-[16px] font-semibold text-title">{children}</h2>
       {right}
     </div>
   );
@@ -116,8 +116,8 @@ export function ScreenHeading({ label, title, subtitle, center = true }) {
   return (
     <div className={`pt-[18px] ${center ? 'text-center' : ''}`}>
       <p className="text-[12px] font-bold uppercase tracking-[0.22em] text-[#a07f36]">{label}</p>
-      <h1 className="serif mt-[2px] text-[24px] font-bold leading-[1.2] text-[#1f1b18]">{title}</h1>
-      {subtitle && <p className="mt-[3px] text-[14px] leading-tight text-[#4f4a44]">{subtitle}</p>}
+      <h1 className="serif mt-[2px] text-[24px] font-bold leading-[1.2] text-title">{title}</h1>
+      {subtitle && <p className="mt-[3px] text-[14px] leading-tight text-sub">{subtitle}</p>}
     </div>
   );
 }
@@ -125,7 +125,7 @@ export function ScreenHeading({ label, title, subtitle, center = true }) {
 /** Nút chữ nổi bật. */
 export function TextButton({ onClick, children, className = '' }) {
   return (
-    <button type="button" onClick={onClick} className={`text-[14px] text-[#6b6259] transition hover:text-wood active:scale-95 ${className}`}>
+    <button type="button" onClick={onClick} className={`text-[14px] text-sub transition hover:text-wood active:scale-95 ${className}`}>
       {children}
     </button>
   );

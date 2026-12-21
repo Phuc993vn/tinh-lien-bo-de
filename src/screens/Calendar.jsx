@@ -73,7 +73,7 @@ export default function CalendarScreen() {
       <ScreenHeading label="Lịch Trai" title="Lịch Trai" subtitle="Dương lịch – Âm lịch song song" />
 
       {/* Điều hướng tháng */}
-      <section className="mt-[16px] rounded-[13px] border border-[#efe6d6] bg-card px-3 pb-3 pt-3 shadow-[0_2px_10px_rgba(74,59,50,0.05)] dark:border-line">
+      <section className="mt-[16px] rounded-[16px] border border-[#F0E7DD] bg-card px-3 pb-3 pt-3 shadow-[0_4px_12px_rgba(74,59,50,0.04)] dark:border-line">
         <div className="flex items-center justify-between gap-1">
           <button type="button" onClick={() => shift(-1)} aria-label="Tháng trước" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-wood transition hover:bg-gold/10 active:scale-90">
             <ChevronLeft size={20} />
@@ -166,7 +166,7 @@ export default function CalendarScreen() {
       </section>
 
       {/* Chi tiết ngày đang chọn */}
-      <section className="mt-[16px] rounded-[13px] border border-[#efe6d6] bg-card p-3.5 shadow-[0_2px_10px_rgba(74,59,50,0.05)] dark:border-line">
+      <section className="mt-[16px] rounded-[16px] border border-[#F0E7DD] bg-card p-3.5 shadow-[0_4px_12px_rgba(74,59,50,0.04)] dark:border-line">
         <h3 className="serif text-[16px] font-bold leading-tight text-wood">{selLunar ? solarLong({ year: sel.y, month: sel.m, day: sel.d }) : 'Ngoài phạm vi 1900–2199'}</h3>
         {selLunar && (
           <>
@@ -197,7 +197,7 @@ export default function CalendarScreen() {
       </section>
 
       {/* Giờ công phu */}
-      <section className="mt-[16px] rounded-[13px] border border-[#efe6d6] bg-card p-3.5 shadow-[0_2px_10px_rgba(74,59,50,0.05)] dark:border-line">
+      <section className="mt-[16px] rounded-[16px] border border-[#F0E7DD] bg-card p-3.5 shadow-[0_4px_12px_rgba(74,59,50,0.04)] dark:border-line">
         <h3 className="flex items-center gap-2 text-[14px] font-semibold text-wood">
           <Bell size={15} className="text-gold-text" strokeWidth={1.8} />
           Giờ công phu {isSelToday ? 'hôm nay' : WEEKDAYS[new Date(sel.y, sel.m - 1, sel.d).getDay()].toLowerCase()}

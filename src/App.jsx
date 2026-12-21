@@ -130,7 +130,9 @@ export default function App() {
   // Nền âm: âm thanh thiền (khi đang thiền) + nhạc thiền ở màn Dát vàng / Quét lá
   const zenOn = sub === 'gild' || (sub === 'sweep' && sweepMusic);
   const levelPeriod = SWEEP_LEVELS.find((l) => l.id === sweepLevel)?.period ?? 10000;
-  const soundKey = `${medStatus === 'running' ? medSounds.join(',') : ''}|${zenOn ? 'zen' : ''}`;
+  // Âm nền thiền phát khi đang ở màn Thiền Định hoặc khi phiên thiền đang chạy ở màn khác
+  const onMeditation = tab === 'meditation' && !sub;
+  const soundKey = `${medStatus === 'running' || onMeditation ? medSounds.join(',') : ''}|${zenOn ? 'zen' : ''}`;
   useEffect(() => {
     const types = soundKey.split('|').filter(Boolean).flatMap((s) => s.split(','));
     if (!types.length) return undefined;

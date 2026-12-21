@@ -381,7 +381,7 @@ export default function SweepScreen() {
           ))}
           {!touched && (
             <>
-              <span className="pointer-events-none absolute bottom-[14px] left-1/2 -translate-x-1/2 rounded-[6px] bg-[rgba(250,246,236,0.82)] px-[14px] py-[6px] text-[14px] text-[#2f2620]">Vuốt để quét</span>
+              <span className="pointer-events-none absolute bottom-[14px] left-1/2 -translate-x-1/2 rounded-[6px] bg-[rgba(250,246,236,0.82)] px-[14px] py-[6px] text-[14px] text-title">Vuốt để quét</span>
               <svg viewBox="0 0 90 60" className="pointer-events-none absolute bottom-[52px] right-[62px] h-[60px] w-[90px] text-white" style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.35))' }} aria-hidden="true">
                 <path d="M84 8C70 34 46 50 14 50" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
                 <path d="M24 40L13 50l14 5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -389,7 +389,7 @@ export default function SweepScreen() {
             </>
           )}
           {/* Kho lá vàng tâm thành */}
-          <div className="pointer-events-none absolute right-[12px] top-[12px] flex items-center gap-[6px] rounded-full bg-[rgba(250,246,236,0.92)] px-[12px] py-[5px] text-[13px] font-medium text-[#2f2620] shadow-[0_2px_8px_rgba(40,28,14,0.18)]">
+          <div className="pointer-events-none absolute right-[12px] top-[12px] flex items-center gap-[6px] rounded-full bg-[rgba(250,246,236,0.92)] px-[12px] py-[5px] text-[13px] font-medium text-title shadow-[0_2px_8px_rgba(40,28,14,0.18)]">
             <GoldLeaf size={16} />
             <span className="tabular">{leavesInStock}</span> lá vàng
           </div>
@@ -398,31 +398,31 @@ export default function SweepScreen() {
         <div className="px-[17px] pb-[18px] pt-[17px]">
           {/* Tiến độ & thời gian */}
           <div className="flex gap-[15px]">
-            <div className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-[12px] border border-[#efe6d6] bg-card px-[14px] py-[10px] shadow-[0_2px_10px_rgba(74,59,50,0.06)] dark:border-line">
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-[12px] border border-[#F0E7DD] bg-card px-[14px] py-[10px] shadow-[0_4px_12px_rgba(74,59,50,0.04)] dark:border-line">
               <div className="min-w-0">
-                <p className="text-[13px] leading-tight text-[#4f4a44] dark:text-muted">Tiến độ:</p>
+                <p className="text-[13px] leading-tight text-sub">Tiến độ:</p>
                 <p className="tabular mt-[2px] whitespace-nowrap text-[15px] leading-tight text-[#5b4a3a] dark:text-ink">
                   <span className="text-[19px] font-bold">{stat.swept}</span> / {stat.total} lá đa
                 </p>
               </div>
-              <ProgressRing value={stat.swept} max={stat.total} size={47} stroke={4} track="#EFE8DC" bar="#C9A24F">
-                <span className="tabular text-[12px] font-medium text-[#2f2620] dark:text-wood">{pctDone}%</span>
+              <ProgressRing value={stat.swept} max={stat.total} size={47} stroke={4} track="#EFE8DC" bar="#C8A252">
+                <span className="tabular text-[12px] font-medium text-title">{pctDone}%</span>
               </ProgressRing>
             </div>
-            <div className="w-[147px] shrink-0 rounded-[12px] border border-[#efe6d6] bg-card px-[12px] py-[10px] shadow-[0_2px_10px_rgba(74,59,50,0.06)] dark:border-line">
-              <p className="whitespace-nowrap text-[12.5px] leading-tight text-[#4f4a44] dark:text-muted">Thời gian tĩnh tâm:</p>
+            <div className="w-[147px] shrink-0 rounded-[12px] border border-[#F0E7DD] bg-card px-[12px] py-[10px] shadow-[0_4px_12px_rgba(74,59,50,0.04)] dark:border-line">
+              <p className="whitespace-nowrap text-[12.5px] leading-tight text-sub">Thời gian tĩnh tâm:</p>
               <p className="tabular mt-[2px] text-[24px] font-bold leading-tight text-[#5a4632] dark:text-wood">{mmss(elapsed)}</p>
             </div>
           </div>
 
           {/* Lời nhắc */}
-          <p className="mt-[16px] rounded-[6px] bg-[#F3EDE3] py-[8px] text-center text-[14px] leading-snug text-[#2f2620] dark:bg-paper-2 dark:text-ink">Quét sạch rác sân, quét sạch phiền não trong tâm.</p>
+          <p className="mt-[16px] rounded-[6px] bg-[#F3EDE3] py-[8px] text-center text-[14px] leading-snug text-title dark:bg-paper-2 dark:text-ink">Quét sạch rác sân, quét sạch phiền não trong tâm.</p>
 
           {/* Nhạc thiền & mức độ */}
           <div className="relative mt-[14px] flex gap-[15px]">
             <button type="button" role="switch" aria-checked={sweep.music} onClick={() => store.update('sweep', { music: !sweep.music })} className={`flex flex-1 items-center justify-center gap-[6px] ${BTN}`}>
               Nhạc Thiền: <span className="font-bold">{sweep.music ? 'Bật' : 'Tắt'}</span>
-              <MusicNoteIcon size={17} className="text-[#2f2620] dark:text-wood" />
+              <MusicNoteIcon size={17} className="text-title" />
             </button>
             <button type="button" onClick={() => setLevelOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={levelOpen} className={`flex flex-1 items-center justify-center gap-[4px] ${BTN}`}>
               Mức độ: <span className="font-bold text-[#A98434]">{sweep.level}</span>

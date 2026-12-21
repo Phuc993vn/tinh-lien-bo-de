@@ -1,5 +1,7 @@
 // Sân chùa thanh tịnh – vector gốc, hệ tọa độ 360×376 (khớp khung cảnh 390×407 như ảnh mẫu 2):
 // nhà trái mái cong, cổng tam quan giữa, gốc đa cổ thụ bên phải với rễ treo, nền gạch phối cảnh.
+import { useId } from 'react';
+
 const ROWS = [
   [290, 297, 20],
   [297, 306, 24],
@@ -52,42 +54,44 @@ function Bricks() {
 }
 
 export default function CourtyardArt({ className = '' }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const ref = (n) => `url(#${uid}-${n})`;
   return (
     <svg viewBox="0 0 360 376" className={className} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <linearGradient id="cy-sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#CFE1D3" />
           <stop offset="1" stopColor="#F3F1E5" />
         </linearGradient>
-        <linearGradient id="cy-wall" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${uid}-wall`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#E8CA95" />
           <stop offset="1" stopColor="#CDA76C" />
         </linearGradient>
-        <linearGradient id="cy-roof" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${uid}-roof`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#5C5B55" />
           <stop offset="1" stopColor="#33332F" />
         </linearGradient>
-        <linearGradient id="cy-ground" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${uid}-ground`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#DAD1BF" />
           <stop offset="1" stopColor="#BDB29D" />
         </linearGradient>
-        <linearGradient id="cy-trunk" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id={`${uid}-trunk`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#4A3222" />
           <stop offset="0.45" stopColor="#7A5638" />
           <stop offset="1" stopColor="#432B1B" />
         </linearGradient>
-        <radialGradient id="cy-shade" cx="50%" cy="50%" r="50%">
+        <radialGradient id={`${uid}-shade`} cx="50%" cy="50%" r="50%">
           <stop offset="0" stopColor="#3E2E1E" stopOpacity="0.26" />
           <stop offset="1" stopColor="#3E2E1E" stopOpacity="0" />
         </radialGradient>
-        <radialGradient id="cy-sun" cx="50%" cy="50%" r="50%">
+        <radialGradient id={`${uid}-sun`} cx="50%" cy="50%" r="50%">
           <stop offset="0" stopColor="#FFF6D8" stopOpacity="0.9" />
           <stop offset="1" stopColor="#FFF6D8" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      <rect width="360" height="376" fill="url(#cy-sky)" />
-      <circle cx="120" cy="150" r="64" fill="url(#cy-sun)" />
+      <rect width="360" height="376" fill={ref('sky')} />
+      <circle cx="120" cy="150" r="64" fill={ref('sun')} />
       {/* cây xa */}
       <g fill="#B9CCA4" opacity="0.8">
         <ellipse cx="10" cy="190" rx="46" ry="22" />
@@ -96,7 +100,7 @@ export default function CourtyardArt({ className = '' }) {
       </g>
 
       {/* nhà trái */}
-      <rect x="-12" y="152" width="164" height="138" fill="url(#cy-wall)" />
+      <rect x="-12" y="152" width="164" height="138" fill={ref('wall')} />
       <rect x="38" y="196" width="26" height="94" fill="#4A2E1D" />
       <rect x="88" y="196" width="26" height="94" fill="#4A2E1D" />
       <path d="M51 198v90M101 198v90" stroke="#6B4629" strokeWidth="1" />
@@ -107,12 +111,12 @@ export default function CourtyardArt({ className = '' }) {
       ].map(([x, w]) => (
         <rect key={x} x={x} y="150" width={w} height="140" fill="#8F4A33" stroke="#5E2A1C" strokeWidth="0.8" />
       ))}
-      <path d="M-24 152C30 122 112 116 172 146C168 136 160 128 148 122C104 106 30 110 -18 134Z" fill="url(#cy-roof)" />
+      <path d="M-24 152C30 122 112 116 172 146C168 136 160 128 148 122C104 106 30 110 -18 134Z" fill={ref('roof')} />
       {Array.from({ length: 9 }, (_, i) => (
         <path key={i} d={`M${-4 + i * 20} ${132 - Math.sin((i / 8) * Math.PI) * 10}C${0 + i * 20} ${136 - Math.sin((i / 8) * Math.PI) * 8} ${4 + i * 20} 142 ${8 + i * 20} 150`} fill="none" stroke="#7C7B74" strokeWidth="0.8" strokeOpacity="0.75" />
       ))}
       <path d="M-18 134C24 110 92 104 148 122" fill="none" stroke="#A3A29A" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M-24 152c-7 -3 -11 -9 -11 -16c5 5 11 7 18 7M172 146c7 -4 11 -11 11 -18c-5 5 -11 8 -18 8" fill="url(#cy-roof)" />
+      <path d="M-24 152c-7 -3 -11 -9 -11 -16c5 5 11 7 18 7M172 146c7 -4 11 -11 11 -18c-5 5 -11 8 -18 8" fill={ref('roof')} />
       <path d="M-24 152c-7 -3 -11 -9 -11 -16M172 146c7 -4 11 -11 11 -18" fill="none" stroke="#A3A29A" strokeWidth="1.2" strokeLinecap="round" />
       <rect x="-12" y="286" width="106" height="8" rx="1.5" fill="#CFC6B3" stroke="#A79C88" strokeWidth="0.7" />
       <rect x="-12" y="294" width="88" height="6" rx="1.5" fill="#C4BAa6" stroke="#A79C88" strokeWidth="0.7" />
@@ -125,25 +129,25 @@ export default function CourtyardArt({ className = '' }) {
       <rect x="225" y="184" width="9" height="106" fill="#8A4B32" />
       <rect x="149" y="180" width="90" height="8" rx="1" fill="#7A3F2A" />
       <rect x="149" y="194" width="90" height="3.5" fill="#7A3F2A" />
-      <path d="M141 182C164 158 224 154 247 182C240 168 228 158 210 153C188 147 160 156 146 170Z" fill="url(#cy-roof)" />
+      <path d="M141 182C164 158 224 154 247 182C240 168 228 158 210 153C188 147 160 156 146 170Z" fill={ref('roof')} />
       {Array.from({ length: 6 }, (_, i) => (
         <path key={i} d={`M${158 + i * 12} 158C${155 + i * 12} 166 ${150 + i * 15} 174 ${144 + i * 17} 182`} fill="none" stroke="#7C7B74" strokeWidth="0.7" strokeOpacity="0.75" />
       ))}
       <path d="M146 170C162 156 188 147 210 153" fill="none" stroke="#A3A29A" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M141 182c-6 -3 -9 -8 -9 -14c4 4 9 6 15 6M247 182c6 -3 9 -8 9 -14c-4 4 -9 6 -15 6" fill="url(#cy-roof)" />
+      <path d="M141 182c-6 -3 -9 -8 -9 -14c4 4 9 6 15 6M247 182c6 -3 9 -8 9 -14c-4 4 -9 6 -15 6" fill={ref('roof')} />
       {/* tường phải cổng */}
-      <rect x="234" y="216" width="60" height="74" fill="url(#cy-wall)" />
+      <rect x="234" y="216" width="60" height="74" fill={ref('wall')} />
       <path d="M231 216h66" stroke="#4A4A46" strokeWidth="4.5" strokeLinecap="round" />
 
       {/* nền gạch */}
-      <rect x="0" y="290" width="360" height="86" fill="url(#cy-ground)" />
+      <rect x="0" y="290" width="360" height="86" fill={ref('ground')} />
       <Bricks />
-      <ellipse cx="296" cy="316" rx="96" ry="26" fill="url(#cy-shade)" />
+      <ellipse cx="296" cy="316" rx="96" ry="26" fill={ref('shade')} />
 
       {/* gốc đa */}
       <ellipse cx="306" cy="301" rx="62" ry="13" fill="#B9AE98" stroke="#8F8572" strokeWidth="1.2" />
       <ellipse cx="306" cy="300" rx="53" ry="8" fill="#6E5A44" />
-      <path d="M264 300C272 272 276 244 280 212C284 172 288 132 294 92L324 80C332 118 338 158 342 198C346 236 350 272 358 300Z" fill="url(#cy-trunk)" />
+      <path d="M264 300C272 272 276 244 280 212C284 172 288 132 294 92L324 80C332 118 338 158 342 198C346 236 350 272 358 300Z" fill={ref('trunk')} />
       <path d="M294 92C270 74 240 62 196 54M318 82C336 62 350 50 378 40M292 118C276 104 262 96 244 88M298 150C284 140 270 134 254 130" fill="none" stroke="#5A3E2A" strokeWidth="5" strokeLinecap="round" />
       <path d="M282 104C276 132 278 166 280 200M300 62C304 104 308 160 310 212M318 96C322 136 326 184 328 226M290 150C292 186 292 230 292 272" fill="none" stroke="#3A2618" strokeWidth="0.9" strokeOpacity="0.55" />
       <path d="M288 70C294 80 296 92 294 106M326 120C330 138 332 158 332 176" fill="none" stroke="#A07A50" strokeWidth="0.8" strokeOpacity="0.6" />

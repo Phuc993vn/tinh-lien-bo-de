@@ -16,21 +16,21 @@ const CY = 158;
 const R = 140;
 const ANG = (i) => ((i * STEP * Math.PI) / 180);
 
-const CARD = 'border border-[#efe6d6] bg-card shadow-[0_2px_10px_rgba(74,59,50,0.05)] dark:border-line';
+const CARD = 'border border-[#F0E7DD] bg-card shadow-[0_4px_12px_rgba(74,59,50,0.04)] dark:border-line';
 
 function SpeakerIcon({ size = 17 }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-      <path d="M3.5 9.2h3.6L12 5.1v13.8l-4.9-4.1H3.5z" fill="#C9A24F" stroke="#C9A24F" strokeWidth="1.2" strokeLinejoin="round" />
-      <path d="M15.2 9a4.4 4.4 0 0 1 0 6M18 6.6a8 8 0 0 1 0 10.8" fill="none" stroke="#C9A24F" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M3.5 9.2h3.6L12 5.1v13.8l-4.9-4.1H3.5z" fill="#C8A252" stroke="#C8A252" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M15.2 9a4.4 4.4 0 0 1 0 6M18 6.6a8 8 0 0 1 0 10.8" fill="none" stroke="#C8A252" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }
 function BellIcon({ size = 17 }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-      <path d="M12 3a6 6 0 0 0-6 6v3.6c0 .7-.3 1.4-.8 1.9L4 15.7c-.6.6-.2 1.6.6 1.6h14.8c.8 0 1.2-1 .6-1.6l-1.2-1.2a2.7 2.7 0 0 1-.8-1.9V9a6 6 0 0 0-6-6z" fill="#C9A24F" stroke="#C9A24F" strokeWidth="1.2" strokeLinejoin="round" />
-      <path d="M10 19.6a2.1 2.1 0 0 0 4 0" fill="none" stroke="#C9A24F" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M12 3a6 6 0 0 0-6 6v3.6c0 .7-.3 1.4-.8 1.9L4 15.7c-.6.6-.2 1.6.6 1.6h14.8c.8 0 1.2-1 .6-1.6l-1.2-1.2a2.7 2.7 0 0 1-.8-1.9V9a6 6 0 0 0-6-6z" fill="#C8A252" stroke="#C8A252" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M10 19.6a2.1 2.1 0 0 0 4 0" fill="none" stroke="#C8A252" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }
@@ -46,6 +46,7 @@ export default function NianFoScreen() {
   const [customGoal, setCustomGoal] = useState('');
   const reachedRef = useRef(false);
   const seq = useRef(0);
+  const wrapRef = useRef(null);
 
   const pct = Math.min(nianfo.count / nianfo.goal, 1);
   const arcLen = 2 * Math.PI * 90;
@@ -62,6 +63,15 @@ export default function NianFoScreen() {
     setBump((v) => v + 1);
     if (nianfo.sound) playMokugyo();
     vibrate(12);
+    // hạt nảy nhẹ
+    wrapRef.current?.animate?.(
+      [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.022)', offset: 0.35 },
+        { transform: 'scale(1)' },
+      ],
+      { duration: 190, easing: 'ease-out' }
+    );
 
     const rect = e.currentTarget.getBoundingClientRect();
     const id = ++seq.current;
@@ -108,7 +118,7 @@ export default function NianFoScreen() {
       <button
         type="button"
         onClick={() => setNameOpen(true)}
-        className="serif mx-auto mt-[3px] flex items-center gap-1 rounded-full px-3 py-[2px] text-[14.5px] text-[#3b3029] transition hover:bg-gold/10 active:scale-95 dark:text-ink"
+        className="serif mx-auto mt-[3px] flex items-center gap-1 rounded-full px-3 py-[2px] text-[14.5px] text-wood transition hover:bg-gold/10 active:scale-95 dark:text-ink"
         aria-label="Đổi danh hiệu niệm"
       >
         {nianfo.name}
@@ -116,7 +126,7 @@ export default function NianFoScreen() {
       </button>
 
       {/* Tràng hạt */}
-      <div className="relative mx-auto mt-[24px] w-[318px] max-w-[84vw] select-none" style={{ touchAction: 'manipulation' }}>
+      <div ref={wrapRef} className="relative mx-auto mt-[24px] w-[318px] max-w-[84vw] select-none" style={{ touchAction: 'manipulation' }}>
         <button
           type="button"
           onClick={count}
@@ -159,7 +169,7 @@ export default function NianFoScreen() {
               cy={CY}
               r={90}
               fill="none"
-              stroke="#C9A55A"
+              stroke="#C8A252"
               strokeWidth="6.5"
               strokeLinecap="round"
               strokeDasharray={arcLen}
@@ -173,7 +183,7 @@ export default function NianFoScreen() {
               <circle cx={mx} cy={my} r={15} fill="url(#beadHi)" stroke="#7A5A17" strokeWidth="0.9" />
               <path d={`M${mx - 11} ${my + 5}q11 7 22 0M${mx - 9} ${my - 7}q9 6 18 0`} fill="none" stroke="#7A5A17" strokeWidth="1" strokeOpacity="0.6" />
               <circle cx={mx + 19} cy={my + 19} r={6} fill="#E2B955" stroke="#9A742A" strokeWidth="0.8" />
-              <path d={`M${mx + 22} ${my + 23}l12 12`} stroke="#C9A24F" strokeWidth="7" />
+              <path d={`M${mx + 22} ${my + 23}l12 12`} stroke="#C8A252" strokeWidth="7" />
               {Array.from({ length: 13 }, (_, k) => {
                 const t = (k - 6) / 6;
                 return <path key={k} d={`M${mx + 31} ${my + 32}q${6 + t * 12} ${16 + Math.abs(t) * 4} ${8 + t * 30} ${44 + t * 6}`} fill="none" stroke={k % 2 ? '#E0B656' : '#C7962F'} strokeWidth="2" />;
@@ -182,7 +192,7 @@ export default function NianFoScreen() {
           </svg>
           {/* Bộ đếm */}
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ paddingBottom: 0 }}>
-            <span key={bump} className="tabular animate-pop-in text-[50px] font-bold leading-none tracking-[-0.01em] text-[#141414] dark:text-[#f5efe4]">
+            <span key={bump} className="tabular animate-pop-in text-[50px] font-bold leading-none tracking-[-0.01em] text-title">
               {fmt(nianfo.count)}
             </span>
           </div>
@@ -199,28 +209,28 @@ export default function NianFoScreen() {
 
       {/* Âm thanh */}
       <div className="mt-[16px] flex items-center justify-center gap-[36px]">
-        <button type="button" role="switch" aria-checked={nianfo.sound} onClick={() => store.update('nianfo', { sound: !nianfo.sound })} className="flex items-center gap-[7px] text-[13.5px] text-[#3b3029] transition active:scale-95 dark:text-ink">
+        <button type="button" role="switch" aria-checked={nianfo.sound} onClick={() => store.update('nianfo', { sound: !nianfo.sound })} className="flex items-center gap-[7px] text-[13.5px] text-wood transition active:scale-95 dark:text-ink">
           <SpeakerIcon />
           Mõ: <span className="font-semibold">{nianfo.sound ? 'Bật' : 'Tắt'}</span>
         </button>
-        <button type="button" role="switch" aria-checked={nianfo.bell} onClick={() => store.update('nianfo', { bell: !nianfo.bell })} className="flex items-center gap-[7px] text-[13.5px] text-[#3b3029] transition active:scale-95 dark:text-ink">
+        <button type="button" role="switch" aria-checked={nianfo.bell} onClick={() => store.update('nianfo', { bell: !nianfo.bell })} className="flex items-center gap-[7px] text-[13.5px] text-wood transition active:scale-95 dark:text-ink">
           <BellIcon />
           Chuông: <span className="font-semibold">{nianfo.bell ? 'Bật' : 'Tắt'}</span>
         </button>
       </div>
 
       {/* Mục tiêu & Hồi hướng */}
-      <section className={`mx-[17px] mt-[26px] rounded-[13px] p-[16px] ${CARD}`}>
+      <section className={`mx-[17px] mt-[26px] rounded-[16px] p-[16px] ${CARD}`}>
         <div className="flex items-center justify-between">
           <p className="tabular text-[15px] font-bold text-title">
             Mục tiêu: {fmt(nianfo.goal)} câu
           </p>
-          <button type="button" onClick={() => { setCustomGoal(''); setGoalOpen(true); }} className="flex items-center gap-1 text-[14px] text-[#6b6259] transition hover:text-wood active:scale-95 dark:text-muted">
+          <button type="button" onClick={() => { setCustomGoal(''); setGoalOpen(true); }} className="flex items-center gap-1 text-[14px] text-sub transition hover:text-wood active:scale-95 dark:text-muted">
             Chỉnh sửa
           </button>
         </div>
         <div className="mt-[12px] h-[9px] overflow-hidden rounded-full bg-[#EEE8E1] dark:bg-gold/15">
-          <div className="h-full rounded-full bg-[#C9A55A] transition-[width] duration-300 ease-out" style={{ width: `${pct * 100}%` }} />
+          <div className="h-full rounded-full bg-[#C8A252] transition-[width] duration-300 ease-out" style={{ width: `${pct * 100}%` }} />
         </div>
         <button type="button" onClick={() => setDedicateOpen(true)} className="mt-[16px] h-[36px] w-full rounded-[8px] border border-gold bg-card text-[15px] font-bold text-title transition active:scale-[0.98]">
           Hồi Hướng Công Đức

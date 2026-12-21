@@ -30,10 +30,10 @@ Một mã nguồn React duy nhất chạy ở hai nơi:
 
 | Màn hình | Nội dung |
 |---|---|
-| **Trang Chủ** | Logo, ngày Dương – Âm, icon Lịch & Thông báo, lời chào, thẻ *Lời Phật Dạy Hôm Nay* (tự đổi mỗi ngày), lưới **Quick Access** (Niệm Phật, Thiền Định, Tụng Kinh, Lịch Trai + lối tắt **Dát Vàng**, **Quét Lá Đa**), 3 vòng *Tiến độ công phu*, 2 thẻ nổi bật vào khu Tự Viện |
+| **Trang Chủ** | Logo, ngày Dương – Âm, icon Lịch & Thông báo, lời chào, thẻ *Lời Phật Dạy Hôm Nay* (15 câu, đổi ngẫu nhiên mỗi lần mở app), lưới **Quick Access** 4 ô (Niệm Phật, Thiền Định, Tụng Kinh, Lịch Trai) + 2 banner có hình minh họa vào **Dát Vàng**, **Quét Lá Đa**, 3 vòng *Tiến độ công phu*, 2 thẻ nổi bật vào khu Tự Viện |
 | **Niệm Phật** | Đổi danh hiệu (A Di Đà, Quán Thế Âm…), tràng hạt gỗ ảo trượt từng hạt, vòng tiến trình vàng, mõ/chuông (Web Audio API) + rung, mục tiêu chỉnh sửa, *Hồi Hướng Công Đức* |
-| **Thiền Định** | Đài sen tỏa sáng co giãn theo nhịp *Hít vào • Thở ra*, đồng hồ đếm ngược 15/20/30/45/60 phút, âm nền *Tiếng Chuông / Suối chảy / Mưa nhẹ*, nút Tạm dừng – Bắt đầu |
-| **Tụng Kinh** | Tìm kiếm, 3 tab *Phổ thông / Kinh điển / Thần chú*, 10 bài kinh với số lần đã đọc; màn đọc có **cuộn tự động**, **gõ mõ phụ trợ** (nút chạm nổi), **cỡ chữ Aa** |
+| **Thiền Định** | Đài sen nhiều lớp cánh co giãn theo nhịp thở 4–4 giây (*Hít vào • Thở ra*), đồng hồ đếm ngược với mốc 15/20/30/45/60 phút, âm nền *Tiếng Chuông / Suối chảy / Mưa nhẹ* (bấm là phát/tắt), nút Tạm dừng – Bắt đầu |
+| **Tụng Kinh** | Tìm kiếm, 3 tab *Phổ thông / Kinh điển / Thần chú*, 10 bài kinh với số lần đã đọc; màn đọc chữ to, có **cuộn tự động** (bật sẵn), **gõ mõ phụ trợ** (nút chạm nổi), **cỡ chữ Aa** |
 | **Lịch Trai** | Lịch tháng song song Dương – Âm (1900–2199), đánh dấu Sóc (Mùng 1), Vọng (Rằm), ngày Thập trai, Can – Chi, nhắc giờ công phu |
 | **Dát Vàng Tượng Phật** | Thỉnh lá vàng & dát vàng, chạm/vuốt trực tiếp lên tượng, *Độ trang nghiêm* 0% → 100% (108 lá), *Phát nguyện / Khấn nguyện*, *Hồi Hướng Công Đức* |
 | **Quét Lá Đa – Tĩnh Tâm** | Vuốt để điều khiển chổi tre quét lá đa rụng, đồng hồ thời gian tĩnh tâm, **tỉ lệ nhặt được lá vàng tâm thành** (dùng để dát vàng), nhạc thiền, mức độ, *Hoàn Thành Công Quả* |
@@ -43,6 +43,18 @@ Kèm theo: **Video mở đầu khi vào app** (chiếu `public/video/mo-dau.mp4`
 > 🔗 **Luật chơi lá vàng:** khi quét lá đa, trung bình cứ 4 lá lại nhặt được 1 *lá vàng tâm thành*. Lá vàng này là "tiền tệ" duy nhất để dát lên tôn tượng – muốn dát vàng thì phải quét lá cho tâm thanh thản trước.
 
 ---
+
+## 🎨 Hệ thống thiết kế
+
+| Vai trò | Giá trị |
+|---|---|
+| Nền chính | Giấy dó kem `#FAF6F0` (có vân giấy nhẹ) |
+| Nền chế độ đêm | Nâu trầm `#1A1816` |
+| Màu nhấn | Vàng đồng cổ `#C8A252`, vàng kim `#D4AF37` |
+| Màu phụ | Hồng sen `#E8A7A1`, nâu gỗ trầm `#4A3B32`, đất nung nhạt `#B88762` |
+| Chữ | Tiêu đề `#2C2520` (serif), chữ phụ `#6E6258` (sans) |
+| Thẻ | Trắng `#FFFFFF`, bo góc 16px, bóng `0 4px 12px rgba(74,59,50,0.04)`, viền `#F0E7DD` |
+| Thanh điều hướng | Cao 64px, 5 tab, tab đang chọn màu vàng đồng |
 
 ## 🚀 Chạy dự án
 
@@ -154,6 +166,6 @@ Toàn bộ tiến trình lưu trong `localStorage` với khoá `tlbd.state.v1` (
 
 - Logo: hình khách cung cấp (`assets/logo-nguon.png`), được `scripts/make-logo.mjs` tách nền và sinh ra icon ứng dụng, màn hình chờ, huy hiệu ở Header.
 - Tôn tượng, sân chùa, tràng hạt, đài sen, các icon: **vector tự vẽ** trong dự án, không lấy từ nguồn khác.
-- Font: *Be Vietnam Pro*, *Playfair Display*, *Noto Serif* – giấy phép SIL Open Font License 1.1, nhúng cục bộ trong `public/fonts`.
+- Font: *Inter* (nội dung, số liệu), *Noto Serif* và *Playfair Display* (tiêu đề) – giấy phép SIL Open Font License 1.1, nhúng cục bộ trong `public/fonts`.
 - Bảng dữ liệu âm lịch Việt Nam 1900–2199: dữ liệu lịch của ông Hồ Ngọc Đức (tham chiếu qua gói `lunar-date-vn`, giấy phép ISC); thuật toán chuyển đổi viết lại trong `src/lib/lunar.js`.
 - Kinh văn: chữ Hán-Việt của kinh điển cổ (phạm vi công cộng), dòng nghĩa Việt là lời giải giản dị.

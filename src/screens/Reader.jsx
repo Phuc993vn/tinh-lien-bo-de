@@ -16,7 +16,7 @@ export default function ReaderScreen({ id }) {
   const autoRef = useRef(false);
   const [showDone, setShowDone] = useState(false);
 
-  const base = 18 * reader.fontScale;
+  const base = 20 * reader.fontScale;
 
   // Cuộn tự động
   useEffect(() => {

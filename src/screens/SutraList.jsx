@@ -17,10 +17,13 @@ const TABS = [
 /** Nhãn & màu ô icon: xen kẽ hồng / vàng như ảnh mẫu. */
 const TILES = [
   { bg: '#F9E3E6', fg: '#E8A9B4', Icon: LotusFill },
-  { bg: '#F6ECD6', fg: '#C9A24F', Icon: LotusFill },
-  { bg: '#F6ECD6', fg: '#C9A24F', Icon: BookFill },
-  { bg: '#F6ECD6', fg: '#C9A24F', Icon: PrayFill },
+  { bg: '#F6ECD6', fg: '#C8A252', Icon: LotusFill },
+  { bg: '#F6ECD6', fg: '#C8A252', Icon: BookFill },
+  { bg: '#F6ECD6', fg: '#C8A252', Icon: PrayFill },
 ];
+/** Câu trích dẫn hiển thị thay cho số lần đã đọc (theo đặc tả). */
+const EXCERPT = { 'chu-dai-bi': 'Thiên thủ thiên nhãn vô ngại đại bi tâm đà la ni...' };
+
 const dark = { '#F9E3E6': '#3F272C', '#F6ECD6': '#362E1C' };
 
 const norm = (s) =>
@@ -47,7 +50,7 @@ export default function SutraScreen() {
 
         {/* Tìm kiếm */}
         <label className="mx-[17px] mt-[16px] flex h-[40px] items-center gap-[9px] rounded-full border border-[#EDE5D8] bg-card px-[16px] transition focus-within:border-gold dark:border-line">
-          <Search size={17} strokeWidth={1.8} className="shrink-0 text-[#6b6259] dark:text-muted" />
+          <Search size={17} strokeWidth={1.8} className="shrink-0 text-sub" />
           <input
             type="search"
             value={query}
@@ -92,14 +95,14 @@ export default function SutraScreen() {
                 <button
                   type="button"
                   onClick={() => go(`sutra/read/${s.id}`)}
-                  className="flex w-full items-center gap-[14px] rounded-[13px] bg-card p-[12px] text-left shadow-[0_2px_10px_rgba(74,59,50,0.07)] transition-all active:scale-[0.985] dark:border dark:border-line"
+                  className="flex w-full items-center gap-[14px] rounded-[16px] bg-card p-[12px] text-left shadow-[0_4px_12px_rgba(74,59,50,0.04)] transition-all active:scale-[0.985] dark:border dark:border-line"
                 >
                   <span className="tile flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-[12px]" style={{ '--tile': bg, '--tile-dark': dark[bg] }}>
                     <Icon size={30} style={{ color: fg }} />
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-[18px] font-bold leading-[1.25] text-title">{s.title}</span>
-                    <span className="mt-[2px] block text-[13.5px] text-[#4a4a4a] dark:text-muted">Đã đọc {n} lần</span>
+                    <span className="mt-[2px] line-clamp-2 block text-[13.5px] leading-snug text-sub">{EXCERPT[s.id] || `Đã đọc ${n} lần`}</span>
                   </span>
                 </button>
               </li>

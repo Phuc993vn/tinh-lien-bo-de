@@ -32,7 +32,7 @@ function GoldLeafBig({ size = 60 }) {
   );
 }
 
-const CARD = 'border border-[#efe6d6] bg-card shadow-[0_2px_10px_rgba(74,59,50,0.06)] dark:border-line';
+const CARD = 'border border-[#F0E7DD] bg-card shadow-[0_4px_12px_rgba(74,59,50,0.04)] dark:border-line';
 
 export default function GildScreen() {
   const gild = useStore((s) => s.gild);
@@ -40,6 +40,7 @@ export default function GildScreen() {
   const spots = useMemo(() => computeSpots(GILD_TOTAL), []);
   const [fresh, setFresh] = useState([]);
   const [sparks, setSparks] = useState([]);
+  const [glow, setGlow] = useState(0);
   const [vowOpen, setVowOpen] = useState(false);
   const [vow, setVow] = useState('');
   const [dedicateOpen, setDedicateOpen] = useState(false);
@@ -76,6 +77,7 @@ export default function GildScreen() {
     setFresh((f) => [...f, { id: fid, ...spot }]);
     setTimeout(() => setFresh((f) => f.filter((x) => x.id !== fid)), 620);
     burst(spot.x, spot.y);
+    setGlow((g) => g + 1);
     playBell(0.22, 1318.5);
     vibrate(14);
     if (done >= GILD_TOTAL) {
@@ -149,10 +151,10 @@ export default function GildScreen() {
     <div className="flex h-full flex-col">
       <SubHeader
         title="Dát Vàng Tượng Phật"
-        subtitle="Thanh tâm dâng vàng, trang nghiêm tôn tượng"
+        subtitle="Thành tâm dâng vàng, trang nghiêm tôn tượng"
         onBack={() => go('home', { replace: true })}
         right={
-          <button type="button" onClick={() => store.update('sweep', { music: !music })} aria-label="Nhạc thiền" aria-pressed={music} className={`relative flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-gold/10 active:scale-95 ${music ? 'text-[#B8913E]' : 'text-[#6b6259]'}`}>
+          <button type="button" onClick={() => store.update('sweep', { music: !music })} aria-label="Nhạc thiền" aria-pressed={music} className={`relative flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-gold/10 active:scale-95 ${music ? 'text-[#B8913E]' : 'text-sub'}`}>
             <MusicNoteIcon size={25} strokeWidth={1.6} />
             {!music && <span className="absolute h-[28px] w-px rotate-45 bg-current" />}
           </button>
@@ -162,7 +164,7 @@ export default function GildScreen() {
       <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#FBF8F4] dark:bg-paper">
         {/* Chánh điện */}
         <div className="relative h-[407px] w-full shrink-0 overflow-hidden">
-          <BuddhaScene applied={applied} fresh={fresh} sparks={sparks} complete={complete} onPoint={onPoint} interactive={!complete} />
+          <BuddhaScene applied={applied} fresh={fresh} sparks={sparks} glow={glow} complete={complete} onPoint={onPoint} interactive={!complete} />
           {!complete && (
             <div className="pointer-events-none absolute inset-0">
               <div className="absolute flex items-start gap-[8px]" style={{ right: 10, top: 104 }}>
@@ -183,15 +185,15 @@ export default function GildScreen() {
         <div className="overflow-x-clip px-[17px] pb-[18px] pt-[18px]">
           {/* Số lá & các nút */}
           <div className="relative min-h-[128px]">
-            <div className={`w-[215px] rounded-[13px] px-[15px] py-[12px] ${CARD}`}>
-              <p className="text-[14px] leading-tight text-[#4f4a44] dark:text-muted">Số lá vàng đã dâng:</p>
+            <div className={`w-[215px] rounded-[16px] px-[15px] py-[12px] ${CARD}`}>
+              <p className="text-[14px] leading-tight text-sub">Số lá vàng đã dâng:</p>
               <p className="mt-[2px] leading-none text-title">
                 <span className="tabular text-[26px] font-bold">{gild.gilded}</span>
                 <span className="tabular text-[18px] font-medium"> / {GILD_TOTAL} lá</span>
               </p>
               <p className="tabular mt-[7px] text-[14.5px] font-medium leading-tight text-title">Độ trang nghiêm: {pct}%</p>
               <div className="mt-[6px] h-[7px] overflow-hidden rounded-full bg-[#EEE8E1] dark:bg-gold/15">
-                <div className="h-full rounded-full bg-[#C9A55A] transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
+                <div className="h-full rounded-full bg-[#C8A252] transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
               </div>
               <p className="tabular mt-[8px] flex items-center gap-[5px] text-[12.5px] leading-tight text-[#A98434] dark:text-gold-text">
                 <LeafLight size={14} strokeWidth={1.8} />
@@ -205,7 +207,7 @@ export default function GildScreen() {
               disabled={complete}
               className="absolute right-[-17px] top-[-18px] z-10 h-[64px] w-[177px] text-white transition active:scale-[0.98] disabled:brightness-90"
               style={{
-                background: 'linear-gradient(180deg,#E3C27A 0%,#C9A24F 55%,#B8913E 100%)',
+                background: 'linear-gradient(180deg,#E3C27A 0%,#C8A252 55%,#B8913E 100%)',
                 clipPath: 'polygon(100% 0, 100% 100%, 12px 100%, 0 calc(100% - 12px), 0 14px, 20px 0)',
               }}
             >
@@ -247,8 +249,8 @@ export default function GildScreen() {
           </div>
 
           {/* Công đức */}
-          <section className={`mt-[16px] rounded-[13px] px-[12px] pb-[14px] pt-[14px] text-center ${CARD}`}>
-            <p className="mx-auto text-[13.5px] leading-[1.5] text-[#2f2620] dark:text-ink">Mỗi lá vàng dâng lên giúp Phật tượng thêm trang nghiêm, gợi nhắc tâm cầu nguyện, vun bồi phước báu.</p>
+          <section className={`mt-[16px] rounded-[16px] px-[12px] pb-[14px] pt-[14px] text-center ${CARD}`}>
+            <p className="mx-auto text-[13.5px] leading-[1.5] text-title dark:text-ink">Mỗi lá vàng dâng lên chư Phật tượng trưng cho tâm thành kính, gột rửa tâm cấu nhiễm, vun bồi phước báu.</p>
             <button type="button" onClick={() => setDedicateOpen(true)} className="mx-auto mt-[12px] flex h-[39px] w-[189px] items-center justify-center rounded-[10px] border border-gold bg-card text-[16px] font-bold text-title transition active:scale-[0.98]">
               Hồi Hướng Công Đức
             </button>

@@ -13,8 +13,8 @@ const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 
 const families = [
-  { css: 'Be+Vietnam+Pro:wght@400;500;600;700', slug: 'be-vietnam-pro', name: 'Be Vietnam Pro' },
-  { css: 'Playfair+Display:wght@500;600;700', slug: 'playfair-display', name: 'Playfair Display' },
+  { css: 'Inter:wght@400;500;600;700;800', slug: 'inter', name: 'Inter' },
+  { css: 'Playfair+Display:wght@500;600;700;800', slug: 'playfair-display', name: 'Playfair Display' },
   { css: 'Noto+Serif:wght@400;500;600;700', slug: 'noto-serif', name: 'Noto Serif' },
 ];
 

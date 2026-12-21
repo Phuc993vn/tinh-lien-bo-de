@@ -28,7 +28,7 @@ export default function BottomNav({ active, replace = false }) {
                 onClick={() => go(id, { replace })}
                 aria-label={label}
                 aria-current={on ? 'page' : undefined}
-                className={`relative flex h-[57px] w-full flex-col items-center justify-center gap-[4px] text-[12px] font-medium transition-colors ${
+                className={`relative flex h-[64px] w-full flex-col items-center justify-center gap-[4px] text-[12px] font-medium transition-colors ${
                   on ? 'text-gold-text' : 'text-[#3f362e] hover:text-wood'
                 }`}
               >
@@ -63,7 +63,7 @@ export function TuVienNav({ onPlus, onBell, onUser }) {
               onClick={run}
               aria-label={label}
               aria-current={active ? 'page' : undefined}
-              className="relative flex h-[57px] w-full items-center justify-center text-[#3f362e] transition-colors hover:text-wood active:scale-95"
+              className="relative flex h-[64px] w-full items-center justify-center text-[#3f362e] transition-colors hover:text-wood active:scale-95"
             >
               <span className={`absolute left-1/2 top-0 h-[3px] w-[72px] -translate-x-1/2 rounded-b-[3px] bg-gold transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`} />
               {node}

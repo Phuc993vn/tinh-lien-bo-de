@@ -13,10 +13,22 @@ const Svg = ({ size = 24, className = '', children, viewBox = '0 0 24 24', ...re
 );
 
 // ---------- Nét mảnh ----------
+// Hai bàn tay chắp: ngón tay hướng lên hơi chụm về giữa, ngón cái nở ở dưới (như ảnh mẫu)
+const PRAY_L = '11,2 8.2,3.4 7,15 5.2,18.4 5.6,20.6 8.6,21.6 11.7,21.8 11.7,13.2';
+const PRAY_R = '13,2 15.8,3.4 17,15 18.8,18.4 18.4,20.6 15.4,21.6 12.3,21.8 12.3,13.2';
+const PRAY_FINGERS = 'M10.4 2.3L11 13.2M9.4 2.8l.9 10.5M8.5 3.2l1.1 10.2M13.6 2.3L13 13.2M14.6 2.8l-.9 10.5M15.5 3.2l-1.1 10.2';
 export const PrayIcon = ({ size, className }) => (
-  <Svg size={size} className={className} {...line}>
-    <path d="M12 2.6c-.9 1.2-1.9 3-2.9 5L5.9 5.3c-.5-.4-1.2-.3-1.6.2-.4.4-.3 1 .1 1.4l2.8 2.7c-1.2 2.3-2.1 4.4-2.1 6.6 0 3 2.9 5 6.9 5s6.9-2 6.9-5c0-2.2-.9-4.3-2.1-6.6l2.8-2.7c.4-.4.5-1 .1-1.4-.4-.5-1.1-.6-1.6-.2l-3.2 2.3c-1-2-2-3.8-2.9-5z" />
-    <path d="M12 3.6v17M9.2 10.2l-.2 4.2M14.8 10.2l.2 4.2" />
+  <Svg size={size} className={className} {...line} strokeWidth={1.4}>
+    <polygon points={PRAY_L} />
+    <polygon points={PRAY_R} />
+    <path d={PRAY_FINGERS} />
+  </Svg>
+);
+export const PrayFill = ({ size, className }) => (
+  <Svg size={size} className={className}>
+    <polygon points={PRAY_L} fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    <polygon points={PRAY_R} fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    <path d={PRAY_FINGERS} fill="none" stroke="#fff" strokeWidth="1" strokeLinecap="round" />
   </Svg>
 );
 export const MeditateIcon = ({ size, className }) => (
@@ -82,12 +94,6 @@ export const HandPointerIcon = ({ size, className }) => (
 );
 
 // ---------- Icon đầy (màu vàng đồng) ----------
-export const PrayFill = ({ size, className }) => (
-  <Svg size={size} className={className}>
-    <path d="M12 2.2c-.8 1.1-1.7 2.6-2.6 4.2L6.4 4.2c-.5-.4-1.3-.3-1.7.2-.4.4-.3 1.1.1 1.5l2.7 2.6c-1.1 2.2-1.9 4.2-1.9 6.3 0 3.2 2.9 5.2 6.4 5.2s6.4-2 6.4-5.2c0-2.1-.8-4.1-1.9-6.3l2.7-2.6c.4-.4.5-1.1.1-1.5-.4-.5-1.2-.6-1.7-.2l-3 2.2C13.7 4.8 12.8 3.3 12 2.2z" fill="currentColor" />
-    <path d="M12 3.4v17.2M9.3 10l-.2 4.4M14.7 10l.2 4.4" fill="none" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" />
-  </Svg>
-);
 export const MeditateFill = ({ size, className }) => (
   <Svg size={size} className={className}>
     <circle cx="12" cy="4.5" r="2.2" fill="currentColor" />

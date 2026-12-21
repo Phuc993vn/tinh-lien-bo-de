@@ -33,11 +33,11 @@ export function Lotus({ className = '', style }) {
     <svg viewBox="0 0 120 120" className={className} style={style} aria-hidden="true">
       <path d="M60 86c0 10 1 20 4 30" fill="none" stroke="#C8A252" strokeWidth="1.6" strokeLinecap="round" />
       <path d="M62 104c8-6 16-7 24-4-6 8-15 10-24 4z" fill="#D9B765" opacity="0.9" />
-      {[-72, 72].map((a) => petal(a, 1, '#F9DCE0', '#E6A9B6'))}
-      {[-44, 44].map((a) => petal(a, 1.02, '#F6CFD6', '#E29DAE'))}
-      {[-26, 26].map((a) => petal(a, 0.84, '#F3C0CB', '#DE92A5'))}
-      {[-11, 11].map((a) => petal(a, 0.78, '#F0B3C1', '#D9899D'))}
-      {petal(0, 0.9, '#EDA6B7', '#D4839A')}
+      {[-72, 72].map((a) => petal(a, 1, '#FBE3E6', '#EFB9C3'))}
+      {[-44, 44].map((a) => petal(a, 1.02, '#F9D8DD', '#ECADB9'))}
+      {[-26, 26].map((a) => petal(a, 0.84, '#F7CDD5', '#E8A1AF'))}
+      {[-11, 11].map((a) => petal(a, 0.78, '#F4C1CB', '#E397A7'))}
+      {petal(0, 0.9, '#F1B5C2', '#DF8D9F')}
       <path d="M60 86c-12 6-26 6-38-2M60 86c12 6 26 6 38-2" fill="none" stroke="#D9B765" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   );

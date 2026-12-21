@@ -18,7 +18,7 @@
   --color-title: var(--title);
   --color-sub: var(--sub);
 
-  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Noto Serif', 'Playfair Display', 'Times New Roman', serif;
   --font-scripture: 'Noto Serif', 'Playfair Display', 'Times New Roman', serif;
 
@@ -46,18 +46,18 @@
   --wood: #4a3b32;
   --ink: #63554b;
   --muted: #7e6f63;
-  --line: #eadfc9;
+  --line: #f0e7dd;
   --lotus: #e9a9b8;
   --shadow: rgba(74, 59, 50, 0.08);
   --scrim: rgba(40, 31, 26, 0.45);
-  --title: #1f1b18;
-  --sub: #4f4a44;
+  --title: #2c2520;
+  --sub: #6e6258;
   color-scheme: light;
 }
 
 .dark {
-  --paper: #1a1715;
-  --paper-2: #221e1b;
+  --paper: #1a1816;
+  --paper-2: #231f1c;
   --card: #282320;
   --gold: #d6b36a;
   --gold-text: #e4c886;
@@ -70,7 +70,7 @@
   --shadow: rgba(0, 0, 0, 0.35);
   --scrim: rgba(0, 0, 0, 0.6);
   --title: #f3ebdd;
-  --sub: #cfc3b5;
+  --sub: #b9ada1;
   color-scheme: dark;
 }
 
@@ -151,8 +151,8 @@ button:disabled {
 .card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 18px;
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--gold) 10%, transparent), var(--shadow-card);
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--gold) 8%, transparent), 0 4px 12px rgba(74, 59, 50, 0.04);
 }
 .dark .card {
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--gold) 7%, transparent), var(--shadow-card);
@@ -303,6 +303,23 @@ button:disabled {
     opacity: 1;
     transform: scale(1) rotate(0deg);
   }
+}
+@keyframes halo-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+.halo-pulse {
+  animation: halo-pulse 1.2s ease-out 1;
 }
 @keyframes ring-out {
   from {
