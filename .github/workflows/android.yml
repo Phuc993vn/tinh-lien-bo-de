@@ -21,7 +21,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
+      # Máy runner đã có sẵn Android SDK; chỉ cần bổ sung Platform 37 và chấp nhận giấy phép
+      - name: Cài Android SDK Platform 37
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
       - run: npm run build

@@ -1,0 +1,16 @@
+# Giữ LF cho toàn bộ file văn bản (gradlew phải là LF để chạy được trên macOS/Linux/CI)
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# File nhị phân
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.woff2 binary
+*.ttf binary
+*.jar binary
+*.keystore binary
+*.jks binary
