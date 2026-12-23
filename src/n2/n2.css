@@ -1,0 +1,111 @@
+/* Nền tảng hiển thị của bộ giao diện N2: font, màu theo mẫu, cuộn không thanh trượt. */
+.n2 {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  color: var(--n2-text);
+  background: var(--n2-bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+.n2 button {
+  font-family: inherit;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.n2 button:disabled {
+  cursor: default;
+}
+.n2 input {
+  font-family: inherit;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+.n2 img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Cuộn dọc không hiện thanh trượt */
+.n2-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.n2-scroll::-webkit-scrollbar {
+  display: none;
+}
+/* Cuộn ngang (hàng chip) */
+.n2-row {
+  display: flex;
+  flex-direction: row;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.n2-row::-webkit-scrollbar {
+  display: none;
+}
+.n2-noselect {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.n2-press {
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.n2-press:active {
+  transform: scale(0.985);
+  opacity: 0.88;
+}
+
+@keyframes n2-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes n2-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes n2-dialog {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.n2-anim-fade {
+  animation: n2-fade 0.18s ease-out both;
+}
+.n2-anim-sheet {
+  animation: n2-pop 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.n2-anim-dialog {
+  animation: n2-dialog 0.2s ease-out both;
+}

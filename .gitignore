@@ -38,3 +38,6 @@ assets/gemini/.tmp/
 assets/gemini/tuong-phat.png
 assets/gemini/san-chua-sach.png
 assets/gemini/choi.png
+
+# Bản làm việc tạm (git worktree) khi dựng song song các mẫu giao diện
+/.worktrees/

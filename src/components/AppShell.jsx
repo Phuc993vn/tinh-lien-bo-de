@@ -175,7 +175,7 @@ export default function AppShell({ children }) {
   usePrefetchScenes();
   if (!framed) {
     return (
-      <div className="paper-grain relative flex h-[100dvh] w-full flex-col overflow-hidden bg-paper" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+      <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-paper" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
         {children}
       </div>
     );
@@ -188,7 +188,7 @@ export default function AppShell({ children }) {
         {/* Dynamic island */}
         <div className="absolute left-1/2 top-[12px] z-[95] h-[27px] w-[104px] -translate-x-1/2 rounded-full bg-[#0b0a08]" />
         <StatusBar />
-        <div className="paper-grain relative flex min-h-0 flex-1 flex-col bg-paper">{children}</div>
+        <div className="relative flex min-h-0 flex-1 flex-col bg-paper">{children}</div>
         <div className="flex h-[24px] shrink-0 items-center justify-center bg-card">
           <span className="h-[5px] w-[130px] rounded-full bg-wood/80" />
         </div>

@@ -19,9 +19,29 @@ export function initialState() {
     meditation: { duration: null, sounds: ['bell'], totalMinutes: 0, sessions: 0 }, // duration null = chưa chọn mốc (đồng hồ hiện 25:00)
     sutra: { reads: {} },
     reader: { fontScale: 1, autoScroll: true, mokugyo: false },
-    gild: { gilded: 0, donated: 0, leaves: 0, goldFound: 0, vow: '', dedicated: 0, spots: [] },
+    gild: { gilded: 0, donated: 0, leaves: 0, goldFound: 0, vow: '', dedicated: 0, spots: [] }, // leaves = ví lá vàng
     sweep: { level: 'Chậm rãi', music: true, sessions: 0, totalLeaves: 0, bestTime: null },
     notices: { readOn: null },
+    // ── Bộ giao diện N2 ──
+    ui: { template: 'ivory', sound: true, haptic: true, name: '' },
+    // Kinh tế lá vàng: điểm danh, Cây Đa rơi lá, nhiệm vụ ngày (xem src/lib/economy.js)
+    eco: {
+      day: '',
+      checkinDay: '',
+      streak: 0,
+      checkinBonus: '',
+      fallen: 0,
+      swept: false,
+      questDay: '',
+      quests: {},
+      bonus6: false,
+      kinh10Day: '',
+      kinh10Sec: 0,
+      bellDay: '',
+      bellCount: 0,
+    },
+    // Dát vàng theo từng tôn tượng: flakes[id] = danh dấu các lá đã dát
+    gilding: { statue: 'thichca', flakes: {}, claimDay: '' },
   };
 }
 
