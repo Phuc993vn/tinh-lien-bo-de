@@ -139,15 +139,36 @@ export function useSutras(tab = 'all', q = '') {
     () =>
       SUTRAS.filter((s) => tab === 'all' || CAT[s.id]?.[0] === tab)
         .filter((s) => !q || norm(`${s.title} ${s.subtitle} ${s.description}`).includes(norm(q)))
-        .map((s) => ({ ...s, cat: CAT[s.id]?.[0] || 'Kinh', note: CAT[s.id]?.[1] || '', reads: reads[s.id] || 0 })),
+        .map((s) => ({ ...s, cat: CAT[s.id]?.[0] || 'Kinh', note: CAT[s.id]?.[1] || '', reads: reads[s.id] || 0, sections: sectionsOf(s).length })),
     [reads, tab, q]
   );
 }
 export const sutraById = (id) => SUTRAS.find((s) => s.id === id) || SUTRAS[0];
 
+/**
+ * Chia bài kinh thành các "chương" theo các tiêu đề nhỏ (heading) trong bài.
+ * Phần mở đầu không có tiêu đề (lời khai kinh…) gộp vào chương đầu tiên.
+ */
+export function sectionsOf(sutra) {
+  const out = [];
+  let cur = { title: '', blocks: [] };
+  for (const b of sutra.blocks) {
+    if (b.type === 'heading') {
+      if (cur.title || cur.blocks.length) out.push(cur);
+      cur = { title: b.text, blocks: [] };
+    } else cur.blocks.push(b);
+  }
+  if (cur.title || cur.blocks.length) out.push(cur);
+  if (out.length > 1 && !out[0].title) {
+    const pre = out.shift();
+    out[0] = { title: out[0].title, blocks: [...pre.blocks, ...out[0].blocks] };
+  }
+  return out;
+}
+
 /** Mở một bài kinh để đọc: ghi bài đọc gần nhất, đếm lượt đọc trong ngày, hoàn thành nhiệm vụ "Xem kinh sách". */
 export function openSutra(id) {
-  store.update('sutra', (x) => ({ ...x, last: id }));
+  store.update('sutra', (x) => ({ ...x, last: id, readTotal: (x.readTotal || 0) + 1 }));
   store.set((x) => ({ ...x, today: { ...x.today, sutras: (x.today.sutras || 0) + 1 } }));
   completeQuest('q_xemkinh');
   window.location.hash = `#/kinh/${id}`;

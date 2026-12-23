@@ -8,8 +8,9 @@ import { initDaily } from '../lib/economy';
 import { PALETTES, palVars } from './palette';
 import { SpecShell, specNavHeight } from './shell';
 import { Haptic, useN2 } from './ds';
-import { setSnackBottom, OverlayHost } from './overlay';
+import { setSnackBottom, OverlayHost, snack } from './overlay';
 import { PendingTabPage } from './pending';
+import { setReaderRate } from '../lib/tts';
 
 // Mỗi mẫu có BỘ TAB RIÊNG theo đúng mockup:
 //   M1: Trang chủ · Tu tập · Dát vàng · Cá nhân
@@ -94,7 +95,8 @@ export default function N2Root() {
   useEffect(() => {
     const daily = () => {
       rollToday();
-      initDaily();
+      const notice = initDaily();
+      if (notice) snack(notice);
     };
     daily();
     const onVis = () => {
@@ -107,6 +109,19 @@ export default function N2Root() {
       clearInterval(t);
     };
   }, []);
+
+  // Giọng đọc kinh theo cài đặt ở Cá nhân
+  const ttsRate = useStore((s) => s.ui?.ttsRate);
+  const ttsVoice = useStore((s) => s.ui?.ttsVoice);
+  useEffect(() => {
+    setReaderRate(ttsRate, ttsVoice);
+  }, [ttsRate, ttsVoice]);
+
+  // Đổi mẫu giao diện đang ở tab không có trong mẫu mới (vd 'kinh') → về Trang chủ
+  const routeOk = sub || tabs.some((t) => t.id === route.name && !route.param) || (route.name === 'kinh' && route.param);
+  useEffect(() => {
+    if (!routeOk) go('home', { replace: true });
+  }, [routeOk]);
 
   useEffect(() => {
     Haptic.on = !!haptic;

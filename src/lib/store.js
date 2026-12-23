@@ -16,14 +16,14 @@ export function initialState() {
     theme: 'system', // 'light' | 'dark' | 'system'
     today: freshToday(),
     nianfo: { count: 0, total: 0, name: 'Nam Mô A Di Đà Phật', goal: 1080, dedicated: 0, sound: true, bell: true, vibrate: true },
-    meditation: { duration: null, sounds: ['bell'], totalMinutes: 0, sessions: 0 }, // duration null = chưa chọn mốc (đồng hồ hiện 25:00)
-    sutra: { reads: {} },
-    reader: { fontScale: 1, autoScroll: true, mokugyo: false },
+    meditation: { duration: 10, sounds: ['bell'], totalMinutes: 0, sessions: 0, bellOpen: true, bellClose: true }, // sounds: 'bell' | 'stream' | 'rain' | 'zen'
+    sutra: { reads: {}, chapters: {}, readTotal: 0 }, // chapters[id] = chương (phần) đang đọc dở
+    reader: { font: 18, mokugyo: false }, // font = cỡ chữ đọc kinh 16–24; mokugyo = nút gõ mõ phụ trợ
     gild: { gilded: 0, donated: 0, leaves: 0, goldFound: 0, vow: '', dedicated: 0, spots: [] }, // leaves = ví lá vàng
     sweep: { level: 'Chậm rãi', music: true, sessions: 0, totalLeaves: 0, bestTime: null },
     notices: { readOn: null },
     // ── Bộ giao diện N2 ──
-    ui: { template: 'ivory', sound: true, haptic: true, name: '' },
+    ui: { template: 'ivory', sound: true, haptic: true, name: '', firstUse: '', ttsVoice: 'nu', ttsRate: 0.45 },
     // Kinh tế lá vàng: điểm danh, Cây Đa rơi lá, nhiệm vụ ngày (xem src/lib/economy.js)
     eco: {
       day: '',

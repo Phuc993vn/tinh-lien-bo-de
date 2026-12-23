@@ -106,7 +106,7 @@ export function OverlayHost() {
             style={{ width: '100%', maxWidth: dlg.width ?? 312, maxHeight: '100%', overflowY: 'auto', borderRadius: 18, background: dlg.background || pal.surface, color: pal.textPrimary, padding: 24, boxSizing: 'border-box', boxShadow: '0 24px 48px rgba(0,0,0,0.22)', ...dlg.style }}
           >
             {dlg.title && <div style={{ fontSize: 20, fontWeight: 500, lineHeight: 1.4, marginBottom: 16, ...dlg.titleStyle }}>{dlg.title}</div>}
-            {dlg.body && <div style={{ ...dlg.bodyStyle }}>{dlg.body}</div>}
+            {dlg.body && <div style={{ ...dlg.bodyStyle }}>{typeof dlg.body === 'function' ? dlg.body(closeDialog) : dlg.body}</div>}
             {dlg.actions?.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, marginTop: 24, ...dlg.actionsStyle }}>
                 {dlg.actions.map((a, i) => (

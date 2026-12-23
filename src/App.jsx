@@ -16,6 +16,7 @@ const native = Capacitor.isNativePlatform();
 export default function App() {
   const medStatus = session.use((s) => s.status);
   const medSounds = useStore((s) => s.meditation.sounds);
+  const sound = useStore((s) => s.ui?.sound ?? true);
 
   // Theo dõi phiên thiền kể cả khi rời khỏi màn Thiền định (đếm ngược, kết thúc đúng giờ)
   useEffect(() => {
@@ -53,8 +54,8 @@ export default function App() {
 
   // Âm nền thiền phát khi phiên thiền đang chạy (ở bất kỳ màn nào), tắt khi dừng
   useEffect(() => {
-    setAmbience(medStatus === 'running' ? medSounds : []);
-  }, [medStatus, medSounds]);
+    setAmbience(medStatus === 'running' && sound ? medSounds : []);
+  }, [medStatus, medSounds, sound]);
 
   return (
     <AppShell>

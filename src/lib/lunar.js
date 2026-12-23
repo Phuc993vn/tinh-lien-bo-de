@@ -90,6 +90,16 @@ export function toSolar(year, month, day, leap = false) {
 export const canChiYear = (lunarYear) => `${CAN[((lunarYear - 4) % 10 + 10) % 10]} ${CHI[((lunarYear - 4) % 12 + 12) % 12]}`;
 export const canChiDay = (j) => `${CAN[((j + 9) % 10 + 10) % 10]} ${CHI[((j + 1) % 12 + 12) % 12]}`;
 
+/**
+ * Can – Chi của một tháng âm lịch. Tháng 1 (Dần) mang Can theo Can của năm:
+ * Giáp/Kỷ → Bính, Ất/Canh → Mậu, Bính/Tân → Canh, Đinh/Nhâm → Nhâm, Mậu/Quý → Giáp.
+ */
+export const canChiMonth = (lunarYear, month) => {
+  const yearCan = ((lunarYear - 4) % 10 + 10) % 10;
+  const firstCan = [2, 4, 6, 8, 0][yearCan % 5];
+  return `${CAN[(firstCan + (month - 1)) % 10]} ${CHI[(month + 1) % 12]}`;
+};
+
 const pad = (n) => String(n).padStart(2, '0');
 
 /** "13/11", kèm " (nhuận)" nếu là tháng nhuận. */

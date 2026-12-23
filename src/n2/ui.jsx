@@ -190,31 +190,50 @@ export function ProgressRing({ value, target, size = 58, stroke = 6, children, s
   );
 }
 
-/** Công tắc kiểu Material 3 (44×26 gói ngoài). */
-export function Switch({ value, onChanged }) {
+/**
+ * Công tắc kiểu Material 3. Bản N2 đặt Switch (60×40) trong FittedBox 44×26 → hình hiển thị
+ * rộng 39 × cao 26: rãnh 52×32, núm 24 (bật) / 16 (tắt) thu về 65%.
+ */
+export function Switch({ value, onChanged, scale = 0.65 }) {
   const pal = usePalette();
+  const k = scale;
+  const trackW = 52 * k;
+  const trackH = 32 * k;
   return (
     <div
       role="switch"
       aria-checked={value}
       tabIndex={0}
       onClick={() => onChanged?.(!value)}
-      style={{ width: 44, height: 26, position: 'relative', cursor: 'pointer', flexShrink: 0 }}
+      style={{ width: 44, height: 26, position: 'relative', cursor: 'pointer', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
     >
-      <div style={{ position: 'absolute', left: 6, right: 6, top: 9, height: 8, borderRadius: 999, backgroundColor: value ? pal.primary : pal.border, borderColor: value ? pal.primary : pal.textSecondary, border: `2px solid ${value ? pal.primary : 'transparent'}`, boxSizing: 'content-box', transition: 'background-color .2s' }} />
       <div
         style={{
-          position: 'absolute',
-          top: 3,
-          left: value ? 22 : 3,
-          width: 20,
-          height: 20,
-          borderRadius: 999,
-          backgroundColor: value ? pal.surface : pal.textSecondary,
-          boxShadow: '0 2px 4px rgba(0,0,0,0.25)',
-          transition: 'left .2s ease-out, background-color .2s',
+          width: trackW,
+          height: trackH,
+          borderRadius: 16 * k,
+          backgroundColor: value ? pal.primary : pal.surface,
+          border: `${2 * k}px solid ${value ? 'transparent' : pal.textSecondary}`,
+          boxSizing: 'border-box',
+          position: 'relative',
+          transition: 'background-color .2s, border-color .2s',
         }}
-      />
+      >
+        <div
+          style={{
+            position: 'absolute',
+            top: value ? 4 * k : 8 * k,
+            left: value ? 24 * k : 6 * k,
+            width: (value ? 24 : 16) * k,
+            height: (value ? 24 : 16) * k,
+            borderRadius: 999,
+            backgroundColor: value ? pal.surface : pal.textSecondary,
+            border: value ? 0 : undefined,
+            boxShadow: value ? '0 1px 3px rgba(0,0,0,0.3)' : 'none',
+            transition: 'left .2s ease-out, top .2s ease-out, width .2s, height .2s, background-color .2s',
+          }}
+        />
+      </div>
     </div>
   );
 }
