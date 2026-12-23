@@ -98,3 +98,61 @@ export function startSoundSession(id) {
 }
 
 export { dateKey };
+
+// ── Kinh sách ──────────────────────────────────────────────────────────────
+import SUTRAS from '../data/sutras';
+
+/** Nhãn thể loại + dòng ghi chú ngắn của từng bài (hiển thị trong danh sách kinh). */
+const CAT = {
+  'tam-tinh': ['Tâm kinh', 'Điều nghĩa thâm sâu'],
+  'chu-dai-bi': ['Thần chú', 'Thiên thủ thiên nhãn'],
+  'kinh-a-di-da': ['Tịnh độ', 'Vãng sinh Cực Lạc'],
+  'ke-hoi-huong': ['Kệ', 'Hồi hướng công đức'],
+  'pho-mon': ['Phổ Môn', 'Đại bi cứu khổ'],
+  'chu-vang-sinh': ['Thần chú', 'Bạt nghiệp vãng sinh'],
+  'chu-tieu-tai': ['Thần chú', 'Tiêu tai giải não'],
+  'chu-bat-nha': ['Thần chú', 'Trí tuệ Bát nhã'],
+  'chu-duoc-su': ['Thần chú', 'Tiêu tai diên thọ'],
+  'chu-chuan-de': ['Thần chú', 'Phật mẫu Chuẩn Đề'],
+};
+/** Hàng chip lọc của màn Kinh sách. */
+export const SUTRA_TABS = [
+  { id: 'all', label: 'Tất cả' },
+  { id: 'Tâm kinh', label: 'Tâm kinh' },
+  { id: 'Tịnh độ', label: 'Tịnh độ' },
+  { id: 'Phổ Môn', label: 'Phổ Môn' },
+  { id: 'Thần chú', label: 'Thần chú' },
+  { id: 'Kệ', label: 'Kệ' },
+];
+
+const norm = (s) =>
+  String(s || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/đ/g, 'd');
+
+/** Danh sách bài kinh đã lọc theo chip `tab` và từ khoá `q`: [{ id, title, subtitle, description, cat, note, reads, blocks }]. */
+export function useSutras(tab = 'all', q = '') {
+  const reads = useStore((s) => s.sutra.reads);
+  return useMemo(
+    () =>
+      SUTRAS.filter((s) => tab === 'all' || CAT[s.id]?.[0] === tab)
+        .filter((s) => !q || norm(`${s.title} ${s.subtitle} ${s.description}`).includes(norm(q)))
+        .map((s) => ({ ...s, cat: CAT[s.id]?.[0] || 'Kinh', note: CAT[s.id]?.[1] || '', reads: reads[s.id] || 0 })),
+    [reads, tab, q]
+  );
+}
+export const sutraById = (id) => SUTRAS.find((s) => s.id === id) || SUTRAS[0];
+
+/** Mở một bài kinh để đọc: ghi bài đọc gần nhất, đếm lượt đọc trong ngày, hoàn thành nhiệm vụ "Xem kinh sách". */
+export function openSutra(id) {
+  store.update('sutra', (x) => ({ ...x, last: id }));
+  store.set((x) => ({ ...x, today: { ...x.today, sutras: (x.today.sutras || 0) + 1 } }));
+  completeQuest('q_xemkinh');
+  window.location.hash = `#/kinh/${id}`;
+}
+
+/** Lưu vị trí đọc dở của một bài (để mở lại đúng chỗ). */
+export const saveReadPos = (id, pos) => store.update('sutra', (x) => ({ ...x, pos: { ...x.pos, [id]: pos } }));
+export const readPos = (id) => store.get().sutra.pos?.[id] || 0;

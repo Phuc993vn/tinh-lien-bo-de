@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseSync } from 'rolldown/experimental';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SKIP = new Set(['node_modules', 'dist', '.git', 'android', 'assets', 'public']);
+const SKIP = new Set(['node_modules', 'dist', '.git', 'android', 'assets', 'public', '.worktrees', 'release', 'keystore', 'docs']);
 
 const walk = (d) =>
   fs
