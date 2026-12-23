@@ -148,8 +148,31 @@ export function Splash() {
   );
 }
 
+/** Các ảnh khung cảnh dùng ở các màn sau – tải sẵn trong lúc chiếu video mở đầu. */
+const SCENES = ['tuong-phat.jpg', 'tuong-phat-vang.jpg', 'tuong-phat-mat-na.png', 'san-chua.jpg', 'choi.webp', 'hat-day.webp', 'tua-cua.webp', 'dai-sen-thien.webp', 'the-loi-phat-day.jpg'];
+
+function usePrefetchScenes() {
+  useEffect(() => {
+    const base = import.meta.env.BASE_URL;
+    const load = () => {
+      for (const name of SCENES) {
+        const im = new Image();
+        im.decoding = 'async';
+        im.src = `${base}scenes/${name}`;
+      }
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(load, { timeout: 4000 });
+      return () => window.cancelIdleCallback?.(id);
+    }
+    const t = setTimeout(load, 2500);
+    return () => clearTimeout(t);
+  }, []);
+}
+
 export default function AppShell({ children }) {
   const framed = useFramed();
+  usePrefetchScenes();
   if (!framed) {
     return (
       <div className="paper-grain relative flex h-[100dvh] w-full flex-col overflow-hidden bg-paper" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>

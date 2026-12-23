@@ -29,7 +29,8 @@ export function ProgressRing({ value, max = 100, size = 64, stroke = 5, track = 
           strokeDashoffset={c * (1 - pct)}
           style={{ transition: 'stroke-dashoffset 0.3s ease-out' }}
         />
-        {pct <= 0 && <circle cx={size / 2} cy={stroke / 2 + 0.5} r={stroke * 0.78} fill={bar || 'var(--gold)'} />}
+        {/* chưa có tiến độ: một chấm tròn nhỏ ở đỉnh vòng (như ảnh mẫu). SVG bị xoay -90° nên đỉnh là mép phải. */}
+        {pct <= 0 && <circle cx={size - stroke / 2 - 0.5} cy={size / 2} r={stroke * 0.78} fill={bar || 'var(--gold)'} />}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</div>
     </div>
@@ -85,10 +86,10 @@ export function SubHeader({ title, subtitle, right, onBack = () => back() }) {
         <ChevronLeft size={26} strokeWidth={1.7} />
       </button>
       <div className="min-w-0 flex-1 text-center">
-        <h1 className="serif truncate text-[22px] font-bold leading-[1.25] text-title">{title}</h1>
+        <h1 className="serif truncate text-[19px] font-bold leading-[1.25] text-title">{title}</h1>
       </div>
       <div className="flex h-11 w-11 shrink-0 items-center justify-center">{right}</div>
-      {subtitle && <p className="absolute inset-x-3 bottom-[9px] truncate text-center text-[13.5px] leading-tight text-sub">{subtitle}</p>}
+      {subtitle && <p className="absolute inset-x-3 bottom-[9px] truncate text-center text-[13px] leading-tight text-[#4a4642] dark:text-sub">{subtitle}</p>}
     </header>
   );
 }
@@ -114,10 +115,10 @@ export const mmss = (s) => {
 /** Nhãn đầu màn hình: chữ vàng nhỏ, tiêu đề serif đậm, dòng phụ. */
 export function ScreenHeading({ label, title, subtitle, center = true }) {
   return (
-    <div className={`pt-[18px] ${center ? 'text-center' : ''}`}>
-      <p className="text-[12px] font-bold uppercase tracking-[0.22em] text-[#a07f36]">{label}</p>
-      <h1 className="serif mt-[2px] text-[24px] font-bold leading-[1.2] text-title">{title}</h1>
-      {subtitle && <p className="mt-[3px] text-[14px] leading-tight text-sub">{subtitle}</p>}
+    <div className={`pt-[30px] ${center ? 'text-center' : ''}`}>
+      <p className="text-[13.5px] font-extrabold uppercase tracking-[0.11em] text-[#a07f36]">{label}</p>
+      <h1 className="serif mt-[7px] text-[24px] font-bold leading-[1.2] text-title">{title}</h1>
+      {subtitle && <p className="mt-[9px] text-[15.5px] leading-tight text-[#4a4642] dark:text-sub">{subtitle}</p>}
     </div>
   );
 }

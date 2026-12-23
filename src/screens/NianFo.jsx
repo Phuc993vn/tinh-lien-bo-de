@@ -11,14 +11,31 @@ import { toast } from '../lib/toast';
 const SLOTS = 32; // số vị trí hạt trên vòng (gồm hạt đầu mang tua)
 const STEP = 360 / SLOTS;
 const MOTHER = 12; // vị trí hạt đầu: 135° theo chiều kim đồng hồ (phía dưới bên phải)
-const CX = 160;
-const CY = 158;
-const R = 140;
+// Hệ toạ độ khung tràng hạt 390×336 (đúng số đo ảnh mẫu): tâm vòng (195, 151),
+// tâm hạt cách tâm vòng 135.5px, bán kính hạt 12.2px, đĩa trắng bán kính 98px, vòng tiến trình bán kính 93.5px.
+const CX = 195;
+const CY = 151;
+const R = 135.5;
 const ANG = (i) => ((i * STEP * Math.PI) / 180);
+
+const BASE = import.meta.env.BASE_URL;
+/** Hạt gỗ và tua lụa: ảnh Gemini chụp trên nền trắng, đã tách nền (scripts/build-scenes.mjs). */
+const BEAD_SRC = `${BASE}scenes/hat-day.webp`;
+const TASSEL_SRC = `${BASE}scenes/tua-cua.webp`;
+/** Cỡ hiển thị của tua cửa và vị trí tâm nút tua trong ảnh (tỉ lệ 0–1, ghi trong assets/gemini/hat-tua.json). */
+const TASSEL_W = 36;
+const TASSEL_H = 71.4;
+const TASSEL_KNOT = { x: 0.513, y: 0.104 };
+/** Tua cửa nghiêng bao nhiêu độ so với phương thẳng đứng (rủ xuống phía bên phải như ảnh mẫu). */
+const TASSEL_TILT = -39.5;
+/** Bán kính hạt thường / hạt đầu, và toạ độ tâm nút tua tính từ tâm hạt đầu (trên trục nghiêng của tua). */
+const BEAD_R = 12.2;
+const MOTHER_R = 13;
+const KNOT = { x: 25.6, y: 31.0 };
 
 const CARD = 'border border-[#F0E7DD] bg-card shadow-[0_4px_12px_rgba(74,59,50,0.04)] dark:border-line';
 
-function SpeakerIcon({ size = 17 }) {
+function SpeakerIcon({ size = 19 }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
       <path d="M3.5 9.2h3.6L12 5.1v13.8l-4.9-4.1H3.5z" fill="#C8A252" stroke="#C8A252" strokeWidth="1.2" strokeLinejoin="round" />
@@ -26,7 +43,7 @@ function SpeakerIcon({ size = 17 }) {
     </svg>
   );
 }
-function BellIcon({ size = 17 }) {
+function BellIcon({ size = 19 }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
       <path d="M12 3a6 6 0 0 0-6 6v3.6c0 .7-.3 1.4-.8 1.9L4 15.7c-.6.6-.2 1.6.6 1.6h14.8c.8 0 1.2-1 .6-1.6l-1.2-1.2a2.7 2.7 0 0 1-.8-1.9V9a6 6 0 0 0-6-6z" fill="#C8A252" stroke="#C8A252" strokeWidth="1.2" strokeLinejoin="round" />
@@ -49,7 +66,7 @@ export default function NianFoScreen() {
   const wrapRef = useRef(null);
 
   const pct = Math.min(nianfo.count / nianfo.goal, 1);
-  const arcLen = 2 * Math.PI * 90;
+  const arcLen = 2 * Math.PI * 93.5;
   const mx = CX + R * Math.sin(ANG(MOTHER));
   const my = CY - R * Math.cos(ANG(MOTHER));
 
@@ -118,7 +135,7 @@ export default function NianFoScreen() {
       <button
         type="button"
         onClick={() => setNameOpen(true)}
-        className="serif mx-auto mt-[3px] flex items-center gap-1 rounded-full px-3 py-[2px] text-[14.5px] text-wood transition hover:bg-gold/10 active:scale-95 dark:text-ink"
+        className="mx-auto mt-[6px] flex items-center gap-1 rounded-full px-3 py-[2px] text-[15px] text-[#4a4642] transition hover:bg-gold/10 active:scale-95 dark:text-ink"
         aria-label="Đổi danh hiệu niệm"
       >
         {nianfo.name}
@@ -126,73 +143,70 @@ export default function NianFoScreen() {
       </button>
 
       {/* Tràng hạt */}
-      <div ref={wrapRef} className="relative mx-auto mt-[24px] w-[318px] max-w-[84vw] select-none" style={{ touchAction: 'manipulation' }}>
+      <div ref={wrapRef} className="relative mx-auto mt-[30px] w-full max-w-[390px] select-none" style={{ touchAction: 'manipulation' }}>
         <button
           type="button"
           onClick={count}
           onContextMenu={(e) => e.preventDefault()}
           aria-label="Chạm để niệm, lần hạt"
-          className="relative block w-full cursor-pointer appearance-none rounded-full bg-transparent p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+          className="relative block w-full cursor-pointer appearance-none rounded-[48%] bg-transparent p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
         >
-          <svg viewBox="-15 -15 360 360" className="block w-full overflow-visible">
+          <svg viewBox="0 0 390 336" className="block w-full overflow-visible">
             <defs>
-              <radialGradient id="bead" cx="35%" cy="30%" r="75%">
-                <stop offset="0" stopColor="#D7A478" />
-                <stop offset="0.45" stopColor="#A96F42" />
-                <stop offset="1" stopColor="#6F4223" />
-              </radialGradient>
-              <radialGradient id="beadHi" cx="35%" cy="30%" r="75%">
-                <stop offset="0" stopColor="#FFF1D6" />
-                <stop offset="0.4" stopColor="#E4BE6A" />
-                <stop offset="1" stopColor="#9A742A" />
-              </radialGradient>
-              <filter id="discShadow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="3" stdDeviation="6" floodColor="#8a6a45" floodOpacity="0.16" />
+              <filter id="discShadow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#8a6a45" floodOpacity="0.22" />
+              </filter>
+              <filter id="beadShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="2" stdDeviation="1.3" floodColor="#5a3a28" floodOpacity="0.34" />
               </filter>
             </defs>
             {/* vòng hạt gỗ xoay từng bước */}
-            <g style={{ transform: `rotate(${spin}deg)`, transformOrigin: `${CX}px ${CY}px`, transition: 'transform 130ms cubic-bezier(0.3, 0.9, 0.5, 1)' }}>
+            <g filter="url(#beadShadow)" style={{ transform: `rotate(${spin}deg)`, transformOrigin: `${CX}px ${CY}px`, transition: 'transform 130ms cubic-bezier(0.3, 0.9, 0.5, 1)' }}>
               {Array.from({ length: SLOTS }, (_, i) => i)
                 .filter((i) => i !== MOTHER)
                 .map((i) => (
-                  <g key={i}>
-                    <circle cx={CX + R * Math.sin(ANG(i))} cy={CY - R * Math.cos(ANG(i))} r={12} fill="url(#bead)" stroke="#4F3019" strokeWidth="0.6" />
-                    <ellipse cx={CX + R * Math.sin(ANG(i)) - 3.5} cy={CY - R * Math.cos(ANG(i)) - 4.5} rx={3.2} ry={2.2} fill="#fff" fillOpacity="0.3" />
-                  </g>
+                  <image key={i} href={BEAD_SRC} x={CX + R * Math.sin(ANG(i)) - BEAD_R} y={CY - R * Math.cos(ANG(i)) - BEAD_R} width={BEAD_R * 2} height={BEAD_R * 2} />
                 ))}
             </g>
             {/* đĩa trắng + vòng tiến trình vàng */}
-            <circle cx={CX} cy={CY} r={93} fill="var(--card)" stroke="#F1EAE0" strokeWidth="1" filter="url(#discShadow)" />
-            <circle cx={CX} cy={CY} r={90} fill="none" stroke="#EDE6DE" strokeWidth="6.5" />
+            <circle cx={CX} cy={CY} r={98} fill="var(--card)" filter="url(#discShadow)" />
+            <circle cx={CX} cy={CY} r={93.5} fill="none" stroke="#EDE6DC" strokeWidth={8.5} />
             <circle
               cx={CX}
               cy={CY}
-              r={90}
+              r={93.5}
               fill="none"
-              stroke="#C8A252"
-              strokeWidth="6.5"
-              strokeLinecap="round"
+              stroke="#D2A746"
+              strokeWidth={8.5}
+              strokeLinecap="butt"
               strokeDasharray={arcLen}
               strokeDashoffset={arcLen * (1 - pct)}
               transform={`rotate(-90 ${CX} ${CY})`}
               style={{ transition: 'stroke-dashoffset 0.3s ease-out' }}
             />
-            {/* tua cửa */}
-            <g strokeLinecap="round">
-              <path d={`M${mx} ${my}l14 14`} stroke="#B8913E" strokeWidth="4" />
-              <circle cx={mx} cy={my} r={15} fill="url(#beadHi)" stroke="#7A5A17" strokeWidth="0.9" />
-              <path d={`M${mx - 11} ${my + 5}q11 7 22 0M${mx - 9} ${my - 7}q9 6 18 0`} fill="none" stroke="#7A5A17" strokeWidth="1" strokeOpacity="0.6" />
-              <circle cx={mx + 19} cy={my + 19} r={6} fill="#E2B955" stroke="#9A742A" strokeWidth="0.8" />
-              <path d={`M${mx + 22} ${my + 23}l12 12`} stroke="#C8A252" strokeWidth="7" />
-              {Array.from({ length: 13 }, (_, k) => {
-                const t = (k - 6) / 6;
-                return <path key={k} d={`M${mx + 31} ${my + 32}q${6 + t * 12} ${16 + Math.abs(t) * 4} ${8 + t * 30} ${44 + t * 6}`} fill="none" stroke={k % 2 ? '#E0B656' : '#C7962F'} strokeWidth="2" />;
-              })}
+            {/* hạt đầu (to hơn) mang tua cửa */}
+            <g filter="url(#beadShadow)">
+              <image href={BEAD_SRC} x={mx - MOTHER_R} y={my - MOTHER_R} width={MOTHER_R * 2} height={MOTHER_R * 2} />
+            </g>
+            {/* hột nhỏ + tua lụa vàng: tính từ tâm hạt đầu, nghiêng TASSEL_TILT độ so với phương thẳng đứng */}
+            <g transform={`translate(${mx} ${my})`}>
+              <g transform={`rotate(${TASSEL_TILT})`}>
+                <rect x={-4.2} y={12.5} width={8.4} height={21} rx={3.4} fill="#8A5A3E" stroke="#5A3624" strokeWidth="0.6" />
+                <path d="M-4.2 17h8.4M-4.2 21h8.4M-4.2 25h8.4M-4.2 29h8.4" stroke="#5A3624" strokeWidth="0.7" strokeOpacity="0.6" fill="none" />
+              </g>
+              <image
+                href={TASSEL_SRC}
+                x={KNOT.x - TASSEL_W * TASSEL_KNOT.x}
+                y={KNOT.y - TASSEL_H * TASSEL_KNOT.y}
+                width={TASSEL_W}
+                height={TASSEL_H}
+                transform={`rotate(${TASSEL_TILT} ${KNOT.x} ${KNOT.y})`}
+              />
             </g>
           </svg>
           {/* Bộ đếm */}
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ paddingBottom: 0 }}>
-            <span key={bump} className="tabular animate-pop-in text-[50px] font-bold leading-none tracking-[-0.01em] text-title">
+          <div className="pointer-events-none absolute left-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center" style={{ top: '44.94%' }}>
+            <span key={bump} className="tabular animate-pop-in text-[44px] font-bold leading-none tracking-[-0.01em] text-title">
               {fmt(nianfo.count)}
             </span>
           </div>
@@ -203,24 +217,24 @@ export default function NianFoScreen() {
       </div>
 
       {/* Nút lớn */}
-      <button type="button" onClick={count} className="gold-btn mx-auto mt-[22px] flex h-[50px] w-[291px] max-w-full items-center justify-center rounded-full text-[16px] font-bold uppercase tracking-[0.02em]">
+      <button type="button" onClick={count} className="gold-btn mx-auto mt-[21px] flex h-[49px] w-[286px] max-w-full items-center justify-center rounded-full text-[16.5px] font-bold uppercase tracking-[0.02em]">
         Chạm để niệm / Lần hạt
       </button>
 
       {/* Âm thanh */}
-      <div className="mt-[16px] flex items-center justify-center gap-[36px]">
-        <button type="button" role="switch" aria-checked={nianfo.sound} onClick={() => store.update('nianfo', { sound: !nianfo.sound })} className="flex items-center gap-[7px] text-[13.5px] text-wood transition active:scale-95 dark:text-ink">
+      <div className="mt-[18px] flex items-center justify-center gap-[24px]">
+        <button type="button" role="switch" aria-checked={nianfo.sound} onClick={() => store.update('nianfo', { sound: !nianfo.sound })} className="flex items-center gap-[8px] text-[14px] text-wood transition active:scale-95 dark:text-ink">
           <SpeakerIcon />
           Mõ: <span className="font-semibold">{nianfo.sound ? 'Bật' : 'Tắt'}</span>
         </button>
-        <button type="button" role="switch" aria-checked={nianfo.bell} onClick={() => store.update('nianfo', { bell: !nianfo.bell })} className="flex items-center gap-[7px] text-[13.5px] text-wood transition active:scale-95 dark:text-ink">
+        <button type="button" role="switch" aria-checked={nianfo.bell} onClick={() => store.update('nianfo', { bell: !nianfo.bell })} className="flex items-center gap-[8px] text-[14px] text-wood transition active:scale-95 dark:text-ink">
           <BellIcon />
           Chuông: <span className="font-semibold">{nianfo.bell ? 'Bật' : 'Tắt'}</span>
         </button>
       </div>
 
       {/* Mục tiêu & Hồi hướng */}
-      <section className={`mx-[17px] mt-[26px] rounded-[16px] p-[16px] ${CARD}`}>
+      <section className={`mx-[19px] mt-[28px] rounded-[16px] px-[16px] pb-[10px] pt-[16px] ${CARD}`}>
         <div className="flex items-center justify-between">
           <p className="tabular text-[15px] font-bold text-title">
             Mục tiêu: {fmt(nianfo.goal)} câu

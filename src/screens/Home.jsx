@@ -1,10 +1,8 @@
-// Trang Chủ – bố cục, cỡ chữ, khoảng cách theo đúng ảnh mẫu 1.
+// Trang Chủ – bố cục, cỡ chữ, khoảng cách, hình minh họa theo đúng ảnh mẫu 1.
 import { useState } from 'react';
 import { Bell, ChevronRight } from 'lucide-react';
-import { Lotus, LogoMark } from '../components/Logo';
-import { BodhiLeaf, BookFill, CalendarFill, CalendarIcon, MeditateFill, PrayFill } from '../components/Icons';
-import BuddhaScene from '../components/BuddhaScene';
-import CourtyardArt from '../components/CourtyardArt';
+import { LogoMark } from '../components/Logo';
+import { BookFill, CalendarFill, CalendarIcon, MeditateFill, PrayFill } from '../components/Icons';
 import { NoticesSheet, useUnreadBadge } from '../components/Sheets';
 import { ProgressRing, fmt } from '../components/ui';
 import { go } from '../lib/router';
@@ -12,6 +10,7 @@ import { DAILY_GOALS, dateKey, store, useStore } from '../lib/store';
 import { quoteOfDay } from '../data/content';
 import { toLunar } from '../lib/lunar';
 
+const BASE = import.meta.env.BASE_URL;
 const LUNAR_MONTHS = ['Một', 'Hai', 'Ba', 'Tư', 'Năm', 'Sáu', 'Bảy', 'Tám', 'Chín', 'Mười', 'Mười Một', 'Mười Hai'];
 const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
@@ -24,24 +23,27 @@ function dateLine() {
   return `${WEEKDAYS[d.getDay()]}, ${day} Tháng ${LUNAR_MONTHS[l.month - 1]}${l.leap ? ' Nhuận' : ''}`;
 }
 
+/** Bốn lối vào nhanh; `size` là chiều rộng hình icon (đo theo ảnh mẫu). */
 const QUICK = [
-  { label: 'Niệm Phật', Icon: PrayFill, to: 'nianfo' },
-  { label: 'Thiền Định', Icon: MeditateFill, to: 'meditation' },
-  { label: 'Tụng Kinh', Icon: BookFill, to: 'sutra' },
-  { label: 'Lịch Trai', Icon: CalendarFill, to: 'calendar' },
+  { label: 'Niệm Phật', Icon: PrayFill, size: 38, to: 'nianfo' },
+  { label: 'Thiền Định', Icon: MeditateFill, size: 38, to: 'meditation' },
+  { label: 'Tụng Kinh', Icon: BookFill, size: 38, to: 'sutra' },
+  { label: 'Lịch Trai', Icon: CalendarFill, size: 33, to: 'calendar' },
 ];
 
 const CARD = 'border border-[#F0E7DD] bg-card shadow-[0_4px_12px_rgba(74,59,50,0.04)] dark:border-line';
 
-function Tile({ label, Icon, to }) {
+function Tile({ label, Icon, size, to }) {
   return (
     <button
       type="button"
       onClick={() => go(to)}
-      className={`flex h-[95px] flex-col items-center justify-center gap-[9px] rounded-[16px] transition-all active:scale-[0.97] hover:border-gold/45 ${CARD}`}
+      className={`flex h-[95px] flex-col items-center pt-[14px] transition-all active:scale-[0.97] hover:border-gold/45 ${CARD}`}
     >
-      <Icon size={34} className="text-gold" />
-      <span className="text-[15px] font-semibold leading-none text-title">{label}</span>
+      <span className="flex h-[37px] items-center">
+        <Icon size={size} className="text-gold" />
+      </span>
+      <span className="mt-[7px] text-[15px] font-semibold leading-none text-title">{label}</span>
     </button>
   );
 }
@@ -67,12 +69,12 @@ function TuVienBanner({ to, title, art }) {
 
 function RingStat({ label, value, max, unit, track, bar }) {
   return (
-    <div className="flex w-[108px] flex-col items-center">
-      <ProgressRing value={value} max={max ?? 1} size={85} stroke={5} track={track} bar={bar}>
-        <span className="tabular text-[30px] font-bold leading-none text-title">{fmt(value)}</span>
-        {unit && <span className="mt-[3px] text-[12px] leading-none text-sub">{unit}</span>}
+    <div className="flex w-[88px] flex-col items-center">
+      <ProgressRing value={value} max={max ?? 1} size={88} stroke={6} track={track} bar={bar} linecap="butt">
+        <span className="tabular text-[28px] font-bold leading-none text-title">{fmt(value)}</span>
+        {unit && <span className="mt-[4px] text-[13px] leading-none text-sub">{unit}</span>}
       </ProgressRing>
-      <span className="mt-[8px] text-[14px] leading-tight text-wood dark:text-ink">{label}</span>
+      <span className="mt-[7px] text-[14px] leading-tight text-wood dark:text-ink">{label}</span>
     </div>
   );
 }
@@ -87,29 +89,28 @@ export default function HomeScreen() {
 
   return (
     <div className="relative h-full overflow-y-auto no-scrollbar overscroll-contain pb-4">
-      {/* Họa tiết nền */}
-      <Lotus className="pointer-events-none absolute -left-8 top-[215px] w-[104px] opacity-[0.5]" />
-      <Lotus className="pointer-events-none absolute -left-10 top-[470px] w-[96px] opacity-[0.35]" />
-      <BodhiLeaf size={150} strokeWidth={0.8} className="pointer-events-none absolute -right-8 -top-8 rotate-[28deg] text-[#C8A252] opacity-[0.2]" />
-
       {/* Header */}
-      <header className="relative z-10 flex items-center gap-[10px] border-b border-[#ece3d6] px-[17px] py-[12px] dark:border-line">
+      <header className="relative z-10 flex items-center gap-[10px] border-b border-[#ece3d6] px-[19px] py-[20px] dark:border-line">
         <LogoMark size={40} />
         <div className="min-w-0 flex-1">
-          <h1 className="serif whitespace-nowrap text-[20px] font-bold leading-[1.15] text-title">TỊNH LIÊN BỒ ĐỀ</h1>
+          <h1 className="serif whitespace-nowrap text-[18px] font-bold leading-[1.15] text-title">TỊNH LIÊN BỒ ĐỀ</h1>
           <p className="truncate text-[13px] leading-tight text-sub">{line}</p>
         </div>
-        <button type="button" onClick={() => go('calendar')} aria-label="Lịch" className="flex h-10 w-9 items-center justify-center text-title transition hover:bg-gold/10 active:scale-95 dark:text-wood">
-          <CalendarIcon size={25} strokeWidth={1.7} />
+        <button type="button" onClick={() => go('calendar')} aria-label="Lịch" className="flex h-10 w-8 items-center justify-center text-title transition hover:bg-gold/10 active:scale-95 dark:text-wood">
+          <CalendarIcon size={21} strokeWidth={1.6} />
         </button>
-        <button type="button" onClick={() => {
+        <button
+          type="button"
+          onClick={() => {
             store.update('notices', { readOn: dateKey() });
             setOpenNotices(true);
           }}
-          aria-label="Thông báo" className="relative flex h-10 w-9 items-center justify-center text-title transition hover:bg-gold/10 active:scale-95 dark:text-wood">
-          <Bell size={24} strokeWidth={1.7} />
+          aria-label="Thông báo"
+          className="relative flex h-10 w-8 items-center justify-center text-title transition hover:bg-gold/10 active:scale-95 dark:text-wood"
+        >
+          <Bell size={22} strokeWidth={1.6} />
           {unread && (
-            <span className="absolute right-[1px] top-[1px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-paper bg-[#d9534f] px-[3px] text-[10px] font-bold leading-none text-white">
+            <span className="absolute right-[1px] top-[2px] flex h-[14px] min-w-[14px] items-center justify-center rounded-full bg-[#e2574c] px-[3px] text-[9px] font-bold leading-none text-white">
               1
             </span>
           )}
@@ -117,26 +118,27 @@ export default function HomeScreen() {
       </header>
 
       {/* Lời chào */}
-      <h2 className="serif relative z-10 mt-[22px] px-[17px] text-[25px] font-bold leading-[1.32] text-title">
+      <h2 className="serif relative z-10 mt-[18px] px-[19px] text-[25px] font-bold leading-[1.32] text-title">
         Kính chào Quý Đạo Hữu,
         <br />
         chúc một ngày an lạc
       </h2>
 
-      {/* Lời Phật dạy hôm nay */}
-      <section className="relative z-10 mx-[17px] mt-[16px] h-[108px] overflow-hidden rounded-[12px] px-[20px] py-[16px] shadow-[0_2px_10px_rgba(190,150,120,0.12)]" style={{ background: 'linear-gradient(100deg,#FCF3E9 0%,#FBF1E7 60%,#FAEBE6 100%)' }}>
-        <Lotus className="pointer-events-none absolute -right-[8px] top-[2px] w-[108px]" />
-        <BodhiLeaf size={50} strokeWidth={0.9} className="pointer-events-none absolute right-[20px] -top-[16px] rotate-[42deg] text-[#E7B4BE] opacity-70" />
-        <div className="relative max-w-[238px]">
-          <p className="text-[15px] font-semibold text-[#6a5344]">Lời Phật Dạy Hôm Nay</p>
-          <p className="mt-[8px] whitespace-pre-line text-[14.5px] leading-[1.38] text-wood">{quote.text}</p>
+      {/* Lời Phật dạy hôm nay – nền thẻ và đóa sen lấy từ ảnh mẫu */}
+      <section
+        className="relative z-10 mx-[17px] mt-[22px] h-[103px] overflow-hidden rounded-[12px] bg-cover bg-center shadow-[0_2px_10px_rgba(190,150,120,0.12)]"
+        style={{ backgroundImage: `url(${BASE}scenes/the-loi-phat-day.jpg)` }}
+      >
+        <div className="h-full px-[20px] pt-[15px]">
+          <p className="text-[15px] font-semibold leading-[1.3] text-[#6a5344]">Lời Phật Dạy Hôm Nay</p>
+          <p className="mt-[7px] line-clamp-2 max-w-[236px] whitespace-pre-line text-[14.5px] leading-[1.4] text-[#4f4138]">{quote.text}</p>
         </div>
       </section>
 
       {/* Quick Access */}
-      <section className="relative z-10 mt-[26px] px-[17px]">
+      <section className="relative z-10 mt-[26px] px-[19px]">
         <h3 className="text-[16px] font-semibold text-title">Quick Access</h3>
-        <div className="mt-[12px] grid grid-cols-2 gap-x-[14px] gap-y-[13px]">
+        <div className="mt-[9px] grid grid-cols-2 gap-x-[12px] gap-y-[13px]">
           {QUICK.map((q) => (
             <Tile key={q.to} {...q} />
           ))}
@@ -144,19 +146,19 @@ export default function HomeScreen() {
       </section>
 
       {/* Tiến độ công phu */}
-      <section className={`relative z-10 mx-[17px] mt-[20px] rounded-[16px] px-[15px] pb-[10px] pt-[16px] ${CARD}`}>
+      <section className={`relative z-10 mx-[17px] mt-[20px] rounded-[16px] px-[15px] pb-[8px] pt-[13px] ${CARD}`}>
         <h3 className="pl-[3px] text-[16px] font-semibold text-title">Tiến độ công phu</h3>
-        <div className="mt-[14px] flex items-start justify-between px-[4px]">
-          <RingStat label="Chuỗi hạt" value={today.nianfo} max={nianfo.goal} unit={`/ ${fmt(nianfo.goal)}`} track="#DAD3CB" bar="#B8913E" />
-          <RingStat label="Thiền" value={today.meditationMin} max={DAILY_GOALS.meditation} unit="phút" bar="#C8A252" />
-          <RingStat label="Biến Kinh" value={today.sutras} max={DAILY_GOALS.sutras} bar="#C8A252" />
+        <div className="mt-[14px] flex items-start gap-[5px] pl-[4px]">
+          <RingStat label="Chuỗi hạt" value={today.nianfo} max={nianfo.goal} unit={`/ ${fmt(nianfo.goal)}`} track="#EAE3DB" bar="#B8913E" />
+          <RingStat label="Thiền" value={today.meditationMin} max={DAILY_GOALS.meditation} unit="phút" track="#F1EBE5" bar="#C8A252" />
+          <RingStat label="Biến Kinh" value={today.sutras} max={DAILY_GOALS.sutras} track="#F1EBE5" bar="#C8A252" />
         </div>
       </section>
 
       {/* Hai lối vào khu Tự Viện (có hình minh họa nhỏ) */}
       <div className="relative z-10 mt-[20px] grid grid-cols-2 gap-[14px] px-[17px]">
-        <TuVienBanner to="gild" title="Dát Vàng Tượng Phật" art={<BuddhaScene interactive={false} />} />
-        <TuVienBanner to="sweep" title="Quét Lá Đa - Tĩnh Tâm" art={<CourtyardArt />} />
+        <TuVienBanner to="gild" title="Dát Vàng Tượng Phật" art={<img src={`${BASE}scenes/tuong-phat.jpg`} alt="" className="h-full w-full object-cover" />} />
+        <TuVienBanner to="sweep" title="Quét Lá Đa - Tĩnh Tâm" art={<img src={`${BASE}scenes/san-chua.jpg`} alt="" className="h-full w-full object-cover" />} />
       </div>
 
       <NoticesSheet open={openNotices} onClose={() => setOpenNotices(false)} />

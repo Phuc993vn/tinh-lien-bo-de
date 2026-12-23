@@ -32,3 +32,9 @@ Thumbs.db
 # Khoá ký & APK
 release/
 keystore/
+
+# Ảnh trung gian sinh lại được bằng scripts/build-scenes.mjs / gild-statue.mjs
+assets/gemini/.tmp/
+assets/gemini/tuong-phat.png
+assets/gemini/san-chua-sach.png
+assets/gemini/choi.png

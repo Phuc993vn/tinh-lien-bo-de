@@ -1,11 +1,11 @@
 // Dát Vàng Tượng Phật (khu Tự Viện – Công đức) – bố cục, cỡ chữ, khoảng cách theo đúng ảnh mẫu 2.
 // Lá vàng tâm thành nhặt được khi quét lá đa mới dùng để dát vàng.
-import { useMemo, useRef, useState } from 'react';
-import BuddhaScene, { toStatue } from '../components/BuddhaScene';
+import { useRef, useState } from 'react';
+import StatueScene from '../components/StatueScene';
 import { HandPointerIcon, LeafLight, LotusFill, MusicNoteIcon } from '../components/Icons';
 import { Modal, SubHeader } from '../components/ui';
 import { GILD_TOTAL, store, useStore } from '../lib/store';
-import { computeSpots, inStatue } from '../lib/gildSpots';
+import { SPOTS, inStatue } from '../lib/gildSpots';
 import { HOI_HUONG_KE } from '../data/content';
 import { playBell } from '../lib/audio';
 import { vibrate } from '../lib/haptics';
@@ -13,9 +13,9 @@ import { go } from '../lib/router';
 import { toast } from '../lib/toast';
 
 /** Lá vàng bồ đề lớn (họa tiết trên cảnh). */
-function GoldLeafBig({ size = 60 }) {
+function GoldLeafBig({ w = 54, h = 71 }) {
   return (
-    <svg viewBox="0 0 64 80" width={size} height={size * 1.25} aria-hidden="true">
+    <svg viewBox="7 1 50 79" width={w} height={h} preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="glb" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#FFE9A0" />
@@ -37,7 +37,7 @@ const CARD = 'border border-[#F0E7DD] bg-card shadow-[0_4px_12px_rgba(74,59,50,0
 export default function GildScreen() {
   const gild = useStore((s) => s.gild);
   const music = useStore((s) => s.sweep.music);
-  const spots = useMemo(() => computeSpots(GILD_TOTAL), []);
+  const spots = SPOTS;
   const [fresh, setFresh] = useState([]);
   const [sparks, setSparks] = useState([]);
   const [glow, setGlow] = useState(0);
@@ -84,7 +84,7 @@ export default function GildScreen() {
       setTimeout(() => playBell(0.6, 523.25), 350);
       setTimeout(() => playBell(0.55, 659.25), 1500);
       setTimeout(() => playBell(0.5, 783.99), 2700);
-      burst(180, 150, 16, 80);
+      burst(196, 150, 16, 80);
       vibrate([30, 90, 30, 90, 60]);
       toast('Tôn tượng đã được dát vàng trọn vẹn.\nĐộ trang nghiêm 100%.', { duration: 3600 });
     }
@@ -97,7 +97,7 @@ export default function GildScreen() {
     setNoLeafOpen(true);
   };
 
-  /** Lá kế tiếp theo thứ tự mặc định: từ bệ sen lên đến mặt. */
+  /** Lá kế tiếp theo thứ tự mặc định: từ chân, tay lên đến mặt. */
   const nextInOrder = () => spots.findIndex((_, i) => !appliedRef.current.has(i));
 
   const thinhLa = () => {
@@ -117,7 +117,7 @@ export default function GildScreen() {
     }
     let best = -1;
     let bd = Infinity;
-    const reach = spots[0].size * 1.3;
+    // chạm bất cứ đâu trên thân tượng đều dát vào vị trí lá còn trống gần nhất
     spots.forEach((s, i) => {
       if (appliedRef.current.has(i)) return;
       const d = (s.x - x) ** 2 + (s.y - y) ** 2;
@@ -126,7 +126,7 @@ export default function GildScreen() {
         best = i;
       }
     });
-    if (best < 0 || bd > reach * reach || !inStatue(x, y)) return;
+    if (best < 0 || !inStatue(x, y)) return;
     if (phase === 'move' && lastRef.current && Math.hypot(x - lastRef.current.x, y - lastRef.current.y) < spots[0].size * 1.7) return;
     lastRef.current = { x, y };
     applyLeaf(best);
@@ -164,56 +164,62 @@ export default function GildScreen() {
       <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#FBF8F4] dark:bg-paper">
         {/* Chánh điện */}
         <div className="relative h-[407px] w-full shrink-0 overflow-hidden">
-          <BuddhaScene applied={applied} fresh={fresh} sparks={sparks} glow={glow} complete={complete} onPoint={onPoint} interactive={!complete} />
-          {!complete && (
+          <StatueScene applied={applied} fresh={fresh} sparks={sparks} glow={glow} complete={complete} onPoint={onPoint} interactive={!complete} />
+          {/* Gợi ý chạm (lá vàng tâm thành + bàn tay) – hiện tới khi dát lá đầu tiên, đúng như ảnh mẫu */}
+          {!complete && gild.gilded === 0 && fresh.length === 0 && (
             <div className="pointer-events-none absolute inset-0">
-              <div className="absolute flex items-start gap-[8px]" style={{ right: 10, top: 104 }}>
-                <GoldLeafBig size={60} />
-                <div className="mt-[8px] text-[16px] font-bold leading-[1.3] text-white" style={{ textShadow: '0 1px 4px rgba(60,40,10,0.6)' }}>
+              <div className="absolute flex items-start gap-[10px]" style={{ left: 227, top: 115 }}>
+                <GoldLeafBig />
+                <div className="mt-[6px] text-[14px] font-bold leading-[1.15] text-white" style={{ textShadow: '0 1px 4px rgba(60,40,10,0.6)' }}>
                   Lá Vàng
                   <br />
                   Tâm Thành
                 </div>
               </div>
-              <div className="absolute" style={{ right: 96, top: 148 }}>
-                <HandPointerIcon size={58} />
+              <div className="absolute" style={{ left: 261, top: 164 }}>
+                <HandPointerIcon size={62} />
               </div>
+              {/* vòng chỉ chỗ chạm trên mép lá vàng */}
+              <span className="absolute rounded-full border-[1.5px] border-white/95 bg-[rgba(240,222,180,0.4)]" style={{ left: 246, top: 161, width: 25, height: 25 }} />
             </div>
           )}
         </div>
 
-        <div className="overflow-x-clip px-[17px] pb-[18px] pt-[18px]">
+        <div className="overflow-x-clip px-[18px] pb-[14px] pt-[18px]">
           {/* Số lá & các nút */}
-          <div className="relative min-h-[128px]">
-            <div className={`w-[215px] rounded-[16px] px-[15px] py-[12px] ${CARD}`}>
-              <p className="text-[14px] leading-tight text-sub">Số lá vàng đã dâng:</p>
-              <p className="mt-[2px] leading-none text-title">
-                <span className="tabular text-[26px] font-bold">{gild.gilded}</span>
-                <span className="tabular text-[18px] font-medium"> / {GILD_TOTAL} lá</span>
+          <div className="relative">
+            <div className={`w-[215px] rounded-[16px] px-[14px] pb-[15px] pt-[9px] ${CARD}`}>
+              <div className="flex items-center justify-between">
+                <p className="text-[13px] leading-tight text-sub">Số lá vàng đã dâng:</p>
+                {/* kho lá vàng tâm thành (nhặt được khi quét lá đa) */}
+                <span className="flex h-[20px] items-center gap-[3px] rounded-full bg-gold/12 px-[7px] text-[12px] font-bold leading-none text-[#A98434] dark:bg-gold/20 dark:text-gold-text" aria-label={'Lá vàng đang có: ' + gild.leaves}>
+                  <LeafLight size={13} strokeWidth={1.7} />
+                  <span className="tabular">{gild.leaves}</span>
+                </span>
+              </div>
+              <p className="mt-[3px] leading-none text-title">
+                <span className="tabular text-[24px] font-bold">{gild.gilded}</span>
+                <span className="tabular text-[17px] font-medium"> / {GILD_TOTAL} lá</span>
               </p>
-              <p className="tabular mt-[7px] text-[14.5px] font-medium leading-tight text-title">Độ trang nghiêm: {pct}%</p>
-              <div className="mt-[6px] h-[7px] overflow-hidden rounded-full bg-[#EEE8E1] dark:bg-gold/15">
+              <p className="tabular mt-[8px] text-[13.5px] font-medium leading-tight text-title">Độ trang nghiêm: {pct}%</p>
+              <div className="mt-[7px] h-[6px] overflow-hidden rounded-full bg-[#EEE8E1] dark:bg-gold/15">
                 <div className="h-full rounded-full bg-[#C8A252] transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
               </div>
-              <p className="tabular mt-[8px] flex items-center gap-[5px] text-[12.5px] leading-tight text-[#A98434] dark:text-gold-text">
-                <LeafLight size={14} strokeWidth={1.8} />
-                Lá vàng đang có: <span className="font-bold">{gild.leaves}</span>
-              </p>
             </div>
 
             <button
               type="button"
               onClick={thinhLa}
               disabled={complete}
-              className="absolute right-[-17px] top-[-18px] z-10 h-[64px] w-[177px] text-white transition active:scale-[0.98] disabled:brightness-90"
+              className="absolute right-[-18px] top-[-16px] z-10 h-[63px] w-[177px] text-white transition active:scale-[0.98] disabled:brightness-90"
               style={{
                 background: 'linear-gradient(180deg,#E3C27A 0%,#C8A252 55%,#B8913E 100%)',
                 clipPath: 'polygon(100% 0, 100% 100%, 12px 100%, 0 calc(100% - 12px), 0 14px, 20px 0)',
               }}
             >
-              <span className="flex h-full items-center gap-[6px] pl-[24px]">
-                <LeafLight size={26} strokeWidth={1.6} className="shrink-0 text-[#FFF6DC]" />
-                <span className="whitespace-nowrap text-[13px] font-bold uppercase leading-[1.3] tracking-[0.01em]" style={{ textShadow: '0 1px 1px rgba(110,82,20,0.45)' }}>
+              <span className="flex h-full items-center gap-[7px] pl-[8px]">
+                <LeafLight size={42} strokeWidth={1.3} className="shrink-0 text-[#FFF6DC]" />
+                <span className="whitespace-nowrap text-[14.5px] font-bold uppercase leading-[1.25] tracking-[0.01em]" style={{ textShadow: '0 1px 1px rgba(110,82,20,0.45)' }}>
                   {complete ? (
                     <>
                       Tôn tượng
@@ -237,7 +243,7 @@ export default function GildScreen() {
                 setVow(gild.vow);
                 setVowOpen(true);
               }}
-              className={`absolute right-[4px] top-[61px] flex h-[45px] w-[134px] items-center gap-[6px] rounded-[10px] px-[8px] transition active:scale-[0.97] hover:border-gold/50 ${CARD}`}
+              className={`absolute right-0 top-[61px] flex h-[43px] w-[130px] items-center gap-[6px] rounded-[10px] px-[8px] transition active:scale-[0.97] hover:border-gold/50 ${CARD}`}
             >
               <LotusFill size={19} className="shrink-0 text-gold" />
               <span className="whitespace-nowrap text-left text-[13px] font-medium leading-[1.25] text-title">
@@ -249,9 +255,9 @@ export default function GildScreen() {
           </div>
 
           {/* Công đức */}
-          <section className={`mt-[16px] rounded-[16px] px-[12px] pb-[14px] pt-[14px] text-center ${CARD}`}>
-            <p className="mx-auto text-[13.5px] leading-[1.5] text-title dark:text-ink">Mỗi lá vàng dâng lên chư Phật tượng trưng cho tâm thành kính, gột rửa tâm cấu nhiễm, vun bồi phước báu.</p>
-            <button type="button" onClick={() => setDedicateOpen(true)} className="mx-auto mt-[12px] flex h-[39px] w-[189px] items-center justify-center rounded-[10px] border border-gold bg-card text-[16px] font-bold text-title transition active:scale-[0.98]">
+          <section className={`mt-[15px] rounded-[16px] px-[8px] pb-[11px] pt-[9px] text-center ${CARD}`}>
+            <p className="mx-auto text-[12px] font-bold leading-[17.5px] text-title dark:text-ink">Mỗi lá vàng dâng lên chư Phật tượng trưng cho tâm thành kính, gột rửa tâm cấu nhiễm, vun bồi phước báu.</p>
+            <button type="button" onClick={() => setDedicateOpen(true)} className="mx-auto mt-[14px] flex h-[34px] w-[176px] items-center justify-center rounded-[10px] border border-gold bg-card text-[16px] font-bold text-title transition active:scale-[0.98]">
               Hồi Hướng Công Đức
             </button>
           </section>
@@ -305,4 +311,3 @@ export default function GildScreen() {
   );
 }
 
-export { toStatue };

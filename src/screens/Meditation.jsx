@@ -41,34 +41,8 @@ function SoundIcon({ id }) {
   );
 }
 
-const petal = (tip, w, base) => {
-  const mid = (tip + base) / 2;
-  return `M0 ${-tip} C ${w * 0.5} ${-tip - 1}, ${w} ${-mid - 12}, ${w} ${-mid} C ${w} ${-mid + 16}, ${w * 0.72} ${-base - 3}, ${w * 0.42} ${-base} L 0 ${-base + 8} L ${-w * 0.42} ${-base} C ${-w * 0.72} ${-base - 3}, ${-w} ${-mid + 16}, ${-w} ${-mid} C ${-w} ${-mid - 12}, ${-w * 0.5} ${-tip - 1}, 0 ${-tip} Z`;
-};
-
-function PetalRing({ n, offset = 0, tip, w, base, stroke, fill }) {
-  return (
-    <g>
-      {Array.from({ length: n }, (_, i) => (
-        <path key={i} d={petal(tip, w, base)} fill={fill} stroke={stroke} strokeWidth="1.2" strokeLinejoin="round" transform={`rotate(${offset + (i * 360) / n})`} />
-      ))}
-    </g>
-  );
-}
-
-/** Đài sen nhiều lớp cánh nét vẽ mảnh, tô rất nhạt – như ảnh mẫu. */
-function LotusDisc({ scale, ms }) {
-  return (
-    <svg viewBox="-172 -172 344 344" className="block w-full overflow-visible">
-      <g style={{ transform: `scale(${scale})`, transformOrigin: '0px 0px', transition: `transform ${ms}ms ease-in-out` }}>
-        <circle r="170" fill="#F6EEDF" opacity="0.5" />
-        <PetalRing n={8} tip={171} w={58} base={66} stroke="#D5BC90" fill="#F8F1E2" />
-        <PetalRing n={8} offset={22.5} tip={139} w={54} base={64} stroke="#DBC6A0" fill="#FAF4E7" />
-        <PetalRing n={8} tip={108} w={50} base={62} stroke="#E1CFAE" fill="#FCF8EE" />
-      </g>
-    </svg>
-  );
-}
+/** Đài sen nhiều lớp cánh – hình lấy từ chính ảnh mẫu (scripts/build-motifs.mjs). */
+const LOTUS = `${import.meta.env.BASE_URL}scenes/dai-sen-thien.webp`;
 
 export default function MeditationScreen() {
   const meditation = useStore((s) => s.meditation);
@@ -116,15 +90,22 @@ export default function MeditationScreen() {
       <ScreenHeading label="Thiền Định" title="Thiền Định Tĩnh Tâm" subtitle="Nuôi dưỡng chánh niệm" />
 
       {/* Đài sen + đồng hồ */}
-      <div className="relative mx-auto mt-[30px] w-[344px] max-w-[88vw]">
-        <LotusDisc scale={scale} ms={ms} />
+      <div className="relative mx-auto mt-[34px] w-[340px] max-w-[88vw]">
+        {/* đài sen phồng lên – thu vào theo nhịp thở */}
+        <img
+          src={LOTUS}
+          alt=""
+          draggable={false}
+          className="pointer-events-none block w-full select-none dark:opacity-90"
+          style={{ transform: `scale(${scale})`, transition: `transform ${ms}ms ease-in-out` }}
+        />
         <div
-          className="pointer-events-none absolute left-1/2 top-1/2 flex h-[215px] w-[215px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full bg-card"
-          style={{ boxShadow: '0 0 0 9px rgba(238,222,190,0.5), 0 0 0 10px rgba(255,255,255,0.85), 0 12px 34px rgba(190,160,110,0.28)' }}
+          className="pointer-events-none absolute left-1/2 top-1/2 flex h-[186px] w-[186px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full"
+          style={{ background: 'var(--card)', boxShadow: '0 2px 8px rgba(170,140,95,0.22)' }}
         >
           <span className="tabular text-[52px] font-bold leading-none tracking-[-0.01em] text-title">{mmss(remaining)}</span>
           <span
-            className="mt-[10px] flex items-center gap-[7px] text-[16px] leading-none text-sub"
+            className="mt-[10px] flex items-center gap-[7px] text-[15px] leading-none text-sub"
             style={{ transform: `scale(${paused ? 1 : inhale ? 1.06 : 0.96})`, transition: `transform ${paused ? 600 : BREATH_MS}ms ease-in-out` }}
           >
             <span style={fade(inhale)}>Hít vào</span>
@@ -135,7 +116,7 @@ export default function MeditationScreen() {
       </div>
 
       {/* Mốc thời gian */}
-      <div className="mt-[30px] flex justify-between gap-[13px] px-[17px]">
+      <div className="mt-[30px] flex justify-between gap-[11px] px-[15px]">
         {DURATIONS.map((m) => {
           const on = meditation.duration === m;
           return (
@@ -145,7 +126,7 @@ export default function MeditationScreen() {
               disabled={busy}
               onClick={() => store.update('meditation', { duration: m })}
               aria-pressed={on}
-              className={`tabular flex h-[59px] flex-1 flex-col items-center justify-center rounded-[10px] border leading-none transition active:scale-95 disabled:opacity-60 ${
+              className={`tabular flex h-[58px] flex-1 flex-col items-center justify-center rounded-[10px] border leading-none transition active:scale-95 disabled:opacity-60 ${
                 on ? 'border-gold bg-[#F3E6CB] dark:bg-gold/20' : 'border-[#EDE5D8] bg-card/60 hover:border-gold/50 dark:border-line'
               }`}
             >
@@ -157,7 +138,7 @@ export default function MeditationScreen() {
       </div>
 
       {/* Âm thanh nền */}
-      <div className="mt-[22px] flex justify-center gap-[8px] px-[12px]">
+      <div className="mt-[21px] flex justify-center gap-[11px] px-[10px]">
         {SOUNDS.map(({ id, label }) => {
           const on = meditation.sounds.includes(id);
           return (
@@ -167,7 +148,7 @@ export default function MeditationScreen() {
               role="switch"
               aria-checked={on}
               onClick={() => store.update('meditation', { sounds: on ? meditation.sounds.filter((x) => x !== id) : [...meditation.sounds, id] })}
-              className={`flex h-[32px] items-center gap-[6px] whitespace-nowrap rounded-full border px-[11px] text-[13.5px] text-title transition active:scale-95 ${
+              className={`flex h-[32px] items-center gap-[6px] whitespace-nowrap rounded-full border px-[11px] text-[14px] text-title transition active:scale-95 ${
                 on ? 'border-gold bg-[#F6EBD4] dark:bg-gold/20' : 'border-[#EDE5D8] bg-card hover:border-gold/50 dark:border-line'
               }`}
             >
@@ -179,7 +160,7 @@ export default function MeditationScreen() {
       </div>
 
       {/* Nút tròn Tạm dừng / Bắt đầu */}
-      <div className="mt-[38px] flex flex-col items-center">
+      <div className="mt-[22px] flex flex-col items-center">
         <button type="button" onClick={toggle} aria-label={running ? 'Tạm dừng' : paused ? 'Tiếp tục' : 'Bắt đầu'} className="flex h-[69px] w-[69px] items-center justify-center rounded-full bg-gold shadow-[0_4px_14px_rgba(200,162,82,0.4)] transition hover:brightness-105 active:scale-95">
           {running ? (
             <svg viewBox="0 0 24 24" width={28} height={28} aria-hidden="true">
