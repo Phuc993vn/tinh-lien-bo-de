@@ -24,6 +24,35 @@ Một mã nguồn React duy nhất chạy ở hai nơi:
 
 </details>
 
+## 🔍 So sánh với ảnh mẫu
+
+Mỗi ảnh dưới đây: **bên trái là ảnh mẫu**, **bên phải là app** – cùng tỉ lệ, đã bỏ thanh trạng thái và vùng nút Home của mẫu.
+
+| Trang Chủ | Niệm Phật |
+|---|---|
+| ![So sánh Trang Chủ](docs/so-sanh/trang-chu.jpg) | ![So sánh Niệm Phật](docs/so-sanh/niem-phat.jpg) |
+
+| Thiền Định | Tụng Kinh |
+|---|---|
+| ![So sánh Thiền Định](docs/so-sanh/thien-dinh.jpg) | ![So sánh Tụng Kinh](docs/so-sanh/tu-kinh.jpg) |
+
+| Dát Vàng Tượng Phật | Quét Lá Đa |
+|---|---|
+| ![So sánh Dát Vàng](docs/so-sanh/dat-vang.jpg) | ![So sánh Quét Lá Đa](docs/so-sanh/quet-la-da.jpg) |
+
+Dát vàng khi đã dâng 40 lá · Dát trọn vẹn 108 lá:
+
+![Dát vàng 40 lá](docs/so-sanh/dat-vang-40-la.png) ![Dát vàng trọn vẹn](docs/so-sanh/dat-vang-tron-ven.png)
+
+Những chỗ app còn khác ảnh mẫu:
+
+- **Chữ:** mẫu dùng font serif và sans hơi hẹp hơn Noto Serif / Inter nên vài dòng tiêu đề rộng hơn mẫu 3–8%.
+- **Logo ở Header:** app dùng logo khách cung cấp (huy hiệu tròn), mẫu vẽ đóa sen hồng.
+- **Khung cảnh:** cao hơn mẫu 7px (407 so với 400), tôn tượng trong khung lớn hơn mẫu khoảng 4%.
+- **Chỗ thêm vì tính năng đã yêu cầu:** mũi tên đổi danh hiệu niệm cạnh dòng "Nam Mô A Di Đà Phật"; nhãn nhỏ số lá vàng đang có ở thẻ *Số lá vàng đã dâng*; màn Đọc kinh và Lịch Trai (không có trong ảnh mẫu).
+- **Thiền Định:** mẫu hiện 25:00 nhưng đánh dấu ô "15 phút"; app hiện 25:00 và không đánh dấu ô nào cho tới khi chọn mốc.
+- **Lá đa** vẽ bằng canvas nên phẳng hơn lá trong mẫu.
+
 ---
 
 ## ✨ Tính năng
