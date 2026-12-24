@@ -1,5 +1,5 @@
 // Phiên thiền đang diễn ra (chỉ trong bộ nhớ, không cần lưu bền) – giữ chạy cả khi rời khỏi màn Thiền định.
-import { createStore } from './store';
+import { createStore, store } from './store';
 import { playBell } from './audio';
 
 /** status: 'idle' | 'running' | 'paused' ; endAt: mốc kết thúc (ms) khi đang chạy; remaining: giây còn lại khi tạm dừng. */
@@ -33,13 +33,11 @@ export function resumeSession() {
 /** Ghi nhận số phút đã tọa thiền được vào công phu hôm nay và tổng tích luỹ. */
 function record(minutes) {
   if (minutes < 1) return;
-  import('./store').then(({ store }) =>
-    store.set((s) => ({
-      ...s,
-      today: { ...s.today, meditationMin: s.today.meditationMin + minutes },
-      meditation: { ...s.meditation, totalMinutes: s.meditation.totalMinutes + minutes, sessions: s.meditation.sessions + 1 },
-    }))
-  );
+  store.set((s) => ({
+    ...s,
+    today: { ...s.today, meditationMin: s.today.meditationMin + minutes },
+    meditation: { ...s.meditation, totalMinutes: s.meditation.totalMinutes + minutes, sessions: s.meditation.sessions + 1 },
+  }));
 }
 
 /**

@@ -40,7 +40,8 @@ for (const sub of ['', 'gen']) {
   }
 }
 
-// Ảnh thu nhỏ 19 tôn tượng (bảng chọn tượng khi dát vàng) – ảnh gốc trong assets/img của project N2
+// Ảnh tôn tượng (màn "Chọn tượng dát vàng" + bảng chọn của Mẫu 3) – ảnh gốc trong assets/img của project N2.
+// KHÔNG cắt: xuất tối đa 420px giữ nguyên khung (BoBoxFit.contain trong Dart), đủ nét cho thẻ lưới 114dp.
 const BUDHA = ['amida', 'anan', 'chuande', 'dainhat', 'daithechi', 'datma', 'diatang', 'dilac', 'duocsu', 'kimcangthu', 'macadiep', 'phohien', 'quanam', 'quantheam', 'tara', 'thichca', 'vanthu', 'vida'];
 const THUMBS = [
   ['phat_ngoi_da', 'assets/img/gilding/buddha.jpg'],
@@ -54,7 +55,7 @@ for (const [id, rel] of THUMBS) {
   const to = join(TOUT, `${id}.webp`);
   if (await newer(from, to)) {
     await mkdir(TOUT, { recursive: true });
-    await sharp(from).resize(144, 144, { fit: 'cover' }).webp({ quality: 86 }).toFile(to);
+    await sharp(from).resize(420, 420, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 84 }).toFile(to);
     n++;
   }
 }

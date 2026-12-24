@@ -3,7 +3,7 @@
   "appName": "Tịnh Liên Bồ Đề",
   "webDir": "dist",
   "android": {
-    "backgroundColor": "#FAF6F0",
+    "backgroundColor": "#FAF8F3",
     "allowMixedContent": false,
     "webContentsDebuggingEnabled": false
   },
@@ -15,7 +15,7 @@
       "launchShowDuration": 500,
       "launchAutoHide": false,
       "launchFadeOutDuration": 300,
-      "backgroundColor": "#070605",
+      "backgroundColor": "#FAF8F3",
       "showSpinner": false
     }
   }

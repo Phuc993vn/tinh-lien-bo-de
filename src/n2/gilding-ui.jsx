@@ -1,5 +1,6 @@
-// Phần dùng chung cho màn Dát vàng của cả 3 mẫu: bảng chọn tôn tượng (port của m3ShowStatuePicker
-// trong lib/m3/parts.dart – dùng chung thay cho màn chọn tượng cũ).
+// Phần dùng chung cho màn Dát vàng: bảng chọn tôn tượng (port của m3ShowStatuePicker
+// trong lib/m3/parts.dart). Mẫu 3 dùng bảng này; Mẫu 1/2 mở màn "Chọn tượng dát vàng"
+// riêng (src/n2/screens/Tuong.jsx – port của lib/screens/statue_picker.dart).
 import { useN2 } from './ds';
 import { usePalette } from './palette';
 import { sheet, closeSheet } from './overlay';

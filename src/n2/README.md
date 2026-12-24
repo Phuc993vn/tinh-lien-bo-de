@@ -110,6 +110,8 @@ các tính năng hiện có bằng bộ này; tính năng của app mà bộ nà
 | `BellScreen` (Chuông mõ) | `go('chuong')` |
 | `MusicScreen` (Nhạc thiền) | `go('thien')` (âm thanh thiền nằm trong màn Thiền định) |
 | `CaNhanScreen` | `go('canhan')` |
+| `StatuePickerScreen` (lưới 20 tượng – Mẫu 1/2 mở màn này) | `go('tuong')` |
+| `m3ShowStatuePicker` (bảng chọn tượng – Mẫu 3) | `showStatueSheet()` trong `src/n2/gilding-ui.jsx` |
 | `TempleMapScreen` (Tìm chùa), model 3D, Dâng hương, Nghe pháp | chưa có chức năng → `showPending('Tên mục')` |
 
 ## Luật khi chuyển

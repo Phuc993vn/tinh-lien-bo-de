@@ -61,6 +61,8 @@ export default function App() {
     <AppShell>
       <DesignProvider>
         <N2Root />
+        {/* lớp chứa hộp thoại / bảng chọn (phía trên mọi màn, trong khung ứng dụng) */}
+        <div id="app-overlay" className="pointer-events-none absolute inset-0 z-[55]" />
       </DesignProvider>
       <Splash />
     </AppShell>

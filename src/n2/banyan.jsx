@@ -23,7 +23,7 @@ export function BanyanPhoto({ width, height, leaves, leafScale = 1, style }) {
   return (
     <div style={{ position: 'relative', width: width * s, height: height * s, ...style }}>
       <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(135deg, ${pal.halo} 0%, ${pal.primaryTint} 100%)` }} />
-      <img src={illusUrl('banyan_real')} alt="" draggable={false} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, width: '100%', height: height * s, objectFit: 'cover', objectPosition: 'center bottom', display: 'block' }} />
+      <img src={illusUrl('banyan_real')} alt="" draggable={false} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, width: '100%', height: height * s, objectFit: 'contain', objectPosition: 'center center', display: 'block' }} />
       {Array.from({ length: Math.min(leaves, SPOTS.length) }, (_, i) => {
         const [fx, fy, rot, k] = SPOTS[i];
         return (

@@ -17,6 +17,7 @@ import { store, useStore } from '../../lib/store';
 import { BUDDHA_NAMES, GOAL_PRESETS, HOI_HUONG_KE } from '../../data/content';
 import { playBell, playMokugyo } from '../../lib/audio';
 import { vibrate } from '../../lib/haptics';
+import { addLeavesToWallet } from '../../lib/economy';
 
 const VERSE_FONT = "'Cormorant Garamond', Georgia, serif";
 const fmtN = (n) => Number(n || 0).toLocaleString('en-US');
@@ -35,9 +36,11 @@ export default function NiemPhat() {
     const r = beadTap();
     if (soundOn && beads.sound) playMokugyo();
     if (r.completed) {
+      // Đủ 108 hạt: +5 lá vàng (đúng lib/screens/tu_tap.dart), hoàn thành nhiệm vụ, mở vòng mới.
+      addLeavesToWallet(5);
       if (soundOn && beads.bell) setTimeout(() => playBell(0.5, 392), 90);
       vibrate([20, 80, 20]);
-      snack(`Hoàn thành vòng Tràng Hạt ${BEAD_ROUND} · đã ghi nhận nhiệm vụ ngày`);
+      snack(`Hoàn thành vòng Tràng Hạt ${BEAD_ROUND} · +5 lá vàng`);
     }
   };
 
@@ -138,7 +141,7 @@ export default function NiemPhat() {
           <div style={{ marginTop: 12, padding: 16, borderRadius: 18, backgroundColor: pal.surfaceElevated, display: 'flex', flexDirection: 'column', gap: 8 }}>
             {HOI_HUONG_KE.map((l) => (
               <div key={l.han}>
-                <div style={{ fontFamily: "'Noto Serif', serif", fontSize: 14, fontWeight: 700, lineHeight: 1.35, color: pal.textPrimary }}>{l.han}</div>
+                <div style={{ fontFamily: "'Be Vietnam Pro', sans-serif", fontSize: 14, fontWeight: 700, lineHeight: 1.35, color: pal.textPrimary }}>{l.han}</div>
                 <div style={{ fontFamily: VERSE_FONT, fontSize: 13, fontStyle: 'italic', lineHeight: 1.35, color: pal.textSecondary }}>{l.vi}</div>
               </div>
             ))}

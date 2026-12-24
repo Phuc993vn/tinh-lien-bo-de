@@ -33,6 +33,7 @@ import KinhDetail from './screens/KinhDetail';
 import LichAm from './screens/LichAm';
 import CayDa from './screens/CayDa';
 import ChuongMo from './screens/ChuongMo';
+import Tuong from './screens/Tuong';
 
 const Community = () => <PendingTabPage title="Cộng đồng" illus="gen/g_m3_pray_lotus" />;
 
@@ -59,16 +60,18 @@ const TABS = {
 };
 
 /** Các màn con (đẩy lên che cả thanh điều hướng): route → component. 'kinh' có tham số = id bài kinh. */
-const SUBS = { niemphat: NiemPhat, thien: ThienDinh, kinhlist: KinhList, kinh: KinhDetail, lich: LichAm, cayda: CayDa, chuong: ChuongMo };
+const SUBS = { niemphat: NiemPhat, thien: ThienDinh, kinhlist: KinhList, kinh: KinhDetail, lich: LichAm, cayda: CayDa, chuong: ChuongMo, tuong: Tuong };
 
 export const isTabRoute = (name) => name === 'home' || name === 'tutap' || name === 'kinh' || name === 'gild' || name === 'congdong' || name === 'canhan';
 
 /** Định tuyến: { sub, param } cho màn con, hoặc { tab } = chỉ số tab trong bộ tab của mẫu. */
 export function parseRoute(route, tabIds) {
-  if (route.name === 'kinh' && route.param) return { sub: 'kinh', param: route.param, tab: 0 };
-  if (SUBS[route.name]) return { sub: route.name, param: route.param, tab: 0 };
+  // đọc một bài kinh: 'kinh/<id>'
+  if (route.name === 'kinh' && route.param) return { sub: 'kinh', param: route.param, tab: 0, ok: true };
+  if (route.name !== 'kinh' && SUBS[route.name]) return { sub: route.name, param: route.param, tab: 0, ok: true };
   const i = tabIds.indexOf(route.name);
-  return { tab: i >= 0 && !route.param ? i : 0 };
+  if (i >= 0 && !route.param) return { tab: i, ok: true };
+  return { tab: 0, ok: false }; // route không thuộc bộ tab của mẫu này (vd 'kinh' ở mẫu apricot)
 }
 
 /** Vùng hiển thị một màn con: chiếm toàn khung, nền theo mẫu. */
@@ -87,7 +90,7 @@ export default function N2Root() {
   const pal = PALETTES[key] || PALETTES.ivory;
   const tabs = TABS[key] || TABS.ivory;
   const n2 = useN2();
-  const { tab, sub, param } = parseRoute(route, tabs.map((t) => t.id));
+  const { tab, sub, param, ok: routeOk } = parseRoute(route, tabs.map((t) => t.id));
   const Page = tabs[tab].Screen;
   const Sub = sub ? SUBS[sub] : null;
 
@@ -117,8 +120,7 @@ export default function N2Root() {
     setReaderRate(ttsRate, ttsVoice);
   }, [ttsRate, ttsVoice]);
 
-  // Đổi mẫu giao diện đang ở tab không có trong mẫu mới (vd 'kinh') → về Trang chủ
-  const routeOk = sub || tabs.some((t) => t.id === route.name && !route.param) || (route.name === 'kinh' && route.param);
+  // Đổi mẫu giao diện trong khi đang ở route không có trong mẫu mới (vd 'kinh' ở mẫu apricot) → về Trang chủ
   useEffect(() => {
     if (!routeOk) go('home', { replace: true });
   }, [routeOk]);
@@ -127,9 +129,14 @@ export default function N2Root() {
     Haptic.on = !!haptic;
   }, [haptic]);
 
-  // Màu thanh trạng thái trùng nền app
+  // Màu thanh trạng thái và màu khung ứng dụng trùng nền của mẫu đang chọn
   useEffect(() => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', pal.bg);
+    document.documentElement.style.setProperty('--paper', pal.bg);
+    document.documentElement.style.setProperty('--card', pal.surface);
+    document.documentElement.style.setProperty('--paper-2', pal.surfaceElevated);
+    document.documentElement.style.setProperty('--wood', pal.textPrimary);
+    document.documentElement.style.setProperty('--gold', pal.primary);
     if (!Capacitor.isNativePlatform()) return;
     import('@capacitor/status-bar')
       .then(({ StatusBar, Style }) => {

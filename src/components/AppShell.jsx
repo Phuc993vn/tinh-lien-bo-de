@@ -148,17 +148,17 @@ export function Splash() {
   );
 }
 
-/** Các ảnh khung cảnh dùng ở các màn sau – tải sẵn trong lúc chiếu video mở đầu. */
-const SCENES = ['tuong-phat.jpg', 'tuong-phat-vang.jpg', 'tuong-phat-mat-na.png', 'san-chua.jpg', 'choi.webp', 'hat-day.webp', 'tua-cua.webp', 'dai-sen-thien.webp', 'the-loi-phat-day.jpg'];
+/** Các ảnh minh họa nhỏ dùng ở màn sau – tải sẵn trong lúc chiếu video mở đầu. */
+const PRELOAD = ['nav_m1_lotus_on', 'nav_m1_home_off', 'nav_m1_book_on', 'nav_m1_book_off', 'nav_m1_buddha_on', 'nav_m1_buddha_off', 'nav_m1_user_off', 'nav_m2_lotus_on', 'nav_m2_lotus_off', 'nav_m2_book_on', 'nav_m2_book_off', 'nav_m2_lotus2_on', 'nav_m2_lotus2_off', 'nav_m2_user_off', 'nav_m3_home_on', 'nav_m3_home_off', 'nav_m3_cal_on', 'nav_m3_cal_off', 'nav_m3_buddha_on', 'nav_m3_buddha_off', 'nav_m3_group_off', 'nav_m3_user_off', 'm3_mala', 'm1_leaf', 'banyan_real', 'gen/g_m1_bud'];
 
 function usePrefetchScenes() {
   useEffect(() => {
     const base = import.meta.env.BASE_URL;
     const load = () => {
-      for (const name of SCENES) {
+      for (const name of PRELOAD) {
         const im = new Image();
         im.decoding = 'async';
-        im.src = `${base}scenes/${name}`;
+        im.src = `${base}n2/illus/${name}.webp`;
       }
     };
     if (typeof window.requestIdleCallback === 'function') {
@@ -173,9 +173,10 @@ function usePrefetchScenes() {
 export default function AppShell({ children }) {
   const framed = useFramed();
   usePrefetchScenes();
+  // Khoảng an toàn trên/dưới do bộ giao diện N2 tự chừa (useN2().top / .bottom) nên khung không thêm padding.
   if (!framed) {
     return (
-      <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-paper" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+      <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-paper">
         {children}
       </div>
     );
