@@ -44,3 +44,152 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* ============ PHẦN CÂY ĐA CŨ (Quét Lá Đa) — giữ nguyên như bản 1.0 ============
+   Màn cũ dùng Tailwind utility + token màu riêng; phần này khôi phục đúng các
+   token/lớp/hoạt ảnh mà màn đó cần. Không ảnh hưởng bộ giao diện N2. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* KHÔNG dùng `inline` cho màu: inline bỏ mất bộ chỉnh độ mờ (bg-gold/15…). */
+@theme {
+  --color-paper-2: var(--paper-2);
+  --color-card: var(--card);
+  --color-gold: var(--gold);
+  --color-gold-text: var(--gold-text);
+  --color-gold-soft: var(--gold-soft);
+  --color-wood: var(--wood);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-title: var(--title);
+  --color-sub: var(--sub);
+
+  --shadow-card: 0 2px 12px var(--shadow), 0 1px 2px var(--shadow);
+  --shadow-lift: 0 10px 28px var(--shadow);
+
+  --animate-fade-in: fade-in 0.4s ease-out both;
+  --animate-pop-in: pop-in 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+  --animate-rise-fade: rise-fade 1.3s ease-out forwards;
+}
+
+:root {
+  --gold-text: #8a681f;
+  --gold-soft: #f4e8cb;
+  --ink: #63554b;
+  --muted: #7e6f63;
+  --line: #f0e7dd;
+  --title: #2c2520;
+  --sub: #6e6258;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--gold) 8%, transparent), 0 4px 12px rgba(74, 59, 50, 0.04);
+}
+
+.gold-btn {
+  background: linear-gradient(180deg, #dcb96c 0%, #c8a252 55%, #b28c3a 100%);
+  color: #fffdf7;
+  border: 1px solid rgba(255, 244, 214, 0.55);
+  box-shadow: 0 6px 16px rgba(200, 162, 82, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  text-shadow: 0 1px 1px rgba(110, 82, 20, 0.45);
+  transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+.gold-btn:hover {
+  filter: brightness(1.05);
+}
+.gold-btn:active {
+  transform: scale(0.97);
+}
+.gold-btn:disabled {
+  filter: grayscale(0.55) brightness(0.9);
+  box-shadow: none;
+  transform: none;
+}
+
+.outline-btn {
+  border: 1px solid var(--gold);
+  color: var(--gold-text);
+  background: color-mix(in oklab, var(--gold) 7%, var(--card));
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.outline-btn:active {
+  transform: scale(0.97);
+}
+.outline-btn:disabled {
+  opacity: 0.5;
+}
+
+.serif {
+  font-family: 'Noto Serif', 'Times New Roman', serif;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+@keyframes rise-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+.anim-rise-fade {
+  animation: rise-fade 1.3s ease-out forwards;
+}
+
+/* Tailwind bỏ bộ chỉnh độ mờ khi giá trị màu là biến CSS — tự định nghĩa lấy
+   (dùng ở menu mức độ và nút đóng của phần cây đa cũ). */
+.bg-gold\/15 {
+  background-color: color-mix(in oklab, var(--gold) 15%, transparent);
+}
+.hover\:bg-gold\/8:hover {
+  background-color: color-mix(in oklab, var(--gold) 8%, transparent);
+}
+.hover\:bg-gold\/10:hover {
+  background-color: color-mix(in oklab, var(--gold) 10%, transparent);
+}

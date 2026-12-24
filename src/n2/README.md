@@ -106,7 +106,7 @@ các tính năng hiện có bằng bộ này; tính năng của app mà bộ nà
 | `KinhListScreen`, tab Kinh sách | `go('kinhlist')` |
 | `KinhDetailScreen` (đọc kinh) | `go('kinh/' + id)` – id trong `src/data/sutras.js` |
 | `LichScreen` (Lịch âm) | `go('lich')` |
-| `CayDaScreen` (Cây Đa – quét lá) | `go('cayda')` |
+| `CayDaScreen` (Cây Đa – quét lá) | **màn cũ bản 1.0** `src/screens/Sweep.jsx` (mini-game chổi, giữ nguyên theo yêu cầu) → `go('cayda')`; glue kinh tế lá N2 trong `CayDaCu` ở `root.jsx` |
 | `BellScreen` (Chuông mõ) | `go('chuong')` |
 | `MusicScreen` (Nhạc thiền) | `go('thien')` (âm thanh thiền nằm trong màn Thiền định) |
 | `CaNhanScreen` | `go('canhan')` |

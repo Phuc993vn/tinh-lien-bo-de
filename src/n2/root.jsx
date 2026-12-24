@@ -1,10 +1,10 @@
 // Gốc của bộ giao diện N2: chọn bộ tab theo mẫu (ivory / jade / apricot), định tuyến các màn con,
 // áp bảng màu, khởi chạy kinh tế lá mỗi ngày.
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { go, useRoute } from '../lib/router';
-import { rollToday, useStore } from '../lib/store';
-import { initDaily } from '../lib/economy';
+import { rollToday, store, useStore } from '../lib/store';
+import { initDaily, addLeavesToWallet, completeQuest } from '../lib/economy';
 import { PALETTES, palVars } from './palette';
 import { SpecShell, specNavHeight } from './shell';
 import { Haptic, useN2 } from './ds';
@@ -31,9 +31,11 @@ import ThienDinh from './screens/ThienDinh';
 import KinhList from './screens/KinhList';
 import KinhDetail from './screens/KinhDetail';
 import LichAm from './screens/LichAm';
-import CayDa from './screens/CayDa';
 import ChuongMo from './screens/ChuongMo';
 import Tuong from './screens/Tuong';
+// Màn Cây Đa CŨ (Quét Lá Đa — mini-game chổi tre) giữ nguyên không đổi theo yêu cầu
+import SweepScreen from '../screens/Sweep';
+import { ToastHost } from '../lib/toast';
 
 const Community = () => <PendingTabPage title="Cộng đồng" illus="gen/g_m3_pray_lotus" />;
 
@@ -59,8 +61,38 @@ const TABS = {
   ],
 };
 
+/**
+ * Màn Cây Đa CŨ (Quét Lá Đa – mini-game) giữ nguyên 100% như bản 1.0: kéo chổi quét lá,
+ * lá bay theo hướng quét, lá vàng tâm thành 25%, đồng hồ tĩnh tâm, nhạc thiền, mức độ,
+ * Hoàn Thành Công Quả. Chỉ GẮN thêm vào kinh tế lá của bộ N2: mỗi lần hồi hương công đức
+ * một phiên quét (sweep.sessions tăng) → cộng số lá rơi hôm nay vào ví, đánh dấu đã quét
+ * trên thẻ Cây Đa ở Trang chủ, hoàn thành nhiệm vụ "Quét lá Cây Đa".
+ */
+function CayDaCu() {
+  const n2 = useN2();
+  const sessions = useStore((s) => s.sweep?.sessions || 0);
+  const prevSessions = useRef(sessions);
+  useEffect(() => {
+    if (sessions > prevSessions.current) {
+      const e = store.get().eco || {};
+      if (!e.swept && (e.fallen || 0) > 0) {
+        addLeavesToWallet(e.fallen);
+        store.update('eco', { swept: true });
+        completeQuest('q_quetla');
+      }
+    }
+    prevSessions.current = sessions;
+  }, [sessions]);
+  return (
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', paddingTop: n2.top }}>
+      <ToastHost />
+      <SweepScreen />
+    </div>
+  );
+}
+
 /** Các màn con (đẩy lên che cả thanh điều hướng): route → component. 'kinh' có tham số = id bài kinh. */
-const SUBS = { niemphat: NiemPhat, thien: ThienDinh, kinhlist: KinhList, kinh: KinhDetail, lich: LichAm, cayda: CayDa, chuong: ChuongMo, tuong: Tuong };
+const SUBS = { niemphat: NiemPhat, thien: ThienDinh, kinhlist: KinhList, kinh: KinhDetail, lich: LichAm, cayda: CayDaCu, chuong: ChuongMo, tuong: Tuong };
 
 export const isTabRoute = (name) => name === 'home' || name === 'tutap' || name === 'kinh' || name === 'gild' || name === 'congdong' || name === 'canhan';
 

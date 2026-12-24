@@ -9,27 +9,31 @@
   text-size-adjust: 100%;
   overscroll-behavior: none;
 }
-.n2 button {
-  font-family: inherit;
-  border: 0;
-  margin: 0;
-  padding: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-}
-.n2 button:disabled {
-  cursor: default;
-}
-.n2 input {
-  font-family: inherit;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: inherit;
-  padding: 0;
+/* Reset form nằm trong @layer base để các utility Tailwind (layer utilities, đứng sau)
+   vẫn áp được lên nút của phần cây đa cũ; màn N2 dùng inline style nên không đổi. */
+@layer base {
+  .n2 button {
+    font-family: inherit;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .n2 button:disabled {
+    cursor: default;
+  }
+  .n2 input {
+    font-family: inherit;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+  }
 }
 .n2 img {
   -webkit-user-drag: none;

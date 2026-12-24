@@ -3,20 +3,27 @@ import { Capacitor } from '@capacitor/core';
 import AppShell, { Splash } from './components/AppShell';
 import N2Root, { isTabRoute } from './n2/root';
 import { DesignProvider } from './n2/ds';
-import { go } from './lib/router';
+import { go, useRoute } from './lib/router';
 import { useStore } from './lib/store';
 import { setAmbience } from './lib/audio';
 import { fireBack } from './lib/back';
 import { hideNativeSplash } from './lib/nativeSplash';
 import { session, startWatcher } from './lib/meditationSession';
+import { SWEEP_LEVELS } from './data/content';
 import './n2/n2.css';
 
 const native = Capacitor.isNativePlatform();
 
 export default function App() {
+  const route = useRoute();
   const medStatus = session.use((s) => s.status);
   const medSounds = useStore((s) => s.meditation.sounds);
   const sound = useStore((s) => s.ui?.sound ?? true);
+  // Nhạc thiền của màn Cây Đa cũ (Quét Lá Đa) — phát khi đang ở màn đó và nhạc bật
+  const sweepMusic = useStore((s) => s.sweep?.music !== false);
+  const sweepLevel = useStore((s) => s.sweep?.level || 'Chậm rãi');
+  const onSweep = route.name === 'cayda' && sweepMusic && sound;
+  const levelPeriod = SWEEP_LEVELS.find((l) => l.id === sweepLevel)?.period ?? 10000;
 
   // Theo dõi phiên thiền kể cả khi rời khỏi màn Thiền định (đếm ngược, kết thúc đúng giờ)
   useEffect(() => {
@@ -52,10 +59,12 @@ export default function App() {
     return () => handle?.remove();
   }, []);
 
-  // Âm nền thiền phát khi phiên thiền đang chạy (ở bất kỳ màn nào), tắt khi dừng
+  // Âm nền: tiếng thiền khi phiên thiền đang chạy (mọi màn) + nhạc thiền ở màn Quét Lá Đa
   useEffect(() => {
-    setAmbience(medStatus === 'running' && sound ? medSounds : []);
-  }, [medStatus, medSounds, sound]);
+    const types = medStatus === 'running' && sound ? [...medSounds] : [];
+    if (onSweep) types.push('zen');
+    setAmbience(types, { period: levelPeriod });
+  }, [medStatus, medSounds, sound, onSweep, levelPeriod]);
 
   return (
     <AppShell>

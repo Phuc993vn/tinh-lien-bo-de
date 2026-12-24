@@ -35,7 +35,7 @@ Một mã nguồn React duy nhất chạy ở hai nơi:
 | **Niệm Phật** | Tràng hạt 108, đổi danh hiệu, đặt mục tiêu, chuông/mõ, rung, **Hồi Hướng Công Đức** |
 | **Thiền định** | Đài sen co giãn theo nhịp thở 4-4, mốc 5–60 phút, âm nền (chuông/suối/mưa), đếm chuông mở/đóng phiên |
 | **Đọc kinh** | Đọc bằng giọng nói (TTS tiếng Việt), cuộn theo nhịp, **gõ mõ phụ trợ**, cỡ chữ A−/A+, chương theo tiêu đề, "Hoàn thành bài tụng" |
-| **Cây Đa** | Ảnh cây + số lá rơi hôm nay, **Quét lá** → nhặt lá + *lá vàng tâm thành* ngẫu nhiên (tỉ lệ `GOLD_LEAF_RATE`), nhiệm vụ quét lá |
+| **Cây Đa — Quét Lá Đa (Tĩnh Tâm)** | **Màn cũ giữ nguyên theo yêu cầu**: sân chùa + chổi tre đi theo ngón tay, vuốt để quét 50–80 lá đa (lá bay theo hướng quét), nhặt *lá vàng tâm thành* tỉ lệ 25% (`GOLD_LEAF_RATE`), đồng hồ tĩnh tâm, nhạc thiền, mức độ, *Hoàn Thành Công Quả* → **Hồi Hướng Công Đức** (kệ hồi hướng) · hoàn thành một phiên: cộng số lá rơi hôm nay vào ví + nhiệm vụ quét lá + thẻ Trang chủ chuyển "Đã quét hết lá hôm nay" |
 | **Lịch âm** | Dương–Âm 1900–2199, Sóc/Vọng, ngày trai, Can–Chi, sự kiện lễ vía 72 ngày, giờ công phu, ảnh & lời Phật dạy mỗi ngày |
 | **Chuông mõ** | Thỉnh chuông / gõ mõ bằng Web Audio, đếm số lần hôm nay |
 | **Cá nhân** | Hồ sơ, thống kê tu tập, **chọn bộ mẫu giao diện**, âm thanh/rung/đọc kinh, thời khóa & ngày trai hôm nay |
@@ -45,7 +45,7 @@ Kèm theo: **video mở đầu** khi vào app (chạm để bỏ qua), thanh đi
 ### Luật chơi lá vàng
 
 - **Điểm danh** mỗi ngày +1 lá · liên tiếp 7 ngày +3 lá.
-- **Cây Đa** rơi `ngày % 5` lá mỗi ngày; **Quét lá** nhặt được, trung bình cứ 4 lá có 1 *lá vàng tâm thành* (`GOLD_LEAF_RATE = 0.25`).
+- **Quét Lá Đa** (màn cũ): mỗi lá quét có 25% là *lá vàng tâm thành* (`GOLD_LEAF_RATE`); **Hồi Hướng** một phiên quét sạch → cộng thêm số lá đa rơi hôm nay (`ngày % 5` lá) vào ví + hoàn thành nhiệm vụ quét lá.
 - **Nhiệm vụ ngày** 5 mục × 2 lá, đủ 5 mục +1 lá thưởng.
 - **Tràng hạt 108**: tròn vòng +5 lá (mỗi vòng).
 - **Dát vàng** tiêu 1 lá/viện; tượng đủ **108 lá** thì trùng tu hoàn thành.
@@ -113,12 +113,18 @@ src/
     root.jsx              chọn bộ tab theo mẫu, định tuyến màn con
     m1/ m2/ m3/           Trang chủ + Tu tập/Kinh + Dát vàng của từng mẫu
     screens/              màn dùng chung: Niệm Phật, Thiền định, Kinh sách,
-                          Đọc kinh, Cây Đa, Lịch âm, Chuông mõ, Chọn tượng, Cá nhân
+                          Đọc kinh, Lịch âm, Chuông mõ, Chọn tượng, Cá nhân
+  screens/Sweep.jsx       MÀN CÂY ĐA CŨ (Quét Lá Đa – mini-game chổi) giữ nguyên
+                          từ bản 1.0 theo yêu cầu; gắn kinh tế lá N2 ở root.jsx
+  components/ui.jsx Icons.jsx  SubHeader/Modal/ProgressRing + icon của phần cũ
+  lib/toast.jsx           thông báo kiểu cũ đi kèm màn Quét Lá Đa
   lib/                    store (localStorage), router hash, audio Web Audio,
                           lunar (âm lịch), gilding (108 lá/tượng), tts, haptics
   data/                   sutras.js (10 bài kinh), content.js, events.js (72 lễ vía),
                           wisdom.js, lunarData.js
 public/
+  scenes/                 sân chùa + sprite chổi tre của màn Quét Lá Đa
+  fonts/                  Noto Serif (tiêu đề serif của phần cũ, OFL)
   n2/illus/…              110 ảnh minh họa N2 (webp, theo từng mẫu)
   n2/statues/             20 ảnh tôn tượng (lưới chọn tượng)
   n2/daily/               18 ảnh lời Phật dạy mỗi ngày
@@ -144,6 +150,7 @@ scripts/
 | Mẫu giao diện mặc định | `ui.template` trong `src/lib/store.js` |
 | Kinh văn | `src/data/sutras.js` |
 | Sự kiện lễ vía, giờ công phu | `src/data/events.js`, `PRACTICE_TIMES` trong `src/lib/lunar.js` |
+| Số lá mỗi phiên quét, nhịp nhạc thiền | `SWEEP_LEVELS` trong `src/data/content.js` |
 | Video mở đầu | thay `public/video/mo-dau.mp4` rồi chạy `npm run apk` |
 
 ## 🗄️ Dữ liệu người dùng
@@ -155,6 +162,7 @@ Toàn bộ tiến trình lưu trong `localStorage` với khoá `tlbd.state.v1` (
 - **Giao diện N2**: port từ dự án nguồn "Tịnh Liên Bồ Đề N2" (Flutter) do chủ dự án cung cấp – ảnh minh họa, toạ độ bố cục, bảng màu, golden test và logic kinh tế lá đều lấy đúng từ bản nguồn (nhập bằng `scripts/import-n2-assets.mjs`, `import-n2-data.mjs`).
 - **Mốc dát vàng**: bản nguồn N2 dát 100 lá/tượng; app này giữ **108** theo yêu cầu trước đó của chủ dự án (tràng hạt 108).
 - Logo app, video mở đầu: do chủ dự án cung cấp (giữ nguyên từ bản 1.0).
-- Font: *Be Vietnam Pro* (nội dung) và *Cormorant Garamond* (kệ thơ) – giấy phép SIL Open Font License 1.1, nhúng cục bộ trong `public/fonts-n2`.
+- Font: *Be Vietnam Pro* (nội dung) và *Cormorant Garamond* (kệ thơ) – giấy phép SIL Open Font License 1.1, nhúng cục bộ trong `public/fonts-n2`; *Noto Serif* (tiêu đề serif của màn Quét Lá Đa cũ) – OFL 1.1, trong `public/fonts`.
+- Ảnh sân chùa + chiếc chổi của màn Quét Lá Đa: ảnh do **Gemini** tạo cho dự án từ bản 1.0 (ảnh gốc trong `assets/gemini/`, đã xoá logo), sprite chổi cắt từ ảnh mẫu.
 - Bảng dữ liệu âm lịch Việt Nam 1900–2199: tham chiếu dữ liệu của ông Hồ Ngọc Đức (giấy phép ISC); thuật toán chuyển đổi viết lại trong `src/lib/lunar.js`.
 - Kinh văn: chữ Hán-Việt của kinh điển cổ (phạm vi công cộng), dòng nghĩa Việt là lời giải giản dị.
