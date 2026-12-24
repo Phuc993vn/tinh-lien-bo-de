@@ -41,7 +41,7 @@ export function initialState() {
       bellCount: 0,
     },
     // Dát vàng theo từng tôn tượng: flakes[id] = danh dấu các lá đã dát
-    gilding: { statue: 'thichca', flakes: {}, claimDay: '' },
+    gilding: { statue: 'phat-thich-ca', flakes: {}, claimDay: '' },
   };
 }
 

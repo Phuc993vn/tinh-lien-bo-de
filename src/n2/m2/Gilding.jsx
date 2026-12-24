@@ -1,6 +1,7 @@
 // MẪU 2 · s3 — DÁT VÀNG TƯỢNG PHẬT (port của lib/m2/gilding.dart): nền trắng ngọc + hào quang vàng
-// champagne sau tượng; thẻ tiến độ (thanh gradient teal→vàng + mốc 0/⅓/⅔/100%), thẻ phát tâm (nút +
-// chip 1/5/10/Tùy tâm), hiệu ứng lá vàng rơi → chạm đáy → tiến trình +1 → lớp nguyên màu tràn từ đáy lên.
+// champagne sau tượng 3D (Meshy, v2.1.0 — kéo ngang xoay, chạm nhanh mở bảng chọn tượng);
+// thẻ tiến độ (thanh gradient teal→vàng + mốc 0/⅓/⅔/100%), thẻ phát tâm (nút + chip 1/5/10/Tùy tâm),
+// hiệu ứng lá vàng rơi → chạm đáy → tiến trình +1 → mực màu gốc tràn từ đáy lên trong shader 3D.
 // Số lá dát trọn một tượng = useGilding().target (108) thay 100 của bản Dart.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useN2, Haptic } from '../ds';
@@ -12,7 +13,9 @@ import { useGilding } from '../data';
 import { dialog } from '../overlay';
 import { Illus, ThemeIllus } from '../illus';
 import { MIcon } from '../icons';
-import { M2C, M2Card, M2Icon, m2Buddha, m2Toast, kM2, useM2Text, lerpColor } from './parts';
+import { Statue3DStage } from '../statue3d';
+import { statueThumb } from '../../lib/gilding';
+import { M2C, M2Card, M2Icon, m2Toast, kM2, useM2Text, lerpColor } from './parts';
 
 /** Đốm sáng nhỏ (sparkle) quanh tượng: x, y (px mockup, toạ độ sân khấu), bán kính. */
 const SPARKLES = [
@@ -323,14 +326,17 @@ export default function Gilding() {
           </div>
           <div style={{ height: m(41.3) }} />
 
-          {/* ── Tượng: bản thô (dark) + lớp nguyên màu tràn từ đáy + lá rơi ── */}
+          {/* ── Tượng 3D (v2.1.0): kéo ngang xoay; chạm nhanh → mở bảng chọn tượng; lá rơi đè lên ── */}
           <div style={{ position: 'relative', height: h }}>
-            <button type="button" onClick={pickStatueScreen} aria-label="Chọn tôn tượng" style={{ position: 'absolute', left: m(68), top: 0, width: w, height: h, padding: 0, display: 'block' }}>
-              <div style={{ position: 'absolute', inset: 0 }}>{m2Buddha(true)}</div>
-              <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: `${reveal * 100}%`, overflow: 'hidden' }}>
-                <div style={{ position: 'absolute', left: 0, bottom: 0 }}>{m2Buddha(false)}</div>
-              </div>
-            </button>
+            <Statue3DStage
+              id={statue.id}
+              reveal={reveal}
+              width={w}
+              height={h}
+              onTap={pickStatueScreen}
+              placeholder={statueThumb(statue.id)}
+              style={{ position: 'absolute', left: m(68), top: 0 }}
+            />
             {/* Lá vàng đang rơi từ trên xuống chạm đế tượng */}
             {falling.map((leaf) => {
               const secs = now - leaf.born;

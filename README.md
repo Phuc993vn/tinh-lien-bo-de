@@ -30,8 +30,8 @@ Một mã nguồn React duy nhất chạy ở hai nơi:
 | **Trang chủ** (3 mẫu riêng) | Lời chào + điểm danh liên tiếp, vòng tiến độ công phu, Nhiệm vụ ngày (5 nhiệm vụ × 2 lá, đủ 5 → nhận thêm), **Cây Đa** rơi lá mỗi ngày, tiện ích tu tập |
 | **Tu tập** (ivory/apricot) | Tràng hạt 108 chạm để niệm (gõ mõ, rung, nhún), thống kê hôm nay, đặt lại vòng |
 | **Kinh sách** (jade) | 10 bài kinh, tìm không dấu, lọc thể loại, số chương + lượt đọc |
-| **Dát vàng** (3 mẫu riêng) | 20 tôn tượng, tiêu 1 lá → lá rơi → chạm đế tượng → lớp vàng tràn từ đáy lên, đủ **108 lá** → *Công Đức Viên Mãn*; nhận +5 lá khi tròn tràng hạt 108 trong ngày; hồi hướng & chia sẻ |
-| **Chọn tượng dát vàng** | Lưới 20 tôn tượng nền hào quang, tiến độ từng tượng, bảng 2 nút: *Dát vàng tượng này* / *Xoay xem tượng 3D* (chờ triển khai) |
+| **Dát vàng** (3 mẫu riêng) | **15 tôn tượng 3D** (mô hình GLB Meshy — xem [docs/meshy-tuong.md](docs/meshy-tuong.md)), tiêu 1 lá → lá rơi → chạm đế tượng → **mực màu gốc tràn từ đáy lên trên mô hình 3D** (shader chuyển màu thô → màu gốc), đủ **108 lá** → *Công Đức Viên Mãn*; **kéo ngang để xoay tượng**; nhận +5 lá khi tròn tràng hạt 108 trong ngày; hồi hướng & chia sẻ |
+| **Chọn tượng dát vàng** | Lưới 15 tôn tượng (ảnh xem trước render từ chính mô hình 3D) nền hào quang, tiến độ từng tượng, bảng 2 nút: *Dát vàng tượng này* / *Xoay xem tượng 3D* → **màn xoay 3D thật** (kéo xoay mọi hướng, chụm thu phóng, tự quay chậm) |
 | **Niệm Phật** | Tràng hạt 108, đổi danh hiệu, đặt mục tiêu, chuông/mõ, rung, **Hồi Hướng Công Đức** |
 | **Thiền định** | Đài sen co giãn theo nhịp thở 4-4, mốc 5–60 phút, âm nền (chuông/suối/mưa), đếm chuông mở/đóng phiên |
 | **Đọc kinh** | Đọc bằng giọng nói (TTS tiếng Việt), cuộn theo nhịp, **gõ mõ phụ trợ**, cỡ chữ A−/A+, chương theo tiêu đề, "Hoàn thành bài tụng" |
@@ -52,7 +52,7 @@ Kèm theo: **video mở đầu** khi vào app (chạm để bỏ qua), thanh đi
 
 ### Đang chờ yêu cầu triển khai (theo nguyên tắc "không thêm không bớt tính năng")
 
-Dâng hương · Nghe pháp (riêng màn) · Tìm chùa (bản đồ) · Xoay tượng 3D · Cộng đồng · Nhắc tu tập (thông báo). Mỗi mục mở màn/hộp thoại *Đang chờ yêu cầu triển khai* đúng nguyên tắc N2.
+Dâng hương · Nghe pháp (riêng màn) · Tìm chùa (bản đồ) · Cộng đồng · Nhắc tu tập (thông báo). Mỗi mục mở màn/hộp thoại *Đang chờ yêu cầu triển khai* đúng nguyên tắc N2. (*Xoay tượng 3D* đã triển khai từ v2.1.0 theo yêu cầu — xem bảng tính năng.)
 
 ---
 
@@ -109,11 +109,12 @@ src/
     shell.jsx             khung + thanh điều hướng 3 kiểu (frosted/indicator)
     illus.jsx icons.jsx   ảnh minh họa bitmap + icon nét mảnh Material
     overlay.jsx ui.jsx    hộp thoại/bảng đáy/thông báo + widget dùng chung
+    statue3d.jsx          sân khấu tượng 3D (three.js, meshopt, shader dát vàng)
     data.js economy.js…   kinh tế lá (điểm danh, nhiệm vụ, quét lá) – lib/
     root.jsx              chọn bộ tab theo mẫu, định tuyến màn con
     m1/ m2/ m3/           Trang chủ + Tu tập/Kinh + Dát vàng của từng mẫu
     screens/              màn dùng chung: Niệm Phật, Thiền định, Kinh sách,
-                          Đọc kinh, Lịch âm, Chuông mõ, Chọn tượng, Cá nhân
+                          Đọc kinh, Lịch âm, Chuông mõ, Chọn tượng, Xoay 3D, Cá nhân
   screens/Sweep.jsx       MÀN CÂY ĐA CŨ (Quét Lá Đa – mini-game chổi) giữ nguyên
                           từ bản 1.0 theo yêu cầu; gắn kinh tế lá N2 ở root.jsx
   components/ui.jsx Icons.jsx  SubHeader/Modal/ProgressRing + icon của phần cũ
@@ -126,14 +127,16 @@ public/
   scenes/                 sân chùa + sprite chổi tre của màn Quét Lá Đa
   fonts/                  Noto Serif (tiêu đề serif của phần cũ, OFL)
   n2/illus/…              110 ảnh minh họa N2 (webp, theo từng mẫu)
-  n2/statues/             20 ảnh tôn tượng (lưới chọn tượng)
+  n2/statues/             15 ảnh tôn tượng 3D (render từ public/models bằng render-thumbs)
   n2/daily/               18 ảnh lời Phật dạy mỗi ngày
   fonts-n2/               Be Vietnam Pro + Cormorant Garamond (OFL)
+  models/                 15 mô hình tượng GLB (Meshy, nén meshopt, ~0.4–1.2 MB mỗi tượng)
   video/mo-dau.mp4        video mở đầu
 android/                  dự án Android (Capacitor 9)
 scripts/
   import-n2-assets.mjs    chép ảnh/font từ project N2 (F:\Workspace\App Chùa)
   import-n2-data.mjs      chép dữ liệu sự kiện/lời dạy từ N2
+  render-thumbs.mjs       render 15 ảnh xem trước 420×420 từ mô hình GLB (three.js headless)
   fetch-fonts-n2.mjs      tải font Be Vietnam Pro / Cormorant Garamond
   check-syntax.mjs build-apk.mjs make-logo.mjs shrink-splash.mjs
 .github/workflows/        deploy-web.yml, android.yml
@@ -145,7 +148,7 @@ scripts/
 |---|---|
 | Tỉ lệ nhặt được lá vàng | `GOLD_LEAF_RATE` trong `src/lib/store.js` (mặc định `0.25`) |
 | Số lá để dát trọn tượng | `GILD_TOTAL` trong `src/lib/store.js` (mặc định `108`) |
-| Danh mục tôn tượng | `STATUES` trong `src/lib/gilding.js` (20 tượng) |
+| Danh mục tôn tượng | `STATUES` trong `src/lib/gilding.js` (15 tượng 3D; mô hình trong `public/models/`) |
 | Nhiệm vụ ngày | `QUESTS` trong `src/lib/economy.js` |
 | Mẫu giao diện mặc định | `ui.template` trong `src/lib/store.js` |
 | Kinh văn | `src/data/sutras.js` |
@@ -164,5 +167,7 @@ Toàn bộ tiến trình lưu trong `localStorage` với khoá `tlbd.state.v1` (
 - Logo app, video mở đầu: do chủ dự án cung cấp (giữ nguyên từ bản 1.0).
 - Font: *Be Vietnam Pro* (nội dung) và *Cormorant Garamond* (kệ thơ) – giấy phép SIL Open Font License 1.1, nhúng cục bộ trong `public/fonts-n2`; *Noto Serif* (tiêu đề serif của màn Quét Lá Đa cũ) – OFL 1.1, trong `public/fonts`.
 - Ảnh sân chùa + chiếc chổi của màn Quét Lá Đa: ảnh do **Gemini** tạo cho dự án từ bản 1.0 (ảnh gốc trong `assets/gemini/`, đã xoá logo), sprite chổi cắt từ ảnh mẫu.
+- **Ảnh cây đa** (`public/n2/illus/banyan_real.webp`, thay cho ảnh "cô gái cầm sen" sai nội dung của N2 từ v2.1.0): do **Gemini** tạo theo yêu cầu ngày 2026-12-24, nền trắng tách trong suốt (lời nhắc + ảnh gốc trong `assets/gemini/cay-da-prompt.txt`).
+- **15 tôn tượng 3D** (`public/models/*.glb`): mô hình do cộng đồng chia sẻ **miễn phí** trên [Meshy](https://www.meshy.ai) — tải qua trang chia sẻ của từng bài đăng, không tốn phí; đã nén `meshopt` + texture WebP bằng gltf-transform. Danh sách đầy đủ (tên tượng, tác giả, link bài đăng Meshy): [`docs/meshy-tuong.md`](docs/meshy-tuong.md). Ảnh xem trước `public/n2/statues/*.webp` render lại từ chính mô hình (`scripts/render-thumbs.mjs`), không dùng ảnh của Meshy.
 - Bảng dữ liệu âm lịch Việt Nam 1900–2199: tham chiếu dữ liệu của ông Hồ Ngọc Đức (giấy phép ISC); thuật toán chuyển đổi viết lại trong `src/lib/lunar.js`.
 - Kinh văn: chữ Hán-Việt của kinh điển cổ (phạm vi công cộng), dòng nghĩa Việt là lời giải giản dị.

@@ -1,0 +1,29 @@
+Tạo bằng Gemini (tài khoản người dùng, tab riêng trong trình duyệt Orca) ngày 2026-12-24 — thay
+cho ảnh "cô gái cầm sen" sai nội dung trước đó (banyan_real của N2). Theo yêu cầu: "thay ảnh
+cô gái này thành ảnh cây đa quét lá đi".
+
+Lời nhắc (bản cuối — nền trắng phẳng để tách cutout):
+
+Generate one single image: a majestic ancient banyan tree (cây đa, ficus benghalensis) with a
+massive gnarled trunk, many long hanging aerial roots, and a wide rounded dense canopy of
+deep green leaves touched by warm golden light. A few small golden-yellow leaves drift down
+through the air around the tree, and a scattering of golden fallen leaves lies at its base on
+small stone ground. IMPORTANT: the background must be COMPLETELY FLAT PURE WHITE (solid
+#FFFFFF, no gradient, no shadow, no glow, no texture) so the tree can be cut out. Studio
+product-shot style, the tree perfectly centred and fully inside the frame, sharp
+painterly-realistic detail. No people, no animals, no buildings, no text, no watermark.
+Landscape composition.
+
+(Lần sinh 1 dùng nền "very dark near-black" cho giống ảnh gốc — tách nền cutout bị lem halo,
+nên sinh lại theo luồng "nền trắng trơn" vốn từng thành công cho sprite chổi.)
+
+Xử lý sau:
+1) Ẩn nút UI "Chỉnh sửa"/"⋯" của Gemini bằng CSS rồi screenshot toàn viewport (không dùng
+   toDataURL vì ảnh lh3.google.com làm canvas taint, không CORS).
+2) Crop đúng khung ảnh 708×398 → bỏ viền 4px mỗi bên (mép bo thẻ + bóng).
+3) Key nền trắng → alpha (mx>250 trong suốt; pixel có màu sat>18 luôn giữ; đốm tối TRUNG TÍNH
+   mx<80 & sat<14 = viền bo thẻ → xoá).
+4) Cắt bbox cây → phóng vừa 96% khung → đặt giữa canvas TRONG SUỐT 720×580 (đúng kích thước
+   ảnh cũ).
+File dùng: public/n2/illus/banyan_real.webp (720×580, RGBA — cutout như ảnh N2 cũ).
+Bản dựng giữa (nền tối) giữ tại meshy-raw/gem-banyan-720-clean.png — không dùng cho app.

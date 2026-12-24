@@ -31,32 +31,18 @@ const convert = async (from, to) => {
 
 let n = 0;
 let total = 0;
+// banyan_real từ 2026-12-24 là ảnh CÂY ĐA do app tự tạo (Gemini, xem assets/gemini/cay-da-prompt.txt)
+// thay cho ảnh "cô gái cầm sen" của N2 — KHÔNG chép đè từ nguồn N2 nữa.
+const KEEP_APP_OWNED = new Set(['banyan_real.png']);
 for (const sub of ['', 'gen']) {
   const dir = join(SRC, 'assets', 'illus', sub);
   for (const f of await readdir(dir)) {
-    if (!f.endsWith('.png')) continue;
+    if (!f.endsWith('.png') || KEEP_APP_OWNED.has(f)) continue;
     total++;
     n += await convert(join(dir, f), join(OUT, sub, f.replace(/\.png$/, '.webp')));
   }
 }
 
-// Ảnh tôn tượng (màn "Chọn tượng dát vàng" + bảng chọn của Mẫu 3) – ảnh gốc trong assets/img của project N2.
-// KHÔNG cắt: xuất tối đa 420px giữ nguyên khung (BoBoxFit.contain trong Dart), đủ nét cho thẻ lưới 114dp.
-const BUDHA = ['amida', 'anan', 'chuande', 'dainhat', 'daithechi', 'datma', 'diatang', 'dilac', 'duocsu', 'kimcangthu', 'macadiep', 'phohien', 'quanam', 'quantheam', 'tara', 'thichca', 'vanthu', 'vida'];
-const THUMBS = [
-  ['phat_ngoi_da', 'assets/img/gilding/buddha.jpg'],
-  ['tuongvang1', 'assets/img/gilding/buddha.jpg'],
-  ...BUDHA.map((b) => [b, `assets/img/budha/buddha_${b}.png`]),
-];
-const TOUT = join(root, 'public', 'n2', 'statues');
-for (const [id, rel] of THUMBS) {
-  total++;
-  const from = join(SRC, rel);
-  const to = join(TOUT, `${id}.webp`);
-  if (await newer(from, to)) {
-    await mkdir(TOUT, { recursive: true });
-    await sharp(from).resize(420, 420, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 84 }).toFile(to);
-    n++;
-  }
-}
-console.log(`Đã chép ${n}/${total} ảnh minh họa N2 vào public/n2/illus (WebP)`);
+// Từ v2.1.0: 15 tượng dát vàng là mô hình 3D (Meshy, nén meshopt — public/models/*.glb);
+// ảnh xem trước 420×420 được render bằng scripts/render-thumbs.mjs, KHÔNG còn dùng ảnh 2D của N2.
+console.log(`Đã chép ${n}/${total} ảnh minh họa N2 vào public/n2/illus (WebP; tượng 3D → xem scripts/render-thumbs.mjs)`);

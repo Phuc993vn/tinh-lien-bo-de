@@ -1,9 +1,9 @@
 // CHỌN TƯỢNG DÁT VÀNG (port của lib/screens/statue_picker.dart — spec 3.2/3.3):
-// lưới 20 tôn tượng, thẻ nền HÀO QUANG SÁNG (halo → surfaceElevated) + tên 2 dòng +
-// thanh tiến trình 'N/108 lá' (hoàn thành → sen nở). Chạm MỌI tượng → bảng đáy 2 nút:
-// "Dát vàng tượng này" (chọn tượng, mở tab Dát vàng) / "Xoay xem tượng 3D" (chờ triển khai).
-// Mẫu 1 & 2 mở màn này từ tab Dát vàng (Dart đẩy StatuePickerScreen); Mẫu 3 dùng bảng
-// danh sách riêng (m3ShowStatuePicker trong lib/m3/parts.dart).
+// lưới 15 tôn tượng 3D (v2.1.0 — mô hình Meshy, ảnh xem trước render từ chính mô hình),
+// thẻ nền HÀO QUANG SÁNG (halo → surfaceElevated) + tên 2 dòng + thanh tiến trình
+// 'N/108 lá' (hoàn thành → sen nở). Chạm MỌI tượng → bảng đáy 2 nút:
+// "Dát vàng tượng này" (chọn tượng, mở tab Dát vàng) / "Xoay xem tượng 3D" (màn xem3d —
+// kéo xoay, thu phóng). Mẫu 1 & 2 mở màn này từ tab Dát vàng; Mẫu 3 dùng bảng riêng.
 import { useN2, Haptic } from '../ds';
 import { usePalette } from '../palette';
 import { back, go } from '../../lib/router';
@@ -11,7 +11,6 @@ import { pickStatue, statueThumb, useGilding } from '../../lib/gilding';
 import { SubviewBar, BadgePill, PrimaryButton, GhostButton, SOFT_SHADOW } from '../ui';
 import { ThemeIllus } from '../illus';
 import { sheet } from '../overlay';
-import { showPending } from '../pending';
 
 export default function Tuong() {
   const n2 = useN2();
@@ -60,7 +59,7 @@ export default function Tuong() {
         <GhostButton
           onTap={() => {
             close();
-            showPending('Xoay xem tượng 3D', 'Mô hình 3D của tôn tượng chưa nằm trong bộ dữ liệu của app — đang chờ yêu cầu.');
+            go(`xem3d/${st.id}`);
           }}
           style={{ width: '100%', height: 48 }}
         >

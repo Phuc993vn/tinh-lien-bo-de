@@ -1,50 +1,48 @@
 // Trạng thái dát vàng (theo logic màn Dát vàng của bộ giao diện N2):
-//  - 19 tôn tượng, mỗi tượng cần GILD_TARGET lá; gilding.flakes[id] = danh dấu các lá đã dát.
-//  - "Gieo duyên dát vàng": tiêu 1 lá trong ví → lá rơi → chạm đế → tiến trình +1, lớp vàng
-//    tràn từ đáy lên theo tiến trình.
+//  - 15 tôn tượng 3D (từ v2.1.0: mô hình GLB nén meshopt trong public/models — xem README,
+//    nguồn Meshy chia sẻ miễn phí), mỗi tượng cần GILD_TARGET lá; gilding.flakes[id] = danh
+//    dấu các lá đã dát.
+//  - "Gieo duyên dát vàng": tiêu 1 lá trong ví → lá rơi → chạm đế → tiến trình +1, lớp
+//    nguyên màu tràn từ đáy lên theo tiến trình (hiệu ứng 3D: shader chuyển màu tối → màu gốc).
 //  - Nhận thêm 5 lá khi đã niệm đủ 108 hạt trong ngày (mỗi ngày một lần).
 import { useMemo } from 'react';
 import { GILD_TOTAL, dateKey, store, useStore } from './store';
 
 export const GILD_TARGET = GILD_TOTAL; // 108 lá cho một tôn tượng
 
-/** Danh mục tôn tượng (tên theo N2; ảnh dát vàng dùng minh họa riêng của từng mẫu giao diện). */
+/** Danh mục 15 tôn tượng 3D (Meshy — tải miễn phí, đã nén meshopt + WebP texture). */
 export const STATUES = [
-  { id: 'phat_ngoi_da', name: 'Phật ngồi thiền (đá)' },
-  { id: 'thichca', name: 'Thích Ca Mâu Ni' },
-  { id: 'amida', name: 'Phật A Di Đà' },
-  { id: 'diatang', name: 'Địa Tạng Bồ Tát' },
-  { id: 'quanam', name: 'Quan Âm Bồ Tát' },
-  { id: 'dilac', name: 'Phật Di Lặc' },
-  { id: 'phohien', name: 'Phổ Hiền Bồ Tát' },
-  { id: 'vanthu', name: 'Văn Thù Bồ Tát' },
-  { id: 'daithechi', name: 'Đại Thế Chí' },
-  { id: 'datma', name: 'Đạt Ma Tổ Sư' },
-  { id: 'dainhat', name: 'Đại Nhật Như Lai' },
-  { id: 'anan', name: 'Tôn giả A Nan' },
-  { id: 'chuande', name: 'Chuẩn Đề Phật Mẫu' },
-  { id: 'duocsu', name: 'Dược Sư Như Lai' },
-  { id: 'kimcangthu', name: 'Kim Cang Thủ' },
-  { id: 'macadiep', name: 'Ma Ha Ca Diếp' },
-  { id: 'quantheam', name: 'Quan Thế Âm' },
-  { id: 'tara', name: 'Tara Bồ Tát' },
-  { id: 'vida', name: 'Vi Đà Hộ Pháp' },
-  { id: 'tuongvang1', name: 'Tượng vàng 3D (Serenity)' },
+  { id: 'phat-thich-ca', name: 'Phật Thích Ca' },
+  { id: 'phat-bach-ngoc', name: 'Phật Bạch Ngọc' },
+  { id: 'phat-niet-ban', name: 'Phật Niết Bàn' },
+  { id: 'phat-doa-sen', name: 'Phật Đóa Sen' },
+  { id: 'phat-thai', name: 'Phật Thái Cổ' },
+  { id: 'quan-am-nghin-tay', name: 'Quan Âm Nghìn Tay' },
+  { id: 'quan-am-tren-sen', name: 'Quan Âm Trên Đài Sen' },
+  { id: 'quan-am-vang', name: 'Quan Âm Vàng' },
+  { id: 'quan-am-nhu-y-luan', name: 'Quan Âm Như Ý Luân' },
+  { id: 'bo-tat-di-lac', name: 'Bồ Tát Di Lặc' },
+  { id: 'bo-tat-van-thu', name: 'Bồ Tát Văn Thù' },
+  { id: 'bo-tat-pho-hien', name: 'Bồ Tát Phổ Hiền' },
+  { id: 'bo-tat-go', name: 'Bồ Tát Tôn Gỗ' },
+  { id: 'phat-tinh-lang', name: 'Phật Tĩnh Lặng' },
+  { id: 'phat-toa-sen', name: 'Phật Toà Sen' },
 ];
 
-export const statueById = (id) => STATUES.find((s) => s.id === id) || STATUES[1];
+export const statueById = (id) => STATUES.find((s) => s.id === id) || STATUES[0];
 export const statueThumb = (id, base = import.meta.env.BASE_URL) => `${base}n2/statues/${id}.webp`;
+export const statueModel = (id, base = import.meta.env.BASE_URL) => `${base}models/${id}.glb`;
 
 const g = () => store.get().gilding;
 export const flakesOf = (id) => g().flakes[id] || [];
 export const progressOf = (id) => Math.min(flakesOf(id).length, GILD_TARGET);
 export const totalGilded = () => STATUES.reduce((a, s) => a + progressOf(s.id), 0);
 
-/** Tượng đang chọn: tượng đã chọn rõ ràng, nếu không thì tượng có lá dát gần nhất; mặc định Thích Ca. */
+/** Tượng đang chọn: tượng đã chọn rõ ràng, nếu không thì tượng có lá dát gần nhất; mặc định tượng đầu. */
 export function currentStatueId() {
   const st = g();
   if (STATUES.some((s) => s.id === st.statue)) return st.statue;
-  let pick = 'thichca';
+  let pick = STATUES[0].id;
   let latest = -1;
   for (const s of STATUES) {
     const f = st.flakes[s.id];

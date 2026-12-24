@@ -1,7 +1,8 @@
-// TAB 3 — DÁT VÀNG (mẫu 3, port của lib/m3/gilding.dart): nền nắng mai, tượng Phật với hào quang +
+// TAB 3 — DÁT VÀNG (mẫu 3, port của lib/m3/gilding.dart): nền nắng mai, TƯỢNG 3D (Meshy, v2.1.0 —
+// kéo ngang xoay, mực màu gốc tràn từ đáy lên theo tiến trình trong shader) với hào quang +
 // lá vàng bay, thẻ tiến trình, thẻ gieo duyên (+1 lá / +5 lá), nút dát vàng, hồi hướng công đức;
-// phía dưới là Đặt lại. Cơ chế: thả lá → lá rơi từ trên xuống → chạm đế → tiến trình +1 → lớp nguyên
-// màu tràn từ đáy lên theo tiến trình (useGilding: target = 108 lá cho một tượng).
+// phía dưới là Đặt lại. Cơ chế: thả lá → lá rơi từ trên xuống → chạm đế → tiến trình +1
+// (useGilding: target = 108 lá cho một tượng).
 import { useEffect, useRef, useState } from 'react';
 import { spendLeaves } from '../../lib/economy';
 import { useGilding } from '../data';
@@ -11,6 +12,8 @@ import { Illus } from '../illus';
 import { MIcon } from '../icons';
 import { Haptic } from '../ds';
 import { M3C, kM3, clamp, useM3, Tap, M3Card, M3Pill, toast, m3Confirm, M3Star, M3Sparkles, m3Rng, M3_ICON, sowShadow, ctaShadow } from './parts';
+import { Statue3DStage } from '../statue3d';
+import { statueThumb } from '../../lib/gilding';
 import { showStatueSheet } from '../gilding-ui';
 
 const REVEAL_MS = 900; // lớp vàng tràn lên trong 0.9 giây
@@ -31,6 +34,7 @@ export default function Gilding() {
   gRef.current = g;
 
   const [now, setNow] = useState(0); // mốc thời gian của khung hình đang vẽ
+  const [lineFrac, setLineFrac] = useState(null); // vị trí vệt sáng mực tràn màu (tỉ lệ khung tượng 3D)
   const fallingRef = useRef([]); // các lá đang rơi
   const revealRef = useRef(g.progress / g.target); // giá trị hiện tại của lớp tràn (0..1)
   const revealAnim = useRef(null); // { from, to, t0 }
@@ -288,21 +292,30 @@ export default function Gilding() {
               </div>
             ))}
             <M3Sparkles width={W} height={H} />
-            <div style={{ position: 'absolute', left: bx, top: 0, width: bw, height: bh }}>
-              <Illus name="m3_buddha_dark" fit="fill" style={{ position: 'absolute', left: 0, top: 0 }} />
-              <div style={{ position: 'absolute', left: 0, right: 0, top: `${(1 - v) * 100}%`, bottom: 0, overflow: 'hidden' }}>
-                <Illus name="m3_buddha" fit="fill" style={{ position: 'absolute', left: 0, bottom: 0 }} />
-              </div>
-              {v > 0 && v < 1 && (
+            {/* Tượng 3D (v2.1.0): kéo ngang xoay được (cha pointerEvents:none nên phải bật lại) */}
+            <div style={{ position: 'absolute', left: bx, top: 0, width: bw, height: bh, pointerEvents: 'auto' }}>
+              <Statue3DStage
+                id={g.statue.id}
+                reveal={v}
+                width={bw}
+                height={bh}
+                placeholder={statueThumb(g.statue.id)}
+                onRevealLine={setLineFrac}
+                style={{ position: 'absolute', left: 0, top: 0 }}
+              />
+              {/* vệt sáng mực tràn màu — bám đúng ranh giới sáng/tối đang chạy trên tượng 3D */}
+              {lineFrac != null && v > 0 && v < 1 && (
                 <div
                   style={{
                     position: 'absolute',
                     left: 0,
                     right: 0,
-                    top: bh * (1 - v) - dx(2),
+                    top: bh * lineFrac - dx(2),
                     height: dx(4),
                     background: `linear-gradient(90deg, #FFF3C7, ${M3C.primary})`,
                     boxShadow: `0 0 ${dx(14)}px ${dx(1)}px rgba(233,162,70,0.55)`,
+                    pointerEvents: 'none',
+                    transition: 'top .35s ease-out',
                   }}
                 />
               )}

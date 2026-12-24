@@ -33,6 +33,7 @@ import KinhDetail from './screens/KinhDetail';
 import LichAm from './screens/LichAm';
 import ChuongMo from './screens/ChuongMo';
 import Tuong from './screens/Tuong';
+import Xem3D from './screens/Xem3D';
 // Màn Cây Đa CŨ (Quét Lá Đa — mini-game chổi tre) giữ nguyên không đổi theo yêu cầu
 import SweepScreen from '../screens/Sweep';
 import { ToastHost } from '../lib/toast';
@@ -91,8 +92,8 @@ function CayDaCu() {
   );
 }
 
-/** Các màn con (đẩy lên che cả thanh điều hướng): route → component. 'kinh' có tham số = id bài kinh. */
-const SUBS = { niemphat: NiemPhat, thien: ThienDinh, kinhlist: KinhList, kinh: KinhDetail, lich: LichAm, cayda: CayDaCu, chuong: ChuongMo, tuong: Tuong };
+/** Các màn con (đẩy lên che cả thanh điều hướng): route → component. 'kinh'/'xem3d' có tham số = id. */
+const SUBS = { niemphat: NiemPhat, thien: ThienDinh, kinhlist: KinhList, kinh: KinhDetail, lich: LichAm, cayda: CayDaCu, chuong: ChuongMo, tuong: Tuong, xem3d: Xem3D };
 
 export const isTabRoute = (name) => name === 'home' || name === 'tutap' || name === 'kinh' || name === 'gild' || name === 'congdong' || name === 'canhan';
 

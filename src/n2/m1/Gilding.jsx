@@ -1,8 +1,9 @@
 // TAB 3 · MẪU 1 — DÁT VÀNG TÔN TƯỢNG (port của lib/m1/gilding.dart, mockup mau1/s3.png): nền gradient
-// vàng kem hào quang + tia sáng + lá vàng bay, tượng (m1_buddha_dark chưa dát / m1_buddha đã dát) với
-// hào quang tròn sau đầu, tên tượng (bấm → chọn tượng), thẻ mờ "Tiến độ dát vàng", nút "Gieo duyên dát vàng".
-// Giữ nguyên cơ chế: thả lá vàng rơi từ trên xuống → chạm đế tượng → tiến trình +1 → lớp nguyên màu tràn
-// từ đáy lên (x/target lá của tượng), nhận 5 lá từ tràng hạt, đặt lại (xác nhận). target = 108 (useGilding).
+// vàng kem hào quang + tia sáng + lá vàng bay, TƯỢNG 3D (Meshy, v2.1.0 — thay cho 2 lớp ảnh
+// m1_buddha_dark/m1_buddha) kéo ngang xoay được, mực màu gốc tràn từ đáy lên theo tiến trình;
+// tên tượng (bấm → chọn tượng), thẻ mờ "Tiến độ dát vàng", nút "Gieo duyên dát vàng".
+// Giữ nguyên cơ chế: thả lá vàng rơi từ trên xuống → chạm đế tượng → tiến trình +1, nhận 5 lá
+// từ tràng hạt, đặt lại (xác nhận). target = 108 (useGilding).
 import { useEffect, useRef, useState } from 'react';
 import { useN2, Haptic } from '../ds';
 import { alpha } from '../palette';
@@ -14,6 +15,8 @@ import { spendLeaves } from '../../lib/economy';
 import { appendFlakes, currentStatueId, progressOf, statueById } from '../../lib/gilding';
 import { dialog, snack } from '../overlay';
 import { Illus, ThemeIllus } from '../illus';
+import { Statue3DStage } from '../statue3d';
+import { statueThumb } from '../../lib/gilding';
 import { M1, K1, M1_FONT, M1_LINE, m1t, mulberry32, useSize } from './parts';
 
 /** Lá vàng bay trang trí (x, y, cỡ, góc — px mockup). */
@@ -318,12 +321,16 @@ export default function Gilding() {
                 pointerEvents: 'none',
               }}
             />
+            {/* Tượng 3D (v2.1.0): kéo ngang để xoay; mực màu gốc tràn từ đáy lên theo tiến trình */}
             <div style={{ position: 'absolute', left: (W - n2.m1(304)) / 2, top: n2.m1(47), width: n2.m1(304), height: n2.m1(366) }}>
-              <Illus name="m1_buddha_dark" fit="contain" style={{ position: 'absolute', left: 0, top: 0 }} />
-              {/* Lớp nguyên màu tràn từ đáy lên theo tiến trình */}
-              <div style={{ position: 'absolute', inset: 0, clipPath: `inset(${(1 - revealed) * 100}% 0 0 0)`, transition: 'clip-path 900ms cubic-bezier(0.215, 0.61, 0.355, 1)' }}>
-                <Illus name="m1_buddha" fit="contain" />
-              </div>
+              <Statue3DStage
+                id={gild.statue.id}
+                reveal={revealed}
+                width={n2.m1(304)}
+                height={n2.m1(366)}
+                placeholder={statueThumb(gild.statue.id)}
+                style={{ position: 'absolute', left: 0, top: 0 }}
+              />
             </div>
             {/* Lá vàng đang rơi (từ đỉnh phần nền → chạm đế tượng) */}
             {fallingRef.current.map((leaf) => {
