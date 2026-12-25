@@ -1,3 +1,10 @@
+plugins {
+  // Cho phép Gradle TỰ TẢI đúng JDK mà plugin cần (vd capacitor-local-notifications đòi JDK 21
+  // — máy chỉ có JBR 25). Gradle tải Temurin 21 về ~/.gradle/jdks và dùng cho toolchain.
+  // Lưu ý: bản 0.9.0 dùng hằng JvmVendorSpec.IBM_SEMERU đã XOÁ khỏi Gradle 9 → phải dùng 1.x.
+  id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
 include ':app'
 
 apply from: 'capacitor.settings.gradle'
