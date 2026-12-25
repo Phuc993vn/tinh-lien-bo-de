@@ -2,8 +2,8 @@
 //  - 15 tôn tượng 3D (từ v2.1.0: mô hình GLB nén meshopt trong public/models — xem README,
 //    nguồn Meshy chia sẻ miễn phí), mỗi tượng cần GILD_TARGET lá; gilding.flakes[id] = danh
 //    dấu các lá đã dát.
-//  - "Gieo duyên dát vàng": tiêu 1 lá trong ví → lá rơi → chạm đế → tiến trình +1, lớp
-//    nguyên màu tràn từ đáy lên theo tiến trình (hiệu ứng 3D: shader chuyển màu tối → màu gốc).
+//  - "Gieo duyên dát vàng": tiêu 1 lá trong ví → lá rơi → chạm đế → tiến trình +1: toàn thân
+//    tượng SÁNG DẦN từng bước (mỗi lá +1/108) kèm lớp vàng tràn từ đáy lên (shader 3D).
 //  - Nhận thêm 5 lá khi đã niệm đủ 108 hạt trong ngày (mỗi ngày một lần).
 import { useMemo } from 'react';
 import { GILD_TOTAL, dateKey, store, useStore } from './store';

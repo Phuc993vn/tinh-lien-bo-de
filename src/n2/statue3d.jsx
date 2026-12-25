@@ -1,8 +1,9 @@
 // SÂN KHẤU TƯỢNG 3D dùng chung cho cả 3 mẫu (v2.1.0): tải mô hình GLB (Meshy, nén meshopt)
 // rồi dựng bằng three.js — tượng hiện MÀU TỐI (đá thô), khi lá rơi xuống chạm đế (tiến trình
-// +1) phần tượng từ đáy lên chuyển dần về MÀU GỐC (shader trộn theo độ cao world-Y — thay
-// cho 2 lớp ảnh dark/color của bản 2D cũ). Kéo ngang để XOAY tượng; "Xoay xem tượng 3D"
-// (màn xem3d) cho phép xoay cả dọc + thu phóng + tự quay chậm.
+// +1) TOÀN THÂN tượng SÁNG DẦN một nấc về MÀU GỐC (v2.1.2: mỗi lá +1/108 độ sáng — không còn
+// "phần trên đen kịt chờ mực tràn tới"), kèm lớp vàng tràn từ ĐÁY LÊN dẫn đầu (shader trộn theo
+// độ cao world-Y — thay cho 2 lớp ảnh dark/color của bản 2D cũ). Kéo ngang để XOAY tượng;
+// "Xoay xem tượng 3D" (màn xem3d) cho phép xoay cả dọc + thu phóng + tự quay chậm.
 // three.js nạp động (code-split) để không làm nặng bundle chính; mô hình đã tải được lưu
 // trong cache module để quay lại màn không parse lại.
 import { useEffect, useRef } from 'react';
@@ -34,14 +35,16 @@ async function loadStatue(id) {
   return gltf;
 }
 
-/** Vá shader CHUẨN của three.js: mọi fragment trên world-Y cao hơn mực uRevealY trộn về màu
- *  tối (đá thô), mực dưới giữ màu gốc; vùng chuyển mượt theo uFeather. Gắn uniform vào
- *  material.userData.gild để vòng render cập nhật mỗi khung. */
+/** Vá shader CHUẨN của three.js: phần tượng TRÊN mực uRevealY còn màu thô tối, phần DƯỚI
+ *  mực đã nguyên màu; VÀ toàn thân đồng thời SÁNG DẦN theo uDarkness (= 1 − tiến trình) —
+ *  mỗi lá rơi chạm đế, cả tượng bừng lên một bước (v2.1.2: thay cho kiểu "đường cắt ngang,
+ *  phần trên đen kịt tới khi mực tràn tới"). Vùng chuyển mượt theo uFeather. */
 function patchMaterial(THREE, mat) {
   if (!mat.isMeshStandardMaterial) return null;
   const uni = {
     uRevealY: { value: 1e9 }, // mặc định toàn thân tối; applyReveal() chỉnh ngay sau khi dựng khung
     uFeather: { value: 1e-3 },
+    uDarkness: { value: 1 }, // 1 = màu thô tối nhất → 0 = màu gốc (giảm dần theo tiến trình dát)
     uDark: { value: new THREE.Color(DARK) },
   };
   mat.onBeforeCompile = (shader) => {
@@ -50,23 +53,23 @@ function patchMaterial(THREE, mat) {
       .replace('#include <common>', '#include <common>\nvarying vec3 vGWPos;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vGWPos;\nuniform float uRevealY;\nuniform float uFeather;\nuniform vec3 uDark;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGWPos;\nuniform float uRevealY;\nuniform float uFeather;\nuniform float uDarkness;\nuniform vec3 uDark;')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-        { float gk = smoothstep(uRevealY - uFeather, uRevealY + uFeather, vGWPos.y);
+        { float gk = smoothstep(uRevealY - uFeather, uRevealY + uFeather, vGWPos.y) * uDarkness;
           diffuseColor.rgb = mix(diffuseColor.rgb, uDark, gk); }`
       )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-        { float gk = smoothstep(uRevealY - uFeather, uRevealY + uFeather, vGWPos.y);
+        { float gk = smoothstep(uRevealY - uFeather, uRevealY + uFeather, vGWPos.y) * uDarkness;
           roughnessFactor = mix(roughnessFactor, 0.9, gk); }`
       )
       .replace(
         '#include <metalnessmap_fragment>',
         `#include <metalnessmap_fragment>
-        { float gk = smoothstep(uRevealY - uFeather, uRevealY + uFeather, vGWPos.y);
+        { float gk = smoothstep(uRevealY - uFeather, uRevealY + uFeather, vGWPos.y) * uDarkness;
           metalnessFactor *= (1.0 - gk); }`
       );
   };
@@ -77,7 +80,7 @@ function patchMaterial(THREE, mat) {
 /**
  * Sân khấu tượng 3D.
  * @param {string}   id      slug tượng (public/models/<id>.glb)
- * @param {number}   reveal  0..1 — mực màu gốc đã tràn từ đáy lên (tiến trình dát vàng)
+ * @param {number}   reveal  0..1 — tiến trình dát vàng (độ sáng toàn thân + mực vàng tràn từ đáy lên)
  * @param {number}   width/height kích thước hiển thị (px CSS)
  * @param {function} onTap   chạm nhanh (không kéo) — dùng cho "chọn tượng" ở Mẫu 2
  * @param {function} onRevealLine  gọi mỗi lần mực tràn màu đổi — trả về vị trí ranh giới
@@ -181,7 +184,12 @@ export function Statue3DStage({ id, reveal = 0, width, height, onTap, onRevealLi
           let revealT0 = 0;
           const applyReveal = () => {
             const y = box.min.y + revealCur * spanY;
-            for (const u of uniList) u.uRevealY.value = y;
+            for (const u of uniList) {
+              u.uRevealY.value = y;
+              // v2.1.2: toàn thân sáng dần theo tiến trình — mỗi lá +1/108 độ sáng,
+              // phần trên mực không còn "đen kịt" mà nhạt dần về màu gốc.
+              u.uDarkness.value = 1 - revealCur;
+            }
             // vị trí ranh giới chiếu lên màn (theo tỉ lệ chiều cao khung) để UI vẽ vệt sáng đúng chỗ
             const p = new THREE.Vector3(center.x, y, center.z).project(camera);
             onLineRef.current?.(Math.min(1, Math.max(0, 1 - (p.y + 1) / 2)));

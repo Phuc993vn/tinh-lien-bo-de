@@ -1,7 +1,8 @@
 // MẪU 2 · s3 — DÁT VÀNG TƯỢNG PHẬT (port của lib/m2/gilding.dart): nền trắng ngọc + hào quang vàng
 // champagne sau tượng 3D (Meshy, v2.1.0 — kéo ngang xoay, chạm nhanh mở bảng chọn tượng);
 // thẻ tiến độ (thanh gradient teal→vàng + mốc 0/⅓/⅔/100%), thẻ phát tâm (nút + chip 1/5/10/Tùy tâm),
-// hiệu ứng lá vàng rơi → chạm đáy → tiến trình +1 → mực màu gốc tràn từ đáy lên trong shader 3D.
+// hiệu ứng lá vàng rơi → chạm đáy → tiến trình +1 → toàn thân tượng sáng dần từng lá
+// (v2.1.2) kèm mực vàng tràn từ đáy lên trong shader 3D.
 // Số lá dát trọn một tượng = useGilding().target (108) thay 100 của bản Dart.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useN2, Haptic } from '../ds';

@@ -1,5 +1,6 @@
 // TAB 3 — DÁT VÀNG (mẫu 3, port của lib/m3/gilding.dart): nền nắng mai, TƯỢNG 3D (Meshy, v2.1.0 —
-// kéo ngang xoay, mực màu gốc tràn từ đáy lên theo tiến trình trong shader) với hào quang +
+// kéo ngang xoay, toàn thân sáng dần từng lá + mực vàng tràn từ đáy lên trong shader, v2.1.2)
+// với hào quang +
 // lá vàng bay, thẻ tiến trình, thẻ gieo duyên (+1 lá / +5 lá), nút dát vàng, hồi hướng công đức;
 // phía dưới là Đặt lại. Cơ chế: thả lá → lá rơi từ trên xuống → chạm đế → tiến trình +1
 // (useGilding: target = 108 lá cho một tượng).
@@ -271,7 +272,7 @@ export default function Gilding() {
             />
           </div>
 
-          {/* Khung tượng: hào quang, lá tĩnh, lấp lánh, lớp thô + lớp nguyên màu tràn từ đáy, lá đang rơi */}
+          {/* Khung tượng: hào quang, lá tĩnh, lấp lánh, tượng 3D sáng dần từng lá + mực vàng tràn từ đáy (v2.1.2), lá đang rơi */}
           <div style={{ position: 'absolute', left: 0, right: 0, top: m3y(178), height: H, pointerEvents: 'none' }}>
             <div
               style={{

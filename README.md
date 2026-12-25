@@ -30,7 +30,7 @@ Một mã nguồn React duy nhất chạy ở hai nơi:
 | **Trang chủ** (3 mẫu riêng) | Lời chào + điểm danh liên tiếp, vòng tiến độ công phu, Nhiệm vụ ngày (5 nhiệm vụ × 2 lá, đủ 5 → nhận thêm), **Cây Đa** rơi lá mỗi ngày, tiện ích tu tập |
 | **Tu tập** (ivory/apricot) | Tràng hạt 108 chạm để niệm (gõ mõ, rung, nhún), thống kê hôm nay, đặt lại vòng |
 | **Kinh sách** (jade) | 10 bài kinh, tìm không dấu, lọc thể loại, số chương + lượt đọc |
-| **Dát vàng** (3 mẫu riêng) | **15 tôn tượng 3D** (mô hình GLB Meshy — xem [docs/meshy-tuong.md](docs/meshy-tuong.md)), tiêu 1 lá → lá rơi → chạm đế tượng → **mực màu gốc tràn từ đáy lên trên mô hình 3D** (shader chuyển màu thô → màu gốc), đủ **108 lá** → *Công Đức Viên Mãn*; **kéo ngang để xoay tượng**; nhận +5 lá khi tròn tràng hạt 108 trong ngày; hồi hướng & chia sẻ |
+| **Dát vàng** (3 mẫu riêng) | **15 tôn tượng 3D** (mô hình GLB Meshy — xem [docs/meshy-tuong.md](docs/meshy-tuong.md)), tiêu 1 lá → lá rơi → chạm đế tượng → **toàn tượng SÁNG DẦN từng bước từ màu thô tối về màu gốc** (mỗi lá +1/108 độ sáng, kèm lớp vàng tràn từ đáy lên — shader), đủ **108 lá** → *Công Đức Viên Mãn*; **kéo ngang để xoay tượng**; nhận +5 lá khi tròn tràng hạt 108 trong ngày; hồi hướng & chia sẻ |
 | **Chọn tượng dát vàng** | Lưới 15 tôn tượng (ảnh xem trước render từ chính mô hình 3D) nền hào quang, tiến độ từng tượng, bảng 2 nút: *Dát vàng tượng này* / *Xoay xem tượng 3D* → **màn xoay 3D thật** (kéo xoay mọi hướng, chụm thu phóng, tự quay chậm) |
 | **Niệm Phật** | Tràng hạt 108, đổi danh hiệu, đặt mục tiêu, chuông/mõ, rung, **Hồi Hướng Công Đức** |
 | **Thiền định** | Đài sen co giãn theo nhịp thở 4-4, mốc 5–60 phút, âm nền (chuông/suối/mưa), đếm chuông mở/đóng phiên |

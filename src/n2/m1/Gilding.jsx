@@ -1,6 +1,7 @@
 // TAB 3 · MẪU 1 — DÁT VÀNG TÔN TƯỢNG (port của lib/m1/gilding.dart, mockup mau1/s3.png): nền gradient
 // vàng kem hào quang + tia sáng + lá vàng bay, TƯỢNG 3D (Meshy, v2.1.0 — thay cho 2 lớp ảnh
-// m1_buddha_dark/m1_buddha) kéo ngang xoay được, mực màu gốc tràn từ đáy lên theo tiến trình;
+// m1_buddha_dark/m1_buddha) kéo ngang xoay được, toàn thân sáng dần theo từng lá + mực
+// vàng tràn từ đáy lên (v2.1.2);
 // tên tượng (bấm → chọn tượng), thẻ mờ "Tiến độ dát vàng", nút "Gieo duyên dát vàng".
 // Giữ nguyên cơ chế: thả lá vàng rơi từ trên xuống → chạm đế tượng → tiến trình +1, nhận 5 lá
 // từ tràng hạt, đặt lại (xác nhận). target = 108 (useGilding).
@@ -321,7 +322,7 @@ export default function Gilding() {
                 pointerEvents: 'none',
               }}
             />
-            {/* Tượng 3D (v2.1.0): kéo ngang để xoay; mực màu gốc tràn từ đáy lên theo tiến trình */}
+            {/* Tượng 3D: kéo ngang để xoay; toàn thân sáng dần từng lá + mực vàng tràn từ đáy lên (v2.1.2) */}
             <div style={{ position: 'absolute', left: (W - n2.m1(304)) / 2, top: n2.m1(47), width: n2.m1(304), height: n2.m1(366) }}>
               <Statue3DStage
                 id={gild.statue.id}
