@@ -26,17 +26,18 @@ export default function KinhList() {
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', paddingTop: n2.top, paddingLeft: 16, paddingRight: 16 }}>
-      {/* Tiêu đề 'Kinh sách' + bộ đếm tổng số */}
+      {/* Nút quay lại BÊN TRÁI (v2.4.1) + tiêu đề 'Kinh sách' + bộ đếm tổng số */}
       <div style={{ paddingTop: 6, paddingBottom: 12, display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
+        {/* nút quay lại (bản N2 dùng nút Back của hệ thống; trên web cần nút nhìn thấy được) */}
+        <button type="button" onClick={() => back()} aria-label="Quay lại" style={{ width: 36, height: 36, borderRadius: 14, backgroundColor: pal.surface, border: `1px solid ${pal.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, flexShrink: 0 }}>
+          <MIcon name="arrow_back" size={16} color={pal.primaryDark} />
+        </button>
+        <div style={{ width: 10 }} />
         <span style={{ fontSize: 24, fontWeight: 800, color: pal.textPrimary }}>Kinh sách</span>
         <div style={{ marginLeft: 10, padding: '5px 11px', backgroundColor: pal.primaryTint, borderRadius: 999, border: `1px solid ${pal.border}` }}>
           <span style={{ fontSize: 10.5, fontWeight: 800, color: pal.primaryDark }}>{total} bộ kinh</span>
         </div>
         <div style={{ flex: 1 }} />
-        {/* nút quay lại (bản N2 dùng nút Back của hệ thống; trên web cần nút nhìn thấy được) */}
-        <button type="button" onClick={() => back()} aria-label="Quay lại" style={{ width: 36, height: 36, borderRadius: 14, backgroundColor: pal.surface, border: `1px solid ${pal.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
-          <MIcon name="arrow_back" size={16} color={pal.primaryDark} />
-        </button>
       </div>
 
       {/* Thanh tìm kiếm bo tròn nền surfaceElevated */}

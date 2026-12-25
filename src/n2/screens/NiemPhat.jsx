@@ -171,12 +171,13 @@ export default function NiemPhat() {
       <div className="n2-scroll" style={{ flex: 1, minHeight: 0 }}>
         <div style={{ padding: `6px 16px ${n2.bottom + 24}px` }}>
           <div style={{ position: 'relative', display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
-            <span style={{ fontSize: 21, fontWeight: 800, color: pal.textPrimary }}>Tu tập</span>
-            <div style={{ flex: 1 }} />
-            {/* nút quay lại (bản N2 dùng nút Back của hệ thống; trên web cần nút nhìn thấy được) */}
-            <button type="button" onClick={() => back()} aria-label="Quay lại" style={{ width: 36, height: 36, borderRadius: 14, backgroundColor: pal.surface, border: `1px solid ${pal.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+            {/* nút quay lại BÊN TRÁI (v2.4.1 — bản N2 dùng nút Back của hệ thống; trên web cần nút nhìn thấy được) */}
+            <button type="button" onClick={() => back()} aria-label="Quay lại" style={{ width: 36, height: 36, borderRadius: 14, backgroundColor: pal.surface, border: `1px solid ${pal.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, flexShrink: 0 }}>
               <MIcon name="arrow_back" size={16} color={pal.primaryDark} />
             </button>
+            <div style={{ width: 10 }} />
+            <span style={{ fontSize: 21, fontWeight: 800, color: pal.textPrimary }}>Tu tập</span>
+            <div style={{ flex: 1 }} />
           </div>
 
           <SectionHeader title="Tràng Hạt 108" />
