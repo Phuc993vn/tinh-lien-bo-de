@@ -95,7 +95,7 @@ export function OverlayHost() {
       {dlg && (
         <div
           className="n2-anim-fade"
-          style={{ position: 'absolute', inset: 0, zIndex: 80, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 40, background: 'rgba(0,0,0,0.32)' }}
+          style={{ position: 'absolute', inset: 0, zIndex: 80, pointerEvents: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 40, background: 'rgba(0,0,0,0.32)' }}
           onClick={() => dlg.dismissible && closeDialog(null)}
         >
           <div
@@ -129,7 +129,7 @@ export function OverlayHost() {
       )}
 
       {sh && (
-        <div className="n2-anim-fade" style={{ position: 'absolute', inset: 0, zIndex: 81, background: 'rgba(0,0,0,0.45)' }} onClick={closeSheet}>
+        <div className="n2-anim-fade" style={{ position: 'absolute', inset: 0, zIndex: 81, pointerEvents: 'auto', background: 'rgba(0,0,0,0.45)' }} onClick={closeSheet}>
           <div
             className="n2-anim-sheet"
             role="dialog"

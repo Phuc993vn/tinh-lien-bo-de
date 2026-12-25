@@ -70,8 +70,10 @@ export default function App() {
     <AppShell>
       <DesignProvider>
         <N2Root />
-        {/* lớp chứa hộp thoại / bảng chọn (phía trên mọi màn, trong khung ứng dụng) */}
-        <div id="app-overlay" className="pointer-events-none absolute inset-0 z-[55]" />
+        {/* lớp chứa hộp thoại / bảng chọn (phía trên MỌI màn — kể cả màn con z=30; v2.1.1: dùng
+            inline zIndex vì class z-[55] của Tailwind v4 không được sinh ra trong CSS build,
+            khiến bảng chọn tượng/dialog bị màn con che kín → chạm không tới trên mobile/web) */}
+        <div id="app-overlay" className="pointer-events-none absolute inset-0" style={{ zIndex: 90 }} />
       </DesignProvider>
       <Splash />
     </AppShell>
