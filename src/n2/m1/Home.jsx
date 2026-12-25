@@ -241,7 +241,7 @@ export default function Home() {
           <M1H2 text="Nghi thức mỗi ngày" />
           <div style={{ height: n2.m1(15.9) }} />
           <Row gap={17}>
-            <RitualBox label="Dâng hương" illus="m1_cell_incense" onTap={() => showPending('Dâng Hương', 'Nghi thức dâng hương (khói hương, ánh sáng, âm thanh) đang được ghi nhận và chờ yêu cầu triển khai.')} />
+            <RitualBox label="Dâng hương" illus="m1_cell_incense" onTap={() => go('danghuong')} />
             <RitualBox label="Thỉnh chuông" illus="m1_cell_bell" onTap={() => go('chuong')} />
             <RitualBox label="Niệm Phật" illus="m1_cell_mala" onTap={() => go('niemphat')} />
           </Row>

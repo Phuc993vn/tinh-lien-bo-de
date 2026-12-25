@@ -150,6 +150,34 @@
   }
 }
 
+/* Khói hương bay lên (màn Dâng hương — v2.3.0): 3 sợi khói lệch pha nhau */
+@keyframes n2-smoke {
+  0% {
+    opacity: 0;
+    transform: translateY(0) translateX(0) scale(0.5);
+  }
+  18% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-64px) translateX(var(--drift, 6px)) scale(1.6);
+  }
+}
+
+/* Đốm lửa đầu nhang thở nhẹ */
+@keyframes n2-ember {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(0.82);
+  }
+}
+
 /* Ô nhập liệu (hộp thoại Tên hiển thị) */
 .n2 .n2-field {
   width: 100%;

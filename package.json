@@ -1,7 +1,7 @@
 {
   "name": "tinh-lien-bo-de",
   "private": true,
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Tịnh Liên Bồ Đề - Ứng dụng tu tập & tĩnh tâm (Web + Android)",
   "type": "module",
   "scripts": {
@@ -19,6 +19,7 @@
     "@capacitor/android": "^9.2.0",
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.1",
     "@capacitor/splash-screen": "^9.0.2",
     "@capacitor/status-bar": "^9.0.2",
     "lucide-react": "^1.94.0",

@@ -22,7 +22,7 @@ các tính năng hiện có bằng bộ này; tính năng của app mà bộ nà
 | `data.js` | hook dữ liệu: `useEconomy`, `useBeads`, `useGilding`, `useSettings`, `SOUND_LIBRARY` |
 | `root.jsx` | gốc: bộ tab theo mẫu, định tuyến, bảng màu |
 | `m1/ · m2/ · m3/` | màn dựng theo mockup của từng mẫu: `Home.jsx`, `TuTap.jsx`/`Kinh.jsx`, `Gilding.jsx`, `parts.jsx` |
-| `screens/` | màn dùng chung: `NiemPhat`, `ThienDinh`, `KinhList`, `KinhDetail`, `LichAm`, `CayDa`, `ChuongMo`, `CaNhan` |
+| `screens/` | màn dùng chung: `NiemPhat`, `ThienDinh`, `KinhList`, `KinhDetail`, `LichAm`, `CayDa`, `ChuongMo`, `CaNhan`, `Tuong`, `Xem3D`, `DangHuong`, `ThanhTuu` |
 
 ## Quy ước khi chuyển một widget Flutter sang React
 
@@ -113,7 +113,10 @@ các tính năng hiện có bằng bộ này; tính năng của app mà bộ nà
 | `StatuePickerScreen` (lưới 15 tượng 3D Meshy từ v2.1.0 – Mẫu 1/2 mở màn này) | `go('tuong')` |
 | `m3ShowStatuePicker` (bảng chọn tượng – Mẫu 3) | `showStatueSheet()` trong `src/n2/gilding-ui.jsx` |
 | Xoay xem tượng 3D (v2.1.0) | `go('xem3d/<id>')` → `src/n2/screens/Xem3D.jsx` + sân khấu `src/n2/statue3d.jsx` (three.js) |
-| `TempleMapScreen` (Tìm chùa), Dâng hương, Nghe pháp | chưa có chức năng → `showPending('Tên mục')` |
+| Dâng hương (v2.3.0) | `go('danghuong')` → `src/n2/screens/DangHuong.jsx` (3 cây hương + khói CSS, chuỗi ngày — vào từ ô "Dâng hương" Trang chủ Mẫu 1) |
+| Thành tựu huy hiệu (v2.3.0) | `go('thanhtuu')` → `src/n2/screens/ThanhTuu.jsx` (định nghĩa huy hiệu ở `src/lib/badges.js`) |
+| Nhắc tu tập thông báo (v2.3.0) | dialog trong Cá nhân → `src/lib/reminders.js` (plugin `@capacitor/local-notifications`, Android) |
+| `TempleMapScreen` (Tìm chùa), Nghe pháp | chưa có chức năng → `showPending('Tên mục')` |
 
 ## Luật khi chuyển
 

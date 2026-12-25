@@ -97,15 +97,15 @@ export default function LichAm() {
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', paddingTop: n2.top }}>
       <div className="n2-scroll" style={{ flex: 1, minHeight: 0 }}>
         <div style={{ padding: '6px 16px 130px' }}>
-          {/* Tiêu đề + minh họa trăng & mái chùa */}
+          {/* Nút quay lại BÊN TRÁI (v2.3.0 theo yêu cầu) + tiêu đề minh họa trăng & mái chùa */}
           <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
-            <ThemeIllus subject="moon" h={44} />
-            <span style={{ marginLeft: 10, fontSize: 21, fontWeight: 800, color: pal.textPrimary }}>Lịch Âm Dương</span>
-            <div style={{ flex: 1 }} />
             {/* nút quay lại (bản N2 dùng nút Back của hệ thống; trên web cần nút nhìn thấy được) */}
-            <button type="button" onClick={() => back()} aria-label="Quay lại" style={{ width: 36, height: 36, borderRadius: 14, backgroundColor: pal.surface, border: `1px solid ${pal.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+            <button type="button" onClick={() => back()} aria-label="Quay lại" style={{ width: 36, height: 36, borderRadius: 14, backgroundColor: pal.surface, border: `1px solid ${pal.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, flexShrink: 0 }}>
               <MIcon name="arrow_back" size={16} color={pal.primaryDark} />
             </button>
+            <div style={{ width: 10 }} />
+            <ThemeIllus subject="moon" h={44} />
+            <span style={{ marginLeft: 10, fontSize: 21, fontWeight: 800, color: pal.textPrimary }}>Lịch Âm Dương</span>
           </div>
           <div style={{ height: 12 }} />
 

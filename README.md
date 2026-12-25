@@ -38,7 +38,10 @@ Một mã nguồn React duy nhất chạy ở hai nơi:
 | **Cây Đa — Quét Lá Đa (Tĩnh Tâm)** | **Màn cũ giữ nguyên theo yêu cầu**: sân chùa + chổi tre đi theo ngón tay, vuốt để quét 50–80 lá đa (lá bay theo hướng quét), nhặt *lá vàng tâm thành* tỉ lệ 25% (`GOLD_LEAF_RATE`), đồng hồ tĩnh tâm, nhạc thiền, mức độ, *Hoàn Thành Công Quả* → **Hồi Hướng Công Đức** (kệ hồi hướng) · hoàn thành một phiên: cộng số lá rơi hôm nay vào ví + nhiệm vụ quét lá + thẻ Trang chủ chuyển "Đã quét hết lá hôm nay" |
 | **Lịch âm** | Dương–Âm 1900–2199, Sóc/Vọng, ngày trai, Can–Chi, sự kiện lễ vía 72 ngày, giờ công phu, ảnh & lời Phật dạy mỗi ngày |
 | **Chuông mõ** | Thỉnh chuông / gõ mõ bằng Web Audio, đếm số lần hôm nay |
-| **Cá nhân** | Hồ sơ, thống kê tu tập, **chọn bộ mẫu giao diện**, âm thanh/rung/đọc kinh, thời khóa & ngày trai hôm nay |
+| **Cá nhân** | Hồ sơ, thống kê tu tập, **chọn bộ mẫu giao diện**, âm thanh/rung/đọc kinh, thời khóa & ngày trai hôm nay, **ảnh đại diện tự tải lên** (nén WebP ~30KB, dùng chung 3 mẫu, xoá để về mặc định) |
+| **Dâng hương** (v2.3.0) | Ô "Dâng hương" (Trang chủ Mẫu 1) → màn thắp hương: 3 cây hương + khói bay (CSS), tiếng chuông nhẹ, **lưu chuỗi ngày dâng hương liên tiếp** + pháp ngữ hôm nay |
+| **Nhắc tu tập** (v2.3.0) | Cá nhân → Cài đặt: bật/tắt + chọn **giờ nhắc sáng/tối** — thông báo hệ thống Android thật (plugin `@capacitor/local-notifications`, lặp hằng ngày kể cả khi app đóng; trên web chỉ lưu cấu hình) |
+| **Thành tựu & huy hiệu** (v2.3.0) | Cá nhân → Thành tựu: lưới **12 huy hiệu theo tiến độ thật** (tràng hạt, thiền, dát đủ tượng, điểm danh liên tiếp, đọc kinh, quét lá, dâng hương) với thanh tiến độ + gợi ý huy hiệu kế tiếp |
 | **Tài khoản** (v2.2.0) | **Tạo nhanh chỉ bằng email hoặc số điện thoại** (chưa có thì tạo ngay) — mỗi tài khoản có tiến trình, ví lá và cài đặt riêng trên máy; đăng xuất về trạng thái Khách |
 | **Chế độ Quản trị** (v2.2.0) | Đăng nhập tài khoản `admin` bằng mật khẩu → **cộng lá vàng tùy ý vào ví** (chip +10/+50/+100/+1000 hoặc số tuỳ chọn) → dùng trọn mọi tính năng tiêu lá |
 
@@ -54,7 +57,7 @@ Kèm theo: **video mở đầu** khi vào app (chạm để bỏ qua), thanh đi
 
 ### Đang chờ yêu cầu triển khai (theo nguyên tắc "không thêm không bớt tính năng")
 
-Dâng hương · Nghe pháp (riêng màn) · Tìm chùa (bản đồ) · Cộng đồng (tab đã bỏ khỏi apricot từ v2.2.0) · Nhắc tu tập (thông báo). Mỗi mục mở màn/hộp thoại *Đang chờ yêu cầu triển khai* đúng nguyên tắc N2. (*Xoay tượng 3D* đã triển khai từ v2.1.0 theo yêu cầu — xem bảng tính năng.)
+Nghe pháp (riêng màn) · Tìm chùa (bản đồ) · Cộng đồng (tab đã bỏ khỏi apricot từ v2.2.0). Mỗi mục mở màn/hộp thoại *Đang chờ yêu cầu triển khai* đúng nguyên tắc N2. (*Xoay tượng 3D* v2.1.0, *Dâng hương + Nhắc tu tập thông báo + Thành tựu huy hiệu* v2.3.0 đã triển khai theo yêu cầu — xem bảng tính năng.)
 
 ---
 

@@ -10,6 +10,7 @@ import { SpecShell, specNavHeight } from './shell';
 import { Haptic, useN2 } from './ds';
 import { setSnackBottom, OverlayHost, snack } from './overlay';
 import { setReaderRate } from '../lib/tts';
+import { bootReminders } from '../lib/reminders';
 
 // Mỗi mẫu có BỘ TAB RIÊNG theo đúng mockup:
 //   M1: Trang chủ · Tu tập · Dát vàng · Cá nhân
@@ -33,6 +34,8 @@ import LichAm from './screens/LichAm';
 import ChuongMo from './screens/ChuongMo';
 import Tuong from './screens/Tuong';
 import Xem3D from './screens/Xem3D';
+import DangHuong from './screens/DangHuong';
+import ThanhTuu from './screens/ThanhTuu';
 // Màn Cây Đa CŨ (Quét Lá Đa — mini-game chổi tre) giữ nguyên không đổi theo yêu cầu
 import SweepScreen from '../screens/Sweep';
 import { ToastHost } from '../lib/toast';
@@ -89,7 +92,7 @@ function CayDaCu() {
 }
 
 /** Các màn con (đẩy lên che cả thanh điều hướng): route → component. 'kinh'/'xem3d' có tham số = id. */
-const SUBS = { niemphat: NiemPhat, thien: ThienDinh, kinhlist: KinhList, kinh: KinhDetail, lich: LichAm, cayda: CayDaCu, chuong: ChuongMo, tuong: Tuong, xem3d: Xem3D };
+const SUBS = { niemphat: NiemPhat, thien: ThienDinh, kinhlist: KinhList, kinh: KinhDetail, lich: LichAm, cayda: CayDaCu, chuong: ChuongMo, tuong: Tuong, xem3d: Xem3D, danghuong: DangHuong, thanhtuu: ThanhTuu };
 
 export const isTabRoute = (name) => name === 'home' || name === 'tutap' || name === 'kinh' || name === 'gild' || name === 'canhan';
 
@@ -130,6 +133,7 @@ export default function N2Root() {
       const notice = initDaily();
       if (notice) snack(notice);
     };
+    bootReminders(); // v2.3.0: dựng lại lịch nhắc tu tập nếu đang bật (Android)
     daily();
     const onVis = () => {
       if (document.visibilityState === 'visible') daily();

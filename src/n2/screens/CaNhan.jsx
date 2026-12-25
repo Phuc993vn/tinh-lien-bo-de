@@ -9,23 +9,26 @@ import { useEffect, useRef, useState } from 'react';
 import { useN2, Haptic } from '../ds';
 import { usePalette, PALETTES, setTemplate, alpha } from '../palette';
 import { useSettings, useEconomy } from '../data';
-import { SectionHeader, StatTile, AppTile, AppSwitchRow, PillChip, SOFT_SHADOW } from '../ui';
+import { SectionHeader, StatTile, AppTile, AppSwitchRow, PillChip, Switch, SOFT_SHADOW } from '../ui';
 import { illusUrl } from '../illus';
 import { MIcon } from '../icons';
 import { dialog, sheet, snack, closeSheet } from '../overlay';
 import { showPending } from '../pending';
 import { useShell } from '../shell';
 import { useStore, store, dateKey } from '../../lib/store';
+import { go } from '../../lib/router';
+import { useBadgeCount, BADGES } from '../../lib/badges';
 import { toLunar, canChiYear, canChiDay, traiInfo, PRACTICE_TIMES } from '../../lib/lunar';
 import { setReaderRate } from '../../lib/tts';
 import { useAccount, loginIdentity, logoutAccount, listAccounts } from '../../lib/accounts';
 import { ADMIN_USER, adminLogin, adminSet, useAdmin, adminAddLeaves } from '../../lib/admin';
+import { applyReminders, cancelReminders } from '../../lib/reminders';
 
 const AVATAR = { ivory: 'm1_avatar', jade: 'm2_avatar', apricot: 'm3_avatar' };
 const avatarUrl = (key) => illusUrl(AVATAR[key] || 'm1_avatar');
 const FONT_OPTIONS = [16, 17, 18, 20, 22, 24];
 const VERSE_FONT = "'Cormorant Garamond', Georgia, serif";
-const APP_VERSION = '2.2.0'; // giữ đồng bộ versionName trong android/app/build.gradle + package.json
+const APP_VERSION = '2.3.0'; // giữ đồng bộ versionName trong android/app/build.gradle + package.json
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const fmtDate = (iso) => {
@@ -322,6 +325,87 @@ function AdminPanelSheetBody() {
   );
 }
 
+/** Đọc file ảnh người dùng chọn → dataURL VUÔNG tối đa 320px, nén WebP/JPEG (~20–60KB) cho localStorage. */
+function fileToAvatar(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type || '')) return reject(new Error('Vui lòng chọn file ảnh'));
+    if (file.size > 20 * 1024 * 1024) return reject(new Error('Ảnh quá lớn (trên 20MB) — chọn ảnh nhỏ hơn'));
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error('Không đọc được ảnh'));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Ảnh không hợp lệ'));
+      img.onload = () => {
+        const S = 320;
+        const c = document.createElement('canvas');
+        c.width = S;
+        c.height = S;
+        const ctx = c.getContext('2d');
+        const side = Math.min(img.width, img.height); // cắt giữa thành vuông (khớp ô tròn avatar)
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
+        let out = c.toDataURL('image/webp', 0.9);
+        if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', 0.85);
+        resolve(out);
+      };
+      img.src = String(fr.result);
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+/** Bảng chọn khi đã có ảnh đại diện riêng: đổi ảnh khác / dùng lại ảnh mặc định. */
+function AvatarSheetBody({ onPickFile }) {
+  const pal = usePalette();
+  return (
+    <div style={{ padding: '20px 20px 26px' }}>
+      <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+        <div style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: pal.primaryTint, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <MIcon name="person" size={20} color={pal.primaryDark} />
+        </div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 16.5, fontWeight: 800, color: pal.textPrimary }}>Ảnh đại diện</div>
+          <div style={{ fontSize: 11.5, color: pal.textSecondary, marginTop: 2 }}>Tải ảnh của bạn lên — dùng cho cả 3 mẫu giao diện</div>
+        </div>
+      </div>
+      <SheetBtn label="Chọn ảnh mới" icon={<MIcon name="edit" size={17} />} onClick={() => { closeSheet(); onPickFile(); }} />
+      <div style={{ height: 10 }} />
+      <SheetBtn label="Dùng lại ảnh mặc định" tone="danger" icon={<MIcon name="restart_alt" size={17} />} onClick={() => { store.update('ui', { avatar: '' }); closeSheet(); snack('Đã dùng lại ảnh đại diện mặc định'); }} />
+    </div>
+  );
+}
+
+/** Nội dung hộp thoại NHẮC TU TẬP (v2.3.0): bật/tắt + giờ nhắc sáng/tối — thông báo Android thật. */
+function ReminderBody({ draft, set }) {
+  const pal = usePalette();
+  const timeField = (label, key) => (
+    <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 10, padding: '9px 0', borderTop: `1px solid ${pal.border}` }}>
+      <div style={{ flex: 1, fontSize: 13, fontWeight: 700, color: pal.textPrimary }}>{label}</div>
+      <input
+        type="time"
+        value={draft[key]}
+        disabled={!draft.on}
+        onChange={(e) => set({ [key]: e.target.value })}
+        aria-label={label}
+        className="n2-field"
+        style={{ width: 96, textAlign: 'center', background: pal.surfaceElevated, borderColor: pal.border, color: pal.textPrimary, opacity: draft.on ? 1 : 0.5, padding: '7px 8px' }}
+      />
+    </div>
+  );
+  return (
+    <div>
+      <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 6 }}>
+        <div style={{ flex: 1, fontSize: 13, fontWeight: 700, color: pal.textPrimary }}>Bật nhắc tu tập hằng ngày</div>
+        <Switch value={!!draft.on} onChanged={(v) => set({ on: v })} />
+      </div>
+      {timeField('Giờ nhắc sáng (công phu sớm)', 'morning')}
+      {timeField('Giờ nhắc tối (công phu tối)', 'evening')}
+      <div style={{ marginTop: 10, fontSize: 11, lineHeight: 1.5, color: pal.textSecondary }}>
+        Thông báo hiện trên app Android (hệ thống sẽ hỏi quyền thông báo lần đầu). Trên web chỉ lưu cấu hình.
+      </div>
+    </div>
+  );
+}
+
 export default function CaNhan() {
   const n2 = useN2();
   const s = n2.s;
@@ -332,7 +416,10 @@ export default function CaNhan() {
   const kinhTotal = useStore((x) => x.sutra.readTotal);
   const acct = useAccount();
   const isAdminOn = useAdmin();
+  const reminders = useStore((s) => s.reminders) || { on: false, morning: '', evening: '' };
+  const badges = useBadgeCount();
   const draft = useRef({});
+  const fileRef = useRef(null); // input chọn ảnh đại diện (ẩn)
 
   // Ghi ngày bắt đầu dùng app (để tính "Ngày tu")
   useEffect(() => {
@@ -415,6 +502,58 @@ export default function CaNhan() {
     if (i === 1) snack('Đã lưu cỡ chữ đọc kinh');
   };
 
+  // ── Ảnh đại diện (v2.3.0): chạm ô avatar → tải ảnh riêng / đổi lại ──
+  const avatarTap = () => {
+    Haptic.light();
+    if (!ui.avatar) {
+      fileRef.current?.click();
+      return;
+    }
+    sheet(<AvatarSheetBody onPickFile={() => fileRef.current?.click()} />, { safeBottom: true });
+  };
+  const onPickAvatar = async (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = ''; // cho phép chọn lại cùng file
+    if (!f) return;
+    try {
+      const out = await fileToAvatar(f);
+      store.update('ui', { avatar: out });
+      Haptic.light();
+      snack('Đã cập nhật ảnh đại diện');
+    } catch (err) {
+      snack(err?.message || 'Không cập nhật được ảnh đại diện');
+    }
+  };
+
+  // ── Nhắc tu tập (v2.3.0): cấu hình giờ + lên lịch thông báo Android thật ──
+  const remindersDialog = async () => {
+    const cur = store.get().reminders || { on: false, morning: '05:30', evening: '20:30' };
+    draft.current = { ...cur };
+    const i = await dialog({
+      title: <div style={{ fontSize: 17, fontWeight: 800, color: pal.textPrimary }}>Nhắc tu tập hằng ngày</div>,
+      body: <ReminderBody draft={draft.current} set={(p) => (draft.current = { ...draft.current, ...p })} />,
+      actions: [
+        { label: 'Đóng', textStyle: { fontWeight: 700, color: pal.textSecondary } },
+        {
+          label: 'Lưu',
+          textStyle: { fontWeight: 800, color: pal.primary },
+          onPress: async () => {
+            const cfg = { on: !!draft.current.on, morning: draft.current.morning || '05:30', evening: draft.current.evening || '20:30' };
+            store.update('reminders', cfg);
+            if (cfg.on) {
+              const ok = await applyReminders(cfg);
+              snack(ok === true ? `Đã hẹn nhắc ${cfg.morning} · ${cfg.evening} hằng ngày` : ok === 'web' ? `Đã lưu giờ nhắc ${cfg.morning} · ${cfg.evening} — thông báo chạy trong app Android` : 'Chưa cấp quyền thông báo — bật lại trong Cài đặt hệ thống');
+            } else {
+              cancelReminders();
+              snack('Đã tắt nhắc tu tập');
+            }
+          },
+        },
+      ],
+    });
+    return i;
+  };
+
   const tileGap = <div style={{ height: 10 }} />;
 
   return (
@@ -424,11 +563,24 @@ export default function CaNhan() {
         <div style={{ fontSize: n2.dx(21), fontWeight: 800, color: pal.textPrimary }}>Cá nhân</div>
         <div style={{ height: 12 * s }} />
 
-        {/* Khối hồ sơ: ảnh tròn 58 + tên + mốc "Tu tập từ ngày..." */}
+        {/* Khối hồ sơ: ảnh tròn 58 (chạm để tải ảnh riêng — v2.3.0) + tên + mốc "Tu tập từ ngày..." */}
         <div style={{ padding: 16, background: `linear-gradient(135deg, ${pal.surface} 0%, ${pal.primaryTint} 100%)`, borderRadius: 22, border: `1px solid ${pal.border}`, boxShadow: SOFT_SHADOW, display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
-          <div style={{ width: 58, height: 58, borderRadius: '50%', border: `1px solid ${alpha(pal.primary, 0.4)}`, overflow: 'hidden', flexShrink: 0, boxSizing: 'border-box' }}>
-            <img src={avatarUrl(pal.key)} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-          </div>
+          <button
+            type="button"
+            onClick={avatarTap}
+            aria-label={ui.avatar ? 'Đổi hoặc xoá ảnh đại diện' : 'Tải ảnh đại diện riêng'}
+            className="n2-press"
+            style={{ position: 'relative', width: 58, height: 58, borderRadius: '50%', border: `1px solid ${alpha(pal.primary, 0.4)}`, overflow: 'visible', flexShrink: 0, padding: 0, backgroundColor: 'transparent' }}
+          >
+            <div style={{ width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', boxSizing: 'border-box' }}>
+              <img src={ui.avatar || avatarUrl(pal.key)} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+            </div>
+            {/* huy hiệu bút chì góc dưới-phải: dấu hiệu có thể đổi ảnh */}
+            <span style={{ position: 'absolute', right: -3, bottom: -3, width: 20, height: 20, borderRadius: '50%', backgroundColor: pal.primary, border: `2px solid ${pal.surface}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <MIcon name="edit" size={10} color="#FFFFFF" />
+            </span>
+          </button>
+          <input ref={fileRef} type="file" accept="image/*" onChange={onPickAvatar} style={{ display: 'none' }} aria-hidden="true" />
           <div style={{ width: 12 }} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 16, fontWeight: 800, color: pal.textPrimary, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
@@ -475,6 +627,19 @@ export default function CaNhan() {
           }}
         />
 
+        {/* THÀNH TỰU (v2.3.0): huy hiệu theo tiến độ tu tập thực tế (src/lib/badges.js) */}
+        <SectionHeader title="Thành tựu" />
+        <AppTile
+          leading={<IconBox name="check_circle" />}
+          title="Huy hiệu tu tập"
+          subtitle={`${badges.unlocked}/${BADGES.length} huy hiệu · động lực mỗi ngày`}
+          trailing={badges.unlocked > 0 ? <span style={{ fontSize: 11, fontWeight: 800, color: pal.primaryDark }}>{badges.unlocked}</span> : undefined}
+          onTap={() => {
+            Haptic.light();
+            go('thanhtuu');
+          }}
+        />
+
         <SectionHeader title="Giao diện" />
         {/* 3 thẻ chọn giao diện: swatch gradient theo màu chủ đạo từng mẫu */}
         <div style={{ display: 'flex', flexDirection: 'row' }}>
@@ -503,7 +668,8 @@ export default function CaNhan() {
         </div>
 
         <SectionHeader title="Cài đặt" />
-        <AppTile leading={<IconBox name="alarm" />} title="Nhắc tu tập hằng ngày" subtitle="Chọn giờ nhắc mỗi ngày" onTap={() => showPending('Nhắc tu tập hằng ngày', 'Cần hệ thống thông báo (notification) hẹn giờ — đang chờ yêu cầu triển khai.')} />
+        {/* NHẮC TU TẬP (v2.3.0): thông báo Android thật — xem src/lib/reminders.js */}
+        <AppTile leading={<IconBox name="alarm" />} title="Nhắc tu tập hằng ngày" subtitle={reminders.on ? `Đang bật · ${reminders.morning} sáng · ${reminders.evening} tối` : 'Chọn giờ nhắc mỗi ngày'} onTap={() => { Haptic.light(); remindersDialog(); }} />
         {tileGap}
         <AppTile leading={<IconBox name="record_voice_over" />} title="Giọng đọc kinh (Nam/Nữ · tốc độ)" subtitle={`Giọng ${ui.ttsVoice === 'nam' ? 'Nam' : 'Nữ'} · ${Math.round((ui.ttsRate ?? 0.45) * 100)}%`} onTap={ttsDialog} />
         {tileGap}

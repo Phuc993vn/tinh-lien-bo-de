@@ -23,7 +23,8 @@ export function initialState() {
     sweep: { level: 'Chậm rãi', music: true, sessions: 0, totalLeaves: 0, bestTime: null },
     notices: { readOn: null },
     // ── Bộ giao diện N2 ──
-    ui: { template: 'ivory', sound: true, haptic: true, name: '', firstUse: '', ttsVoice: 'nu', ttsRate: 0.45 },
+    // avatar (v2.3.0) = dataURL ảnh đại diện người dùng tự tải (rỗng = dùng ảnh mặc định từng mẫu)
+    ui: { template: 'ivory', sound: true, haptic: true, name: '', firstUse: '', ttsVoice: 'nu', ttsRate: 0.45, avatar: '' },
     // Kinh tế lá vàng: điểm danh, Cây Đa rơi lá, nhiệm vụ ngày (xem src/lib/economy.js)
     eco: {
       day: '',
@@ -47,6 +48,10 @@ export function initialState() {
     // Tài khoản đang đăng nhập (v2.2.0): id = email/SĐT đã chuẩn hoá ('' = khách);
     // trạng thái đầy đủ của từng tài khoản lưu riêng ở localStorage (xem src/lib/accounts.js)
     acct: { id: '', created: '' },
+    // Dâng hương mỗi ngày (v2.3.0): day = ngày dâng gần nhất, streak = chuỗi liên tiếp
+    incense: { day: '', streak: 0, best: 0, total: 0 },
+    // Nhắc tu tập hằng ngày (v2.3.0): giờ 'HH:MM' (thông báo Android — xem src/lib/reminders.js)
+    reminders: { on: false, morning: '05:30', evening: '20:30' },
   };
 }
 
