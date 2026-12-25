@@ -99,7 +99,7 @@ các tính năng hiện có bằng bộ này; tính năng của app mà bộ nà
 
 | Màn N2 | Route |
 |---|---|
-| Trang chủ · Tu tập (Mẫu 1) / Kinh sách tab (Mẫu 2) / Tu tập (Mẫu 3) · Dát vàng · Cộng đồng · Cá nhân | tab: `home` · `tutap` · `kinh` · `gild` · `congdong` · `canhan` → `go('…')` |
+| Trang chủ · Tu tập (Mẫu 1) / Kinh sách tab (Mẫu 2) / Tu tập (Mẫu 3) · Dát vàng · Cá nhân | tab: `home` · `tutap` · `kinh` · `gild` · `canhan` → `go('…')` (v2.2.0: bỏ tab `congdong` khỏi Mẫu 3 theo yêu cầu) |
 | `TuTapScreen` (vòng tràng hạt 108 + các mục thực hành) | `go('niemphat')` |
 | `M3TuTapScreen` (tab Tu tập Mẫu 3) | `go('tutap')` |
 | `MeditationScreen` (Thiền định) | `go('thien')` |

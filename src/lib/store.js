@@ -42,10 +42,16 @@ export function initialState() {
     },
     // Dát vàng theo từng tôn tượng: flakes[id] = danh dấu các lá đã dát
     gilding: { statue: 'phat-thich-ca', flakes: {}, claimDay: '' },
+    // Chế độ Quản trị (mật khẩu "admin" — xem src/lib/admin.js)
+    admin: false,
+    // Tài khoản đang đăng nhập (v2.2.0): id = email/SĐT đã chuẩn hoá ('' = khách);
+    // trạng thái đầy đủ của từng tài khoản lưu riêng ở localStorage (xem src/lib/accounts.js)
+    acct: { id: '', created: '' },
   };
 }
 
-function deepMerge(base, saved) {
+/** Trộn sâu saved lên base (dùng cho cả nạp tài khoản — xem src/lib/accounts.js). */
+export function deepMerge(base, saved) {
   if (Array.isArray(base)) return Array.isArray(saved) ? saved : base;
   if (base && typeof base === 'object') {
     const out = { ...base };

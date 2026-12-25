@@ -13,7 +13,7 @@ Một mã nguồn React duy nhất chạy ở hai nơi:
 |---|---|---|---|
 | **ivory** | Bạch Liên Hiện Đại | Kem ngà, vàng đồng, nav kính mờ (frosted) | Trang chủ · Tu tập · Dát vàng · Cá nhân |
 | **jade** | Thanh Ngọc An Nhiên | Xanh ngọc, trắng tinh, gạch chỉ báo trên đầu nav | Trang chủ · Kinh sách · Dát vàng · Cá nhân |
-| **apricot** | Nắng Mai Ấm Áp | Cam ấm, 5 tab, gạch chỉ báo vàng-cam | Trang chủ · Tu tập · Dát vàng · Cộng đồng · Cá nhân |
+| **apricot** | Nắng Mai Ấm Áp | Cam ấm, gạch chỉ báo vàng-cam | Trang chủ · Tu tập · Dát vàng · Cá nhân *(v2.2.0: bỏ tab Cộng đồng theo yêu cầu)* |
 
 ![Tổng quan 3 mẫu](docs/tong-quan.jpg)
 
@@ -39,6 +39,8 @@ Một mã nguồn React duy nhất chạy ở hai nơi:
 | **Lịch âm** | Dương–Âm 1900–2199, Sóc/Vọng, ngày trai, Can–Chi, sự kiện lễ vía 72 ngày, giờ công phu, ảnh & lời Phật dạy mỗi ngày |
 | **Chuông mõ** | Thỉnh chuông / gõ mõ bằng Web Audio, đếm số lần hôm nay |
 | **Cá nhân** | Hồ sơ, thống kê tu tập, **chọn bộ mẫu giao diện**, âm thanh/rung/đọc kinh, thời khóa & ngày trai hôm nay |
+| **Tài khoản** (v2.2.0) | **Tạo nhanh chỉ bằng email hoặc số điện thoại** (chưa có thì tạo ngay) — mỗi tài khoản có tiến trình, ví lá và cài đặt riêng trên máy; đăng xuất về trạng thái Khách |
+| **Chế độ Quản trị** (v2.2.0) | Đăng nhập tài khoản `admin` bằng mật khẩu → **cộng lá vàng tùy ý vào ví** (chip +10/+50/+100/+1000 hoặc số tuỳ chọn) → dùng trọn mọi tính năng tiêu lá |
 
 Kèm theo: **video mở đầu** khi vào app (chạm để bỏ qua), thanh điều hướng đáy dựng đúng toạ độ từng mẫu, toàn bộ trạng thái lưu `localStorage`, nút Back của Android đóng hộp thoại/bảng trước khi quay màn.
 
@@ -52,7 +54,7 @@ Kèm theo: **video mở đầu** khi vào app (chạm để bỏ qua), thanh đi
 
 ### Đang chờ yêu cầu triển khai (theo nguyên tắc "không thêm không bớt tính năng")
 
-Dâng hương · Nghe pháp (riêng màn) · Tìm chùa (bản đồ) · Cộng đồng · Nhắc tu tập (thông báo). Mỗi mục mở màn/hộp thoại *Đang chờ yêu cầu triển khai* đúng nguyên tắc N2. (*Xoay tượng 3D* đã triển khai từ v2.1.0 theo yêu cầu — xem bảng tính năng.)
+Dâng hương · Nghe pháp (riêng màn) · Tìm chùa (bản đồ) · Cộng đồng (tab đã bỏ khỏi apricot từ v2.2.0) · Nhắc tu tập (thông báo). Mỗi mục mở màn/hộp thoại *Đang chờ yêu cầu triển khai* đúng nguyên tắc N2. (*Xoay tượng 3D* đã triển khai từ v2.1.0 theo yêu cầu — xem bảng tính năng.)
 
 ---
 

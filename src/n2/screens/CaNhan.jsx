@@ -1,7 +1,10 @@
 // CÁ NHÂN (port của lib/screens/ca_nhan.dart): khối hồ sơ Phật tử + 3 chỉ số thống kê,
 // chọn giao diện 3 mẫu (đổi toàn app ngay lập tức) và nhóm Cài đặt: nhắc tu tập, giọng đọc kinh,
 // cỡ chữ đọc kinh, âm thanh, rung phản hồi, phiên bản ứng dụng.
-// Riêng của app này: thêm ô "Thời khóa & ngày trai hôm nay" (thông báo trong ngày).
+// Riêng của app này: ô "Thời khóa & ngày trai hôm nay" (thông báo trong ngày);
+// v2.2.0: khối TÀI KHOẢN (đăng nhập / tạo nhanh chỉ bằng email hoặc SĐT — mỗi tài khoản có
+// tiến trình & ví lá riêng trên máy, xem src/lib/accounts.js) + ô CHẾ ĐỘ QUẢN TRỊ (tài khoản
+// "admin" + mật khẩu — bật để cộng lá vàng TÙY Ý vào ví, xem src/lib/admin.js).
 import { useEffect, useRef, useState } from 'react';
 import { useN2, Haptic } from '../ds';
 import { usePalette, PALETTES, setTemplate, alpha } from '../palette';
@@ -9,18 +12,20 @@ import { useSettings, useEconomy } from '../data';
 import { SectionHeader, StatTile, AppTile, AppSwitchRow, PillChip, SOFT_SHADOW } from '../ui';
 import { illusUrl } from '../illus';
 import { MIcon } from '../icons';
-import { dialog, sheet, snack } from '../overlay';
+import { dialog, sheet, snack, closeSheet } from '../overlay';
 import { showPending } from '../pending';
 import { useShell } from '../shell';
 import { useStore, store, dateKey } from '../../lib/store';
 import { toLunar, canChiYear, canChiDay, traiInfo, PRACTICE_TIMES } from '../../lib/lunar';
 import { setReaderRate } from '../../lib/tts';
+import { useAccount, loginIdentity, logoutAccount, listAccounts } from '../../lib/accounts';
+import { ADMIN_USER, adminLogin, adminSet, useAdmin, adminAddLeaves } from '../../lib/admin';
 
 const AVATAR = { ivory: 'm1_avatar', jade: 'm2_avatar', apricot: 'm3_avatar' };
 const avatarUrl = (key) => illusUrl(AVATAR[key] || 'm1_avatar');
 const FONT_OPTIONS = [16, 17, 18, 20, 22, 24];
 const VERSE_FONT = "'Cormorant Garamond', Georgia, serif";
-const APP_VERSION = '2.0.1';
+const APP_VERSION = '2.2.0'; // giữ đồng bộ versionName trong android/app/build.gradle + package.json
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const fmtDate = (iso) => {
@@ -105,6 +110,218 @@ function TodaySheet() {
   );
 }
 
+/** Nút dùng trong các bảng đáy của màn này (khớp màu từng mẫu qua palette). */
+function SheetBtn({ label, icon, onClick, tone = 'primary', disabled = false, style }) {
+  const pal = usePalette();
+  const bg = tone === 'danger' ? pal.primaryTint : pal.primary;
+  const fg = tone === 'danger' ? '#B3261E' : '#FFFFFF';
+  return (
+    <button
+      type="button"
+      className="n2-press"
+      onClick={onClick}
+      disabled={disabled}
+      style={{ height: 46, borderRadius: 14, backgroundColor: bg, color: fg, fontSize: 14.5, fontWeight: 700, border: 'none', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: disabled ? 0.55 : 1, cursor: disabled ? 'default' : 'pointer', ...style }}
+    >
+      {icon}
+      <span>{label}</span>
+    </button>
+  );
+}
+
+/** Bảng TÀI KHOẢN: chưa đăng nhập → tạo nhanh / đăng nhập bằng email hoặc SĐT;
+ *  đã đăng nhập → thông tin tài khoản + Đăng xuất về trạng thái Khách. */
+function AccountSheetBody() {
+  const pal = usePalette();
+  const acct = useAccount();
+  const [raw, setRaw] = useState('');
+  const [err, setErr] = useState('');
+  const fieldStyle = { background: pal.surfaceElevated, borderColor: err ? '#C0392B' : pal.border, color: pal.textPrimary };
+
+  const submit = () => {
+    Haptic.light();
+    const r = loginIdentity(raw);
+    if (!r.ok) {
+      setErr(r.err);
+      return;
+    }
+    closeSheet();
+    snack(`Đã đăng nhập: ${r.display}${listAccounts().length > 1 ? '' : ' — tài khoản mới đã tạo'}`);
+  };
+
+  const head = (icon, title, sub) => (
+    <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+      <div style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: pal.primaryTint, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <MIcon name={icon} size={20} color={pal.primaryDark} />
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 16.5, fontWeight: 800, color: pal.textPrimary }}>{title}</div>
+        {sub && <div style={{ fontSize: 11.5, color: pal.textSecondary, marginTop: 2 }}>{sub}</div>}
+      </div>
+    </div>
+  );
+
+  if (acct.id) {
+    return (
+      <div style={{ padding: '20px 20px 26px' }}>
+        {head('person', acct.display || acct.id, `Thành viên từ ${fmtDate(acct.created) || 'hôm nay'}`)}
+        <div style={{ padding: '12px 14px', borderRadius: 14, background: pal.primaryTint, fontSize: 12, lineHeight: 1.5, color: pal.textSecondary }}>
+          Mỗi tài khoản có <b style={{ color: pal.textPrimary }}>tiến trình tu tập, ví lá vàng và cài đặt riêng</b> trên máy này. Đăng xuất để trở về trạng thái Khách.
+        </div>
+        <div style={{ height: 16 }} />
+        <SheetBtn label="Đăng xuất" icon={<MIcon name="logout" size={17} />} tone="danger" onClick={() => {
+          Haptic.light();
+          logoutAccount();
+          closeSheet();
+          snack('Đã đăng xuất — trở về trạng thái Khách');
+        }} />
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ padding: '20px 20px 26px' }}>
+      {head('person', 'Đăng nhập / Tạo tài khoản', 'Tạo nhanh — chỉ cần email hoặc số điện thoại')}
+      <input
+        type="text"
+        value={raw}
+        autoFocus
+        placeholder="Email hoặc số điện thoại"
+        aria-label="Email hoặc số điện thoại"
+        onChange={(e) => { setRaw(e.target.value); setErr(''); }}
+        onKeyDown={(e) => { if (e.key === 'Enter') submit(); }}
+        className="n2-field"
+        style={fieldStyle}
+      />
+      {err && <div style={{ marginTop: 8, fontSize: 12, fontWeight: 600, color: '#C0392B' }}>{err}</div>}
+      <div style={{ height: 14 }} />
+      <SheetBtn label="Tiếp tục" onClick={submit} disabled={!raw.trim()} />
+      <div style={{ height: 12 }} />
+      <div style={{ fontSize: 11.5, lineHeight: 1.5, color: pal.textSecondary, textAlign: 'center' }}>
+        Chưa có tài khoản? Nhập email/SĐT là tạo ngay.<br />Mỗi tài khoản có tiến trình và ví lá vàng riêng.
+      </div>
+    </div>
+  );
+}
+
+/** Bảng đăng nhập QUẢN TRỊ: tài khoản cố định "admin" + mật khẩu (xem src/lib/admin.js). */
+function AdminLoginSheetBody({ onOk }) {
+  const pal = usePalette();
+  const [pw, setPw] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async () => {
+    if (!pw || busy) return;
+    setBusy(true);
+    const ok = await adminLogin(pw);
+    setBusy(false);
+    if (!ok) {
+      setErr('Mật khẩu không đúng');
+      return;
+    }
+    adminSet(true);
+    closeSheet();
+    snack('Đã bật chế độ Quản trị');
+    onOk?.();
+  };
+
+  return (
+    <div style={{ padding: '20px 20px 26px' }}>
+      <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+        <div style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: pal.primaryTint, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <MIcon name="shield" size={20} color={pal.primaryDark} />
+        </div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 16.5, fontWeight: 800, color: pal.textPrimary }}>Đăng nhập Quản trị</div>
+          <div style={{ fontSize: 11.5, color: pal.textSecondary, marginTop: 2 }}>Tài khoản: {ADMIN_USER}</div>
+        </div>
+      </div>
+      <input
+        type="password"
+        value={pw}
+        autoFocus
+        placeholder="Mật khẩu quản trị"
+        aria-label="Mật khẩu quản trị"
+        onChange={(e) => { setPw(e.target.value); setErr(''); }}
+        onKeyDown={(e) => { if (e.key === 'Enter') submit(); }}
+        className="n2-field"
+        style={{ background: pal.surfaceElevated, borderColor: err ? '#C0392B' : pal.border, color: pal.textPrimary }}
+      />
+      {err && <div style={{ marginTop: 8, fontSize: 12, fontWeight: 600, color: '#C0392B' }}>{err}</div>}
+      <div style={{ height: 14 }} />
+      <SheetBtn label={busy ? 'Đang kiểm tra…' : 'Đăng nhập Quản trị'} onClick={submit} disabled={!pw || busy} />
+    </div>
+  );
+}
+
+/** Bảng QUẢN TRỊ (đã đăng nhập admin): cộng lá vàng TÙY Ý vào ví dùng chung + đăng xuất quản trị. */
+function AdminPanelSheetBody() {
+  const pal = usePalette();
+  const wallet = useEconomy().wallet;
+  const [amount, setAmount] = useState('');
+  const add = (n) => {
+    const v = adminAddLeaves(n);
+    if (v > 0) {
+      Haptic.light();
+      snack(`Đã cộng ${v} lá vào ví — ví hiện có ${store.get().gild.leaves} lá`);
+    }
+  };
+
+  return (
+    <div style={{ padding: '20px 20px 26px' }}>
+      <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+        <div style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: pal.primaryTint, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <MIcon name="shield" size={20} color={pal.primaryDark} />
+        </div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 16.5, fontWeight: 800, color: pal.textPrimary }}>Chế độ Quản trị</div>
+          <div style={{ fontSize: 11.5, color: pal.textSecondary, marginTop: 2 }}>Tài khoản: {ADMIN_USER} · cộng lá tùy ý</div>
+        </div>
+      </div>
+      <div style={{ padding: '12px 14px', borderRadius: 14, background: pal.primaryTint, display: 'flex', flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+        <span style={{ fontSize: 12.5, fontWeight: 600, color: pal.textSecondary }}>Ví lá hiện có</span>
+        <span style={{ marginLeft: 'auto', fontSize: 17, fontWeight: 800, color: pal.primaryDark }}>{wallet} lá</span>
+      </div>
+      <div style={{ height: 14 }} />
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        {[10, 50, 100, 1000].map((n) => (
+          <PillChip key={n} label={`+${n} lá`} onTap={() => add(n)} />
+        ))}
+      </div>
+      <div style={{ height: 14 }} />
+      <div style={{ display: 'flex', flexDirection: 'row', gap: 8 }}>
+        <input
+          type="number"
+          inputMode="numeric"
+          value={amount}
+          placeholder="Số lá muốn cộng"
+          aria-label="Số lá muốn cộng"
+          onChange={(e) => setAmount(e.target.value)}
+          className="n2-field"
+          style={{ flex: 1, minWidth: 0, background: pal.surfaceElevated, borderColor: pal.border, color: pal.textPrimary }}
+        />
+        <button
+          type="button"
+          className="n2-press"
+          onClick={() => { if (add(Number(amount))) setAmount(''); }}
+          disabled={!Number(amount)}
+          style={{ height: 44, padding: '0 18px', borderRadius: 14, backgroundColor: pal.primary, color: '#FFFFFF', fontSize: 14, fontWeight: 700, border: 'none', opacity: Number(amount) ? 1 : 0.55, cursor: Number(amount) ? 'pointer' : 'default', flexShrink: 0 }}
+        >
+          Cộng vào ví
+        </button>
+      </div>
+      <div style={{ height: 18 }} />
+      <SheetBtn label="Đăng xuất Quản trị" icon={<MIcon name="logout" size={17} />} tone="danger" onClick={() => {
+        Haptic.light();
+        adminSet(false);
+        closeSheet();
+        snack('Đã tắt chế độ Quản trị');
+      }} />
+    </div>
+  );
+}
+
 export default function CaNhan() {
   const n2 = useN2();
   const s = n2.s;
@@ -113,6 +330,8 @@ export default function CaNhan() {
   const { top, bottom } = useShell();
   const beadsTotal = useStore((x) => x.nianfo.total);
   const kinhTotal = useStore((x) => x.sutra.readTotal);
+  const acct = useAccount();
+  const isAdminOn = useAdmin();
   const draft = useRef({});
 
   // Ghi ngày bắt đầu dùng app (để tính "Ngày tu")
@@ -216,6 +435,12 @@ export default function CaNhan() {
             <div style={{ height: 3 }} />
             <div style={{ fontSize: 11.5, color: pal.textSecondary }}>Tu tập từ ngày {fmtDate(since)}</div>
           </div>
+          {isAdminOn && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 999, backgroundColor: pal.primaryTint, border: `1px solid ${alpha(pal.primary, 0.45)}`, flexShrink: 0 }}>
+              <MIcon name="shield" size={12} color={pal.primaryDark} />
+              <span style={{ fontSize: 10, fontWeight: 800, color: pal.primaryDark }}>Quản trị</span>
+            </div>
+          )}
           <div style={{ width: 8 }} />
           <button type="button" onClick={editName} aria-label="Sửa tên hiển thị" style={{ width: 38, height: 38, borderRadius: '50%', backgroundColor: pal.primaryTint, border: `1px solid ${pal.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: 0 }}>
             <MIcon name="edit" size={18} color={pal.primaryDark} />
@@ -237,6 +462,18 @@ export default function CaNhan() {
             <StatTile value={String(kinhTotal)} label="Chương kinh" />
           </div>
         </div>
+
+        {/* TÀI KHOẢN (v2.2.0): đăng nhập / tạo nhanh bằng email hoặc SĐT — mỗi tài khoản có tiến trình & ví lá riêng */}
+        <SectionHeader title="Tài khoản" />
+        <AppTile
+          leading={<IconBox name="person" />}
+          title={acct.id ? acct.display || acct.id : 'Đăng nhập / tạo tài khoản'}
+          subtitle={acct.id ? `Thành viên từ ${fmtDate(acct.created) || 'hôm nay'} · dữ liệu riêng của bạn` : 'Tạo nhanh chỉ bằng email hoặc số điện thoại'}
+          onTap={() => {
+            Haptic.light();
+            sheet(<AccountSheetBody />, { safeBottom: true });
+          }}
+        />
 
         <SectionHeader title="Giao diện" />
         {/* 3 thẻ chọn giao diện: swatch gradient theo màu chủ đạo từng mẫu */}
@@ -282,6 +519,19 @@ export default function CaNhan() {
         <AppSwitchRow leading={<IconBox name="vibration" size={34} />} title="Rung phản hồi" value={!!ui.haptic} onChanged={(v) => store.update('ui', { haptic: v })} />
         {tileGap}
         <AppTile leading={<IconBox name="info" />} title="Phiên bản ứng dụng" subtitle="Light Unified · offline-first" trailing={<span style={{ fontSize: 11, fontWeight: 700, color: pal.textSecondary }}>{APP_VERSION}</span>} />
+        {tileGap}
+        {/* CHẾ ĐỘ QUẢN TRỊ (v2.2.0): tài khoản "admin" + mật khẩu — cộng lá vàng tùy ý vào ví */}
+        <AppTile
+          leading={<IconBox name="shield" />}
+          title="Chế độ Quản trị"
+          subtitle={isAdminOn ? 'Đang bật · cộng lá vàng tùy ý vào ví' : 'Đăng nhập bằng mật khẩu quản trị'}
+          trailing={isAdminOn ? <span style={{ fontSize: 11, fontWeight: 800, color: pal.primaryDark }}>BẬT</span> : undefined}
+          onTap={() => {
+            Haptic.light();
+            if (isAdminOn) sheet(<AdminPanelSheetBody />, { safeBottom: true });
+            else sheet(<AdminLoginSheetBody onOk={() => sheet(<AdminPanelSheetBody />, { safeBottom: true })} />, { safeBottom: true });
+          }}
+        />
         <div style={{ height: 8 }} />
       </div>
     </div>

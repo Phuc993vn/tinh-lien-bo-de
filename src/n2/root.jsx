@@ -9,13 +9,12 @@ import { PALETTES, palVars } from './palette';
 import { SpecShell, specNavHeight } from './shell';
 import { Haptic, useN2 } from './ds';
 import { setSnackBottom, OverlayHost, snack } from './overlay';
-import { PendingTabPage } from './pending';
 import { setReaderRate } from '../lib/tts';
 
 // Mỗi mẫu có BỘ TAB RIÊNG theo đúng mockup:
 //   M1: Trang chủ · Tu tập · Dát vàng · Cá nhân
 //   M2: Trang chủ · Kinh sách · Dát vàng · Cá nhân
-//   M3: Trang chủ · Tu tập · Dát vàng · Cộng đồng · Cá nhân
+//   M3: Trang chủ · Tu tập · Dát vàng · Cá nhân (v2.2.0: bỏ tab Cộng đồng theo yêu cầu)
 import M1Home from './m1/Home';
 import M1TuTap from './m1/TuTap';
 import M1Gilding from './m1/Gilding';
@@ -38,8 +37,6 @@ import Xem3D from './screens/Xem3D';
 import SweepScreen from '../screens/Sweep';
 import { ToastHost } from '../lib/toast';
 
-const Community = () => <PendingTabPage title="Cộng đồng" illus="gen/g_m3_pray_lotus" />;
-
 const TABS = {
   ivory: [
     { id: 'home', label: 'Trang chủ', iconOn: 'nav_m1_lotus_on', iconOff: 'nav_m1_home_off', Screen: M1Home },
@@ -57,7 +54,6 @@ const TABS = {
     { id: 'home', label: 'Trang chủ', iconOn: 'nav_m3_home_on', iconOff: 'nav_m3_home_off', Screen: M3Home },
     { id: 'tutap', label: 'Tu tập', iconOn: 'nav_m3_cal_on', iconOff: 'nav_m3_cal_off', Screen: M3TuTap },
     { id: 'gild', label: 'Dát vàng', iconOn: 'nav_m3_buddha_on', iconOff: 'nav_m3_buddha_off', Screen: M3Gilding },
-    { id: 'congdong', label: 'Cộng đồng', iconOn: 'nav_m3_group_off', tintOn: '#D9772B', Screen: Community },
     { id: 'canhan', label: 'Cá nhân', iconOn: 'nav_m3_user_off', tintOn: '#D9772B', Screen: CaNhan },
   ],
 };
@@ -95,7 +91,7 @@ function CayDaCu() {
 /** Các màn con (đẩy lên che cả thanh điều hướng): route → component. 'kinh'/'xem3d' có tham số = id. */
 const SUBS = { niemphat: NiemPhat, thien: ThienDinh, kinhlist: KinhList, kinh: KinhDetail, lich: LichAm, cayda: CayDaCu, chuong: ChuongMo, tuong: Tuong, xem3d: Xem3D };
 
-export const isTabRoute = (name) => name === 'home' || name === 'tutap' || name === 'kinh' || name === 'gild' || name === 'congdong' || name === 'canhan';
+export const isTabRoute = (name) => name === 'home' || name === 'tutap' || name === 'kinh' || name === 'gild' || name === 'canhan';
 
 /** Định tuyến: { sub, param } cho màn con, hoặc { tab } = chỉ số tab trong bộ tab của mẫu. */
 export function parseRoute(route, tabIds) {
