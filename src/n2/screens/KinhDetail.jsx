@@ -34,7 +34,15 @@ export default function KinhDetail({ id }) {
   const font = reader.font || FONT_DEFAULT;
   const chapters = sectionsOf(sutra);
   const multi = chapters.length > 1;
-  const [chapter, setChapter] = useState(() => Math.min(store.get().sutra.chapters?.[sutra.id] ?? 0, chapters.length - 1));
+  const lastIdx = Math.max(0, chapters.length - 1);
+  const [chapterSel, setChapter] = useState(() => Math.min(store.get().sutra.chapters?.[sutra.id] ?? 0, lastIdx));
+  // Đổi bài đọc bằng route (kinh/a → kinh/b) KHÔNG remount component → nạp lại chương đã lưu
+  // của bài mới và kẹp không vượt số chương (v2.4.0 — lỗi crash khi bài sau ngắn hơn bài trước).
+  useEffect(() => {
+    setChapter(Math.min(store.get().sutra.chapters?.[sutra.id] ?? 0, Math.max(0, sectionsOf(sutra).length - 1)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sutra.id]);
+  const chapter = Math.min(chapterSel, lastIdx);
   const [playing, setPlaying] = useState(false);
   const [verseIdx, setVerseIdx] = useState(-1);
   const [bump, setBump] = useState(0);

@@ -114,6 +114,15 @@ const CAT = {
   'chu-bat-nha': ['Thần chú', 'Trí tuệ Bát nhã'],
   'chu-duoc-su': ['Thần chú', 'Tiêu tai diên thọ'],
   'chu-chuan-de': ['Thần chú', 'Phật mẫu Chuẩn Đề'],
+  // ── 8 bài sưu tầm thêm (v2.4.0 — src/data/sutras-more.js) ──
+  'bat-dai-nhan-giac': ['Kinh điển', 'Tám điều giác ngộ'],
+  'kinh-di-giao': ['Kinh điển', 'Lời dạy cuối của Phật'],
+  'kinh-kim-cang-trich': ['Kinh điển', 'Kim cang trích tụng'],
+  'ke-luc-to': ['Kệ', 'Hai bài kệ tranh pháp'],
+  'ke-that-phat': ['Kệ', 'Lời kết của chư Phật'],
+  'kinh-vo-luong-tho-trich': ['Tịnh độ', '48 đại nguyện (trích)'],
+  'kinh-phap-cu-trich': ['Kinh điển', 'Kệ chọn diễn nghĩa'],
+  'kinh-thien-sinh-trich': ['Kinh điển', 'Sáu hướng người tại gia'],
 };
 /** Hàng chip lọc của màn Kinh sách. */
 export const SUTRA_TABS = [
@@ -121,6 +130,7 @@ export const SUTRA_TABS = [
   { id: 'Tâm kinh', label: 'Tâm kinh' },
   { id: 'Tịnh độ', label: 'Tịnh độ' },
   { id: 'Phổ Môn', label: 'Phổ Môn' },
+  { id: 'Kinh điển', label: 'Kinh điển' },
   { id: 'Thần chú', label: 'Thần chú' },
   { id: 'Kệ', label: 'Kệ' },
 ];

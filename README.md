@@ -29,7 +29,7 @@ Một mã nguồn React duy nhất chạy ở hai nơi:
 |---|---|
 | **Trang chủ** (3 mẫu riêng) | Lời chào + điểm danh liên tiếp, vòng tiến độ công phu, Nhiệm vụ ngày (5 nhiệm vụ × 2 lá, đủ 5 → nhận thêm), **Cây Đa** rơi lá mỗi ngày, tiện ích tu tập |
 | **Tu tập** (ivory/apricot) | Tràng hạt 108 chạm để niệm (gõ mõ, rung, nhún), thống kê hôm nay, đặt lại vòng |
-| **Kinh sách** (jade) | 10 bài kinh, tìm không dấu, lọc thể loại, số chương + lượt đọc |
+| **Kinh sách** (jade) | **18 bài kinh** (v2.4.0: +8 bài sưu tầm nhiều dòng — Bát Đại Nhân Giác, Di Giáo, Kim Cang trích, kệ Lục Tổ, kệ Thất Phật, Vô Lượng Thọ trích 48 nguyện, Pháp Cú trích, Thiện Sinh lục phương — xem nguồn trong `src/data/sutras-more.js`), tìm không dấu, lọc thể loại (kèm chip **Kinh điển** mới), số chương + lượt đọc |
 | **Dát vàng** (3 mẫu riêng) | **15 tôn tượng 3D** (mô hình GLB Meshy — xem [docs/meshy-tuong.md](docs/meshy-tuong.md)), tiêu 1 lá → lá rơi → chạm đế tượng → **toàn tượng SÁNG DẦN từng bước từ màu thô tối về màu gốc** (mỗi lá +1/108 độ sáng, kèm lớp vàng tràn từ đáy lên — shader), đủ **108 lá** → *Công Đức Viên Mãn*; **kéo ngang để xoay tượng**; nhận +5 lá khi tròn tràng hạt 108 trong ngày; hồi hướng & chia sẻ |
 | **Chọn tượng dát vàng** | Lưới 15 tôn tượng (ảnh xem trước render từ chính mô hình 3D) nền hào quang, tiến độ từng tượng, bảng 2 nút: *Dát vàng tượng này* / *Xoay xem tượng 3D* → **màn xoay 3D thật** (kéo xoay mọi hướng, chụm thu phóng, tự quay chậm) |
 | **Niệm Phật** | Tràng hạt 108, đổi danh hiệu, đặt mục tiêu, chuông/mõ, rung, **Hồi Hướng Công Đức** |

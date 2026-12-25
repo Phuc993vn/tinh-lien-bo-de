@@ -11,13 +11,19 @@
 // Dòng `vi` là lời diễn đạt lại bằng văn giản dị để người đọc hiểu nghĩa, không chép
 // nguyên văn bản dịch của một dịch giả. Đà-la-ni chỉ ghi phiên âm.
 //
+// v2.4.0: mở rộng 8 bài kinh/kệ sưu tầm từ nhiều dòng — xem nguồn từng bài trong
+// `src/data/sutras-more.js` (Bát Đại Nhân Giác, Di Giáo, Kim Cang trích, kệ Lục Tổ,
+// kệ Thất Phật, Vô Lượng Thọ trích, Pháp Cú trích, Thiện Sinh lục phương).
+//
 // Cấu trúc block:
 //   { type: 'heading', text }        — tiêu đề nhỏ trong bài
 //   { type: 'verse', han, vi }       — một câu/đoạn Hán-Việt + nghĩa Việt
 //   { type: 'text', text }           — đoạn dẫn (lời khai kinh, lời hiệu chú...)
 //   { type: 'mantra', text, no }     — một câu chú, `no` đánh số từ 1
 
-export const SUTRAS = [
+import SUTRAS_EXTRA from './sutras-more';
+
+const BASE_SUTRAS = [
   // ─────────────────────────────────────────────────────────────────────────────
   // 1. BÁT NHÃ TÂM KINH
   // ─────────────────────────────────────────────────────────────────────────────
@@ -1005,4 +1011,6 @@ export const SUTRAS = [
   },
 ];
 
+// v2.4.0: 10 bài gốc + 8 bài sưu tầm thêm (sutras-more.js)
+export const SUTRAS = [...BASE_SUTRAS, ...SUTRAS_EXTRA];
 export default SUTRAS;
