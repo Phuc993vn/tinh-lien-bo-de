@@ -1,6 +1,5 @@
 // Khung ứng dụng: trên máy tính giả lập viền iPhone, trên điện thoại chiếm toàn màn hình.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Capacitor } from '@capacitor/core';
 import { BatteryFull, Signal, Wifi } from 'lucide-react';
 import { registerBack } from '../lib/back';
 import { hideNativeSplash } from '../lib/nativeSplash';
@@ -37,22 +36,39 @@ const LOGO = `${import.meta.env.BASE_URL}logo/splash.jpg`;
 /**
  * Đoạn mở đầu khi vào app: chiếu video (public/video/mo-dau.mp4) rồi mờ dần vào giao diện.
  * - v2.5.2: video mang sẵn NHẠC NỀN KHỚP CẢNH (nhét thẳng vào track audio của mp4 nên sync tuyệt đối,
- *   không phụ thuộc JS): 0-2s nền sương khẽ → ~3.0s tiếng giọt nước chạm mặt nước đúng lúc giọt rơi
+ *   không phụ thuộc JS): 0-2s nền sương + bát xa → ~3.0s tiếng giọt nước chạm mặt nước đúng lúc giọt rơi
  *   → gợn vọng 3.6/4.2s → pad dày + sparkle theo sen nở 3.5-7s → chuông chính ~6.9s lúc logo kết tụ
  *   → chuông nhẹ 8.15s lúc chữ hiện → lắng 9-10s. Bản gốc (audio cũ) dự phòng: assets/mo-dau-goc-khong-nhac-moi.mp4.
+ * - v2.6.1: THỬ PHÁT CÓ TIẾNG TRÊN MỌI NỀN TẢNG trước (APK: Capacitor đã tắt yêu cầu chạm
+ *   setMediaPlaybackRequiresUserGesture(false) nên phát tiếng ngay). Nếu trình duyệt/WebView chặn
+ *   (chính sách autoplay) → phát câm và CHẠM 1 LẦN = BẬT TIẾNG (chưa bỏ qua), chạm lần nữa mới bỏ qua;
+ *   nhãn góc đổi thành "Chạm để bật tiếng".
  * - Trong lúc chờ video tải: hiện logo trên nền đen.
- * - Chạm bất kỳ đâu hoặc bấm "Bỏ qua" để vào thẳng app; nút Back của Android cũng bỏ qua.
- * - Nếu video không phát được: trở về màn hình chào logo như cũ.
+ * - Nút Back của Android luôn bỏ qua. Nếu video không phát được: về màn hình chào logo như cũ.
  */
 export function Splash() {
   const videoRef = useRef(null);
   const abandoned = useRef(false);
   const [phase, setPhase] = useState('logo'); // logo → video → out → gone
+  const [mutedHint, setMutedHint] = useState(false); // video đang chạy nhưng còn câm
 
   const finish = useCallback(() => {
     videoRef.current?.pause();
     setPhase((p) => (p === 'out' || p === 'gone' ? p : 'out'));
   }, []);
+
+  // Chạm vào màn chiếu: nếu video còn câm (bị chặn tự phát tiếng) → chạm này BẬT TIẾNG;
+  // đã có tiếng (hoặc chưa kịp phát) thì bỏ qua như cũ.
+  const tapIntro = useCallback(() => {
+    const v = videoRef.current;
+    if (v && !v.paused && v.muted) {
+      v.muted = false;
+      v.volume = 1;
+      setMutedHint(false);
+      return;
+    }
+    finish();
+  }, [finish]);
 
   useEffect(() => {
     if (phase !== 'out') return undefined;
@@ -81,8 +97,11 @@ export function Splash() {
     }, 4000);
 
     const play = async () => {
-      // Trên web phải tắt tiếng mới được tự phát; trong app Android thì có tiếng
-      v.muted = !Capacitor.isNativePlatform();
+      // v2.6.1: thử phát CÓ TIẾNG trước trên mọi nền tảng — trong APK, Capacitor đã đặt
+      // setMediaPlaybackRequiresUserGesture(false) nên được luôn; web/trình duyệt chặn
+      // thì rơi xuống phát câm (người dùng chạm 1 lần để bật tiếng — xem tapIntro).
+      v.muted = false;
+      v.volume = 1;
       try {
         await v.play();
       } catch {
@@ -98,14 +117,18 @@ export function Splash() {
       if (abandoned.current || !alive) return;
       clearTimeout(guard);
       hideNativeSplash();
+      setMutedHint(v.muted);
       setPhase('video');
     };
+    // nhãn góc luôn khớp trạng thái câm thật của video (kể cả khi bị thay từ ngoài)
+    const onVolumeChange = () => setMutedHint(!!v.muted);
     const onEnded = () => finish();
     const onCanPlay = () => play();
     v.addEventListener('playing', onPlaying);
     v.addEventListener('ended', onEnded);
     v.addEventListener('error', fallback);
     v.addEventListener('canplay', onCanPlay);
+    v.addEventListener('volumechange', onVolumeChange);
     if (v.readyState >= 3) play();
     return () => {
       alive = false;
@@ -114,6 +137,7 @@ export function Splash() {
       v.removeEventListener('ended', onEnded);
       v.removeEventListener('error', fallback);
       v.removeEventListener('canplay', onCanPlay);
+      v.removeEventListener('volumechange', onVolumeChange);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -125,8 +149,8 @@ export function Splash() {
       style={{ opacity: phase === 'out' ? 0 : 1 }}
       role="button"
       tabIndex={-1}
-      aria-label="Video mở đầu – chạm để bỏ qua"
-      onClick={finish}
+      aria-label={mutedHint ? 'Video mở đầu – chạm để bật tiếng' : 'Video mở đầu – chạm để bỏ qua'}
+      onClick={tapIntro}
     >
       {/* nền mờ lấy từ khung hình đầu */}
       <img src={POSTER} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover blur-3xl brightness-[0.42]" />
@@ -145,7 +169,7 @@ export function Splash() {
       />
       {phase === 'video' && (
         <span className="absolute bottom-[calc(26px+env(safe-area-inset-bottom,0px))] right-[18px] rounded-full bg-black/40 px-4 py-[7px] text-[13px] font-medium leading-none text-white/90">
-          Bỏ qua
+          {mutedHint ? 'Chạm để bật tiếng' : 'Bỏ qua'}
         </span>
       )}
     </div>
