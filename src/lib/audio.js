@@ -1,7 +1,52 @@
-// Âm thanh tổng hợp bằng Web Audio API (mõ, chuông, mưa, suối, nhạc thiền) – không cần file âm thanh.
+// Âm thanh Web Audio: tiếng mõ dùng mẫu thật (public/audio/mo.mp3 – CC0 freesound #607215 "Mokugyo.wav"),
+// chuông/mưa/suối tổng hợp bằng API; các bài nhạc thiền dài phát từ file trong public/audio (xem AMBIENCE_FILES).
 let ctx = null;
 let master = null;
 let noiseBuf = null;
+
+// ---------- Mẫu âm thật: fetch → decodeAudioData → cache ----------
+const sampleCache = new Map();
+const sampleLoads = new Map();
+
+/** Nạp và giải mã mẫu `public/audio/<name>`; cache theo tên, các lời gọi cùng lúc dùng chung một promise. */
+export function ensureSample(name) {
+  if (sampleCache.has(name)) return Promise.resolve(sampleCache.get(name));
+  if (sampleLoads.has(name)) return sampleLoads.get(name);
+  const p = fetch(`${import.meta.env.BASE_URL}audio/${name}`)
+    .then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.arrayBuffer();
+    })
+    .then((ab) => {
+      const c = audioCtx();
+      if (!c) throw new Error('no audio context');
+      return c.decodeAudioData(ab);
+    })
+    .then((buf) => {
+      sampleCache.set(name, buf);
+      sampleLoads.delete(name);
+      return buf;
+    })
+    .catch((e) => {
+      sampleLoads.delete(name);
+      throw e;
+    });
+  sampleLoads.set(name, p);
+  return p;
+}
+
+/** Phát một mẫu đã decode đúng một lần. */
+function playSample(buf, vol = 1) {
+  const c = audioCtx();
+  if (!c) return;
+  const s = c.createBufferSource();
+  s.buffer = buf;
+  const g = c.createGain();
+  g.gain.value = vol;
+  s.connect(g);
+  g.connect(master);
+  s.start();
+}
 
 export function audioCtx() {
   if (typeof window === 'undefined') return null;
@@ -12,6 +57,8 @@ export function audioCtx() {
     master = ctx.createGain();
     master.gain.value = 0.9;
     master.connect(ctx.destination);
+    // nạp sẵn mẫu mõ để lần gõ đầu tiên phát tức thì (file 17KB nên không ảnh hưởng khởi động)
+    ensureSample('mo.mp3').catch(() => {});
     // Trình duyệt chỉ cho phát âm sau thao tác chạm đầu tiên
     window.addEventListener(
       'pointerdown',
@@ -25,8 +72,17 @@ export function audioCtx() {
   return ctx;
 }
 
-/** Tiếng mõ gỗ "cọc" – dùng khi lần hạt, gõ mõ phụ trợ. */
+/** Tiếng mõ gỗ "cọc" – mẫu thật (CC0 freesound #607215); nếu không nạp được file thì tổng hợp như cũ. */
 export function playMokugyo(vol = 1) {
+  const c = audioCtx();
+  if (!c) return;
+  ensureSample('mo.mp3')
+    .then((buf) => playSample(buf, 0.9 * vol))
+    .catch(() => playMokugyoSynth(vol));
+}
+
+/** Bản tổng hợp thay thế khi file mẫu chưa tải/xài được. */
+function playMokugyoSynth(vol = 1) {
   const c = audioCtx();
   if (!c) return;
   const t = c.currentTime;
@@ -323,9 +379,50 @@ function makeZen(c, out, opts = {}) {
 const BUILDERS = { rain: makeRain, stream: makeStream, bell: makeBells, zen: makeZen };
 const active = new Map();
 
+// ---------- Nhạc thiền phát từ file ----------
+/** id trùng SOUND_LIBRARY (n2/data.js) → { file, gain }: tên file trong public/audio và âm lượng nền. */
+export const AMBIENCE_FILES = {};
+
+/** Bài nhạc dài: decode rồi lặp vô hạn; fade vào/ra đã do setAmbience xử qua gain ngoài. */
+function makeFile(c, out, opts = {}) {
+  let src = null;
+  let dead = false;
+  ensureSample(opts.file)
+    .then((buf) => {
+      if (dead) return;
+      src = c.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const g = c.createGain();
+      g.gain.value = opts.gain ?? 0.8;
+      src.connect(g);
+      g.connect(out);
+      src.start();
+    })
+    .catch(() => {
+      /* thiếu file → im lặng, phiên thiền vẫn chạy */
+    });
+  return () => {
+    dead = true;
+    if (src) {
+      try {
+        src.stop();
+      } catch {
+        /* đã dừng */
+      }
+    }
+  };
+}
+
+function builderOf(type) {
+  if (BUILDERS[type]) return BUILDERS[type];
+  const f = AMBIENCE_FILES[type];
+  return f ? (c, out) => makeFile(c, out, f) : null;
+}
+
 /**
  * Đặt danh sách nền âm đang phát, ví dụ setAmbience(['rain','bell']) hoặc ['zen'].
- * type: 'bell' | 'stream' | 'rain' | 'zen'
+ * type: 'bell' | 'stream' | 'rain' | 'zen' | id bài nhạc trong AMBIENCE_FILES
  */
 export function setAmbience(types, opts = {}) {
   const c = audioCtx();
@@ -342,12 +439,14 @@ export function setAmbience(types, opts = {}) {
   }
   for (const type of types) {
     if (active.has(type)) continue;
+    const b = builderOf(type);
+    if (!b) continue;
     const gain = c.createGain();
     gain.gain.value = 0.0001;
     gain.connect(master);
     const t = c.currentTime;
     gain.gain.linearRampToValueAtTime(1, t + 1.6);
-    const stop = BUILDERS[type](c, gain, type === 'zen' ? opts : {});
+    const stop = b(c, gain, type === 'zen' ? opts : {});
     active.set(type, { gain, stop });
   }
 }

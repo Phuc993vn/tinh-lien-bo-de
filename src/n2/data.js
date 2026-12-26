@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { dateKey, store, useStore } from '../lib/store';
 import { QUESTS, completeQuest, questsDone } from '../lib/economy';
+import { AMBIENCE_FILES } from '../lib/audio';
 
 export { QUESTS };
 export { useGilding } from '../lib/gilding';
@@ -80,13 +81,29 @@ export function useBeads() {
 }
 
 // ── Thư viện âm thanh (tab Tu tập của Mẫu 1, thẻ "Nhạc thiền") ─────────────
-/** Mỗi mục = một phiên thiền có âm nền và thời lượng sẵn. */
+/** Mỗi mục = một phiên thiền có âm nền và thời lượng sẵn.
+ *  4 bài đầu tổng hợp bằng Web Audio (audio.js); 6 bài sau phát từ file thật
+ *  (CC0 từ freesound.org – xem docs/nhac-thien.md) qua AMBIENCE_FILES. */
 export const SOUND_LIBRARY = [
   { id: 'zen', title: 'Thiền Tĩnh Tâm Ban Mai', minutes: 15, subject: 'lotus', featured: true },
   { id: 'bell', title: 'Tiếng chuông chánh niệm', minutes: 12, subject: 'bell' },
   { id: 'stream', title: 'Suối chảy thanh tịnh', minutes: 20, subject: 'lotus' },
   { id: 'rain', title: 'Mưa nhẹ an nhiên', minutes: 25, subject: 'scroll' },
+  { id: 'bat-thien', title: 'Bát thiền sâu lắng', minutes: 15, subject: 'bell' },
+  { id: 'bat-tay-tang', title: 'Bát Tây Tạng', minutes: 12, subject: 'bell' },
+  { id: 'tan-am', title: 'Tánh âm 432Hz', minutes: 20, subject: 'lotus' },
+  { id: 'song-bien', title: 'Sóng êm bờ vắng', minutes: 20, subject: 'lotus' },
+  { id: 'truong-am', title: 'Trường âm tĩnh lặng', minutes: 25, subject: 'lotus' },
+  { id: 'chieu-som', title: 'Chim ca buổi sớm', minutes: 10, subject: 'lotus' },
 ];
+
+// Bài phát từ file: id trùng SOUND_LIBRARY → tên file trong public/audio + âm lượng nền.
+AMBIENCE_FILES['bat-thien'] = { file: 'nhac-bat-thien.mp3', gain: 0.85 };
+AMBIENCE_FILES['bat-tay-tang'] = { file: 'nhac-bat-tay-tang.mp3', gain: 0.8 };
+AMBIENCE_FILES['tan-am'] = { file: 'nhac-tan-am.mp3', gain: 0.55 };
+AMBIENCE_FILES['song-bien'] = { file: 'nhac-song-bien.mp3', gain: 0.8 };
+AMBIENCE_FILES['truong-am'] = { file: 'nhac-truong-am.mp3', gain: 0.6 };
+AMBIENCE_FILES['chieu-som'] = { file: 'nhac-chieu-som.mp3', gain: 0.85 };
 
 export const soundById = (id) => SOUND_LIBRARY.find((x) => x.id === id) || SOUND_LIBRARY[0];
 

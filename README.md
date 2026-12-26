@@ -34,10 +34,11 @@ Một mã nguồn React duy nhất chạy ở hai nơi:
 | **Chọn tượng dát vàng** | Lưới 15 tôn tượng (ảnh xem trước render từ chính mô hình 3D) nền hào quang, tiến độ từng tượng, bảng 2 nút: *Dát vàng tượng này* / *Xoay xem tượng 3D* → **màn xoay 3D thật** (kéo xoay mọi hướng, chụm thu phóng, tự quay chậm) |
 | **Niệm Phật** | Tràng hạt 108, đổi danh hiệu, đặt mục tiêu, chuông/mõ, rung, **Hồi Hướng Công Đức** |
 | **Thiền định** | Đài sen co giãn theo nhịp thở 4-4, mốc 5–60 phút, âm nền (chuông/suối/mưa), đếm chuông mở/đóng phiên |
+| **Nhạc thiền** (v2.5.0) | Thư viện **10 bài** trong tab Tu tập: 4 nền tổng hợp (Tĩnh Tâm Ban Mai, chuông, suối, mưa) + **6 bài thật CC0** (Bát thiền sâu lắng, Bát Tây Tạng, Tánh âm 432Hz, Sóng êm bờ vắng, Trường âm tĩnh lặng, Chim ca buổi sớm — nguồn trong [docs/nhac-thien.md](docs/nhac-thien.md)) phát lặp liền mạch theo phiên |
 | **Đọc kinh** | Đọc bằng giọng nói (TTS tiếng Việt), cuộn theo nhịp, **gõ mõ phụ trợ**, cỡ chữ A−/A+, chương theo tiêu đề, "Hoàn thành bài tụng" |
 | **Cây Đa — Quét Lá Đa (Tĩnh Tâm)** | **Màn cũ giữ nguyên theo yêu cầu**: sân chùa + chổi tre đi theo ngón tay, vuốt để quét 50–80 lá đa (lá bay theo hướng quét), nhặt *lá vàng tâm thành* tỉ lệ 25% (`GOLD_LEAF_RATE`), đồng hồ tĩnh tâm, nhạc thiền, mức độ, *Hoàn Thành Công Quả* → **Hồi Hướng Công Đức** (kệ hồi hướng) · hoàn thành một phiên: cộng số lá rơi hôm nay vào ví + nhiệm vụ quét lá + thẻ Trang chủ chuyển "Đã quét hết lá hôm nay" |
 | **Lịch âm** | Dương–Âm 1900–2199, Sóc/Vọng, ngày trai, Can–Chi, sự kiện lễ vía 72 ngày, giờ công phu, ảnh & lời Phật dạy mỗi ngày |
-| **Chuông mõ** | Thỉnh chuông / gõ mõ bằng Web Audio, đếm số lần hôm nay |
+| **Chuông mõ** | Thỉnh chuông (Web Audio) / gõ mõ bằng **tiếng mõ thật** (mẫu CC0, v2.5.0 — thay âm tổng hợp cũ ở mọi nơi: lần hạt, đọc kinh, chuông mõ), đếm số lần hôm nay |
 | **Cá nhân** | Hồ sơ, thống kê tu tập, **chọn bộ mẫu giao diện**, âm thanh/rung/đọc kinh, thời khóa & ngày trai hôm nay, **ảnh đại diện tự tải lên** (nén WebP ~30KB, dùng chung 3 mẫu, xoá để về mặc định) |
 | **Dâng hương** (v2.3.0) | Ô "Dâng hương" (Trang chủ Mẫu 1) → màn thắp hương: 3 cây hương + khói bay (CSS), tiếng chuông nhẹ, **lưu chuỗi ngày dâng hương liên tiếp** + pháp ngữ hôm nay |
 | **Nhắc tu tập** (v2.3.0) | Cá nhân → Cài đặt: bật/tắt + chọn **giờ nhắc sáng/tối** — thông báo hệ thống Android thật (plugin `@capacitor/local-notifications`, lặp hằng ngày kể cả khi app đóng; trên web chỉ lưu cấu hình) |
