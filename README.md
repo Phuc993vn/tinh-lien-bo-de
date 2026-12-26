@@ -46,7 +46,7 @@ Một mã nguồn React duy nhất chạy ở hai nơi:
 | **Tài khoản** (v2.2.0) | **Tạo nhanh chỉ bằng email hoặc số điện thoại** (chưa có thì tạo ngay) — mỗi tài khoản có tiến trình, ví lá và cài đặt riêng trên máy; đăng xuất về trạng thái Khách |
 | **Chế độ Quản trị** (v2.2.0) | Đăng nhập tài khoản `admin` bằng mật khẩu → **cộng lá vàng tùy ý vào ví** (chip +10/+50/+100/+1000 hoặc số tuỳ chọn) → dùng trọn mọi tính năng tiêu lá |
 
-Kèm theo: **video mở đầu** khi vào app (chạm để bỏ qua), thanh điều hướng đáy dựng đúng toạ độ từng mẫu, toàn bộ trạng thái lưu `localStorage`, nút Back của Android đóng hộp thoại/bảng trước khi quay màn.
+Kèm theo: **video mở đầu** khi vào app (chạm để bỏ qua) — **v2.5.2: nhạc nền đúc sẵn trong video, khớp từng nhịp cảnh**: giọt nước "ộp" đúng lúc giọt chạm mặt nước (~3s), gợn vọng lan, pad + hạt sáng dồn theo sen nở (3.5–7s), chuông chùa ngân lúc logo kết tụ (~6.9s), chuông nhẹ khi tên app hiện (~8s) — nhét thẳng vào track audio của mp4 nên đồng bộ tuyệt đối (trên web tự phát phải tắt tiếng như cũ, APK Android có tiếng), thanh điều hướng đáy dựng đúng toạ độ từng mẫu, toàn bộ trạng thái lưu `localStorage`, nút Back của Android đóng hộp thoại/bảng trước khi quay màn.
 
 ### Luật chơi lá vàng
 

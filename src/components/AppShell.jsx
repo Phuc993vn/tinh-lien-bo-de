@@ -36,6 +36,10 @@ const LOGO = `${import.meta.env.BASE_URL}logo/splash.jpg`;
 
 /**
  * Đoạn mở đầu khi vào app: chiếu video (public/video/mo-dau.mp4) rồi mờ dần vào giao diện.
+ * - v2.5.2: video mang sẵn NHẠC NỀN KHỚP CẢNH (nhét thẳng vào track audio của mp4 nên sync tuyệt đối,
+ *   không phụ thuộc JS): 0-2s nền sương khẽ → ~3.0s tiếng giọt nước chạm mặt nước đúng lúc giọt rơi
+ *   → gợn vọng 3.6/4.2s → pad dày + sparkle theo sen nở 3.5-7s → chuông chính ~6.9s lúc logo kết tụ
+ *   → chuông nhẹ 8.15s lúc chữ hiện → lắng 9-10s. Bản gốc (audio cũ) dự phòng: assets/mo-dau-goc-khong-nhac-moi.mp4.
  * - Trong lúc chờ video tải: hiện logo trên nền đen.
  * - Chạm bất kỳ đâu hoặc bấm "Bỏ qua" để vào thẳng app; nút Back của Android cũng bỏ qua.
  * - Nếu video không phát được: trở về màn hình chào logo như cũ.
