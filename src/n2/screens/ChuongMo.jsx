@@ -1,6 +1,8 @@
 // CHUÔNG MÕ (port của lib/screens/bell.dart): thanh chuyển đổi Chuông | Mõ dạng pill, vùng chạm lớn
 // chuông đồng / mõ gỗ với 3 vòng sóng đồng tâm mờ dần, đếm "Đã thỉnh X lần hôm nay".
 // Âm chuông / mõ do app tự tổng hợp (lib/audio.js) thay cho file âm thanh của bản N2.
+// v2.15.0 (ý tưởng #3): chế độ GÕ THEO NHỊP — mõ tự gõ ổn định 60/80/120 nhịp-phút
+// (chỉ ở tab Mõ) để tụng niệm giữ nhịp đều.
 import { useEffect, useRef, useState } from 'react';
 import { useN2, Haptic } from '../ds';
 import { usePalette, alpha } from '../palette';
@@ -13,6 +15,7 @@ import { playBell, playMokugyo } from '../../lib/audio';
 
 const RIPPLE_MS = 900;
 const BUMP_MS = 260;
+const TEMPOS = [60, 80, 120];
 
 export default function ChuongMo() {
   const n2 = useN2();
@@ -24,6 +27,7 @@ export default function ChuongMo() {
   const [now, setNow] = useState(0);
   const bump = useRef(0);
   const [bumpKey, setBumpKey] = useState(0);
+  const [tempo, setTempo] = useState(0); // v2.15.0: 0 = tắt, 60/80/120 = nhịp-phút
 
   useEffect(() => {
     if (!ripple) return undefined;
@@ -37,8 +41,8 @@ export default function ChuongMo() {
     return () => cancelAnimationFrame(raf);
   }, [ripple]);
 
-  const strike = () => {
-    Haptic.light();
+  const strike = (opts = {}) => {
+    if (opts.haptic !== false) Haptic.light();
     setRipple({ t0: performance.now() });
     setBumpKey((k) => k + 1);
     if (ui.sound) {
@@ -47,6 +51,15 @@ export default function ChuongMo() {
     }
     countBellStrike();
   };
+
+  // Tự gõ theo nhịp (chỉ tab Mõ): gõ phách đầu ngay khi bật rồi đều theo tempo
+  useEffect(() => {
+    if (!tempo || isBell) return undefined;
+    strike({ haptic: false });
+    const iv = setInterval(() => strike({ haptic: false }), 60000 / tempo);
+    return () => clearInterval(iv);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tempo, isBell, ui.sound]);
 
   const t = ripple ? (now - ripple.t0) / RIPPLE_MS : 0;
   const rings = [0, 1, 2].map((i) => {
@@ -84,10 +97,31 @@ export default function ChuongMo() {
 
         {/* Thanh chuyển đổi Chuông | Mõ dạng pill (nền track) */}
         <div style={{ padding: 4, backgroundColor: pal.surfaceElevated, borderRadius: 999, border: `1px solid ${pal.border}`, display: 'flex', flexDirection: 'row' }}>
-          {seg('Chuông', isBell, () => setIsBell(true))}
+          {seg('Chuông', isBell, () => { setTempo(0); setIsBell(true); })}
           {seg('Mõ', !isBell, () => setIsBell(false))}
         </div>
-        <div style={{ height: 26 }} />
+
+        {/* Gõ theo nhịp (ý tưởng #3) — chỉ tab Mõ */}
+        {!isBell && (
+          <div style={{ marginTop: 14, alignSelf: 'center', display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
+            <span style={{ fontSize: 11.5, fontWeight: 700, color: pal.textSecondary }}>Gõ theo nhịp</span>
+            {[...TEMPOS, 0].map((m) => {
+              const on = tempo === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => { Haptic.selection(); setTempo(m); }}
+                  aria-label={m === 0 ? 'Tắt tự gõ theo nhịp' : `Nhịp ${m} mỗi phút`}
+                  style={{ height: 30, padding: '0 12px', marginLeft: 6, borderRadius: 999, border: `1px solid ${on ? pal.primary : pal.border}`, backgroundColor: on ? pal.primaryTint : 'transparent', fontSize: 11.5, fontWeight: 800, color: on ? pal.primaryDark : pal.textSecondary }}
+                >
+                  {m === 0 ? 'Tắt' : m}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <div style={{ height: 20 }} />
 
         {/* Vùng chạm lớn: chuông đồng / mõ gỗ trên nền hào quang */}
         <button type="button" onClick={strike} aria-label={isBell ? 'Thỉnh chuông' : 'Gõ mõ'} style={{ width: 300, height: 300, alignSelf: 'center', position: 'relative', padding: 0, background: 'none' }}>
@@ -117,7 +151,9 @@ export default function ChuongMo() {
           >
             <ThemeIllus subject={isBell ? 'bell' : 'woodfish'} h={118} />
             <div style={{ height: 8 }} />
-            <span style={{ fontSize: 12.5, fontWeight: 700, color: pal.primaryDark }}>{isBell ? 'Chạm để thỉnh chuông' : 'Chạm để gõ mõ'}</span>
+            <span style={{ fontSize: 12.5, fontWeight: 700, color: pal.primaryDark }}>
+              {isBell ? 'Chạm để thỉnh chuông' : tempo ? `Đang tự gõ theo nhịp ${tempo}/phút` : 'Chạm để gõ mõ'}
+            </span>
           </div>
         </button>
         <div style={{ height: 26 }} />

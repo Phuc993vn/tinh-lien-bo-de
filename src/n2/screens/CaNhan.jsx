@@ -28,7 +28,7 @@ const AVATAR = { ivory: 'm1_avatar', jade: 'm2_avatar', apricot: 'm3_avatar' };
 const avatarUrl = (key) => illusUrl(AVATAR[key] || 'm1_avatar');
 const FONT_OPTIONS = [16, 17, 18, 20, 22, 24];
 const VERSE_FONT = "'Cormorant Garamond', Georgia, serif";
-const APP_VERSION = '2.14.0'; // giữ đồng bộ versionName trong android/app/build.gradle + package.json
+const APP_VERSION = '2.15.0'; // giữ đồng bộ versionName trong android/app/build.gradle + package.json
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const fmtDate = (iso) => {
