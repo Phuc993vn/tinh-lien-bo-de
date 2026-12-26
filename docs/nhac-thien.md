@@ -33,3 +33,37 @@ nhiễu gió, có thể tiếng xe).
 Cơ chế: `src/lib/audio.js` nạp mẫu bằng `ensureSample()` (fetch → decodeAudioData → cache),
 `playMokugyo` phát file thật (fallback tổng hợp), các bài dài chạy qua `makeFile()` với
 `AudioBufferSourceNode` lặp vô hạn; đăng ký bài ↔ file ở `AMBIENCE_FILES` (src/n2/data.js).
+
+## 20 bài nhạc thiền Phật giáo không lời (v2.6.0 — sưu tầm CC0 freesound)
+
+Tách bạch với 11 âm nền của màn Thiền định: nhóm này là **nhạc thiền** nghe trong thư viện
+tab Tu tập (chip "Nhạc thiền"), toàn bộ **không có tiếng người nói/hát**, đã audition bằng
+spectrogram 2 cửa sổ/bài + cửa sổ đúng đoạn cắt. Mỗi bài: đoạn 120 giây giữa bản gốc,
+mono 44,1 kHz, MP3 80 kbps (~1,17 MB/bài, tổng ~23,4 MB), đỉnh −3 dB, vi-fade 12 ms hai mép.
+
+| File | Tên hiển thị (VN) | Tên bản gốc · tác giả | Thể loại | Link nguồn |
+|---|---|---|---|---|
+| `nt-01.mp3` | Bát thiền ngân vang | Tibetan_Singing_Bowls_Improv.wav · RutgerMuller | Bát thiền | https://freesound.org/people/RutgerMuller/sounds/365416/ |
+| `nt-02.mp3` | Bát đồng tĩnh tại | Singingbowl 108062.mp3 · smilecat77 | Bát thiền | https://freesound.org/people/smilecat77/sounds/475307/ |
+| `nt-03.mp3` | Bát nhã thâm trầm | Tibetan Singing Bowl Frequencies Chiron and Solfeggio 963 Stretched · the_very_Real_Horst | Bát thiền | https://freesound.org/people/the_very_Real_Horst/sounds/413649/ |
+| `nt-04.mp3` | Bát sóng an nhiên | Relaxation Sound.wav · Kevin_Manickam | Bát thiền | https://freesound.org/people/Kevin_Manickam/sounds/514386/ |
+| `nt-05.mp3` | Chuông chùa quê hương | Cao Dai temple bell singing microcassette VIETNAM 030116.flac · TRP | Chuông | https://freesound.org/people/TRP/sounds/574663/ |
+| `nt-06.mp3` | Chuông vang thiền thất | Ambient Bells in Reverberating Space · bassimat | Chuông | https://freesound.org/people/bassimat/sounds/840748/ |
+| `nt-07.mp3` | Chuông gió vườn thiền | Tree Tone Wind Chimes Bells Drifting over a Soft Synthetic Breeze – Minor Scale · bassimat | Chuông | https://freesound.org/people/bassimat/sounds/867565/ |
+| `nt-08.mp3` | Linh chuông trước gió | Large brass windchimes · Mr_Lamppost | Chuông | https://freesound.org/people/Mr_Lamppost/sounds/817531/ |
+| `nt-09.mp3` | Tông trầm tĩnh lặng | Mantice Drone 01 – Loop · kkenny101 | Tông nền | https://freesound.org/people/kkenny101/sounds/883652/ |
+| `nt-10.mp3` | Tông sâu thăm thẳm | Low Frequency Spectral Timbre Drone by MANTICE · bassimat | Tông nền | https://freesound.org/people/bassimat/sounds/856324/ |
+| `nt-11.mp3` | Tông sen lưu chuyển | Lotus music.wav · nemaavla | Tông nền | https://freesound.org/people/nemaavla/sounds/507957/ |
+| `nt-12.mp3` | Tông ngân tambura | Tambura_Eb_fat.aiff · Kaczinski | Tông nền | https://freesound.org/people/Kaczinski/sounds/506312/ |
+| `nt-13.mp3` | Chuông chùa Zenkoji | zenkojibells_norm.wav · earthmonkey1 | Âm cảnh chùa | https://freesound.org/people/earthmonkey1/sounds/514135/ |
+| `nt-14.mp3` | Chùa cổ vắng lặng | Temple atmosphere at the Bull Temple, Bangalore, India · miriam@thirdear.dk | Âm cảnh chùa | https://freesound.org/people/miriam@thirdear.dk/sounds/735400/ |
+| `nt-15.mp3` | Chùa đồi sương phủ | Temple in dark hills.wav · szegvari | Âm cảnh chùa | https://freesound.org/people/szegvari/sounds/572328/ |
+| `nt-16.mp3` | Gió rừng tre thiền | Forêt de Bambou // Bamboo forest · indieground | Âm cảnh chùa | https://freesound.org/people/indieground/sounds/404688/ |
+| `nt-17.mp3` | Sáo trúc thiền định | Shakuhachi flute play · gonzooka | Nhạc cụ | https://freesound.org/people/gonzooka/sounds/486487/ |
+| `nt-18.mp3` | Đàn tranh ngân dài | LOVELY CHINESE GUZHENG BOWED.wav · Pufermufin | Nhạc cụ | https://freesound.org/people/Pufermufin/sounds/396903/ |
+| `nt-19.mp3` | Tiếng đàn Nhật Bản | Japan_Taishogoto_Amateur_Improvisation.wav · RutgerMuller | Nhạc cụ | https://freesound.org/people/RutgerMuller/sounds/365261/ |
+| `nt-20.mp3` | Handpan tĩnh tâm | hang-drum-jam-small-room.wav · pravda23 | Nhạc cụ | https://freesound.org/people/pravda23/sounds/638437/ |
+
+Ghi chú audition: mỗi bài đã soi spectrogram (2 cửa sổ/bài + 1 cửa sổ đúng đoạn 120 s sẽ cắt)
+để loại tiếng người đọc kinh/hát, xe cộ, click số, gió ù trắng, kết cấu gãy đoạn và bản quá tĩnh.
+Các bản ghi "PaulStretch/kéo dãn" là nhạc cụ xử lý thời gian, không chứa giọng hát.

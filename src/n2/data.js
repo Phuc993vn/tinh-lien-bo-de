@@ -81,9 +81,37 @@ export function useBeads() {
 }
 
 // ── Thư viện âm thanh (tab Tu tập của Mẫu 1, thẻ "Nhạc thiền") ─────────────
+/** 20 bài nhạc thiền Phật giáo KHÔNG LỜI (v2.6.0, CC0 freesound — nguồn trong docs/nhac-thien.md).
+ *  Tách bạch với 11 âm nền của màn Thiền định: nhóm này là nhạc để nghe trong thư viện
+ *  (chip "Nhạc thiền"): bát, chuông, tông nền, âm cảnh chùa, nhạc cụ. */
+const NT_MINUTES = { bowl: 15, bell: 12, drone: 25, nature: 20, instrument: 15 };
+const NT_GAIN = { bowl: 0.8, bell: 0.75, drone: 0.55, nature: 0.85, instrument: 0.8 };
+const NHAC_THIEN = [
+  ['nt-01', 'Bát thiền ngân vang', 'bowl'],
+  ['nt-02', 'Bát đồng tĩnh tại', 'bowl'],
+  ['nt-03', 'Bát nhã thâm trầm', 'bowl'],
+  ['nt-04', 'Bát sóng an nhiên', 'bowl'],
+  ['nt-05', 'Chuông chùa quê hương', 'bell'],
+  ['nt-06', 'Chuông vang thiền thất', 'bell'],
+  ['nt-07', 'Chuông gió vườn thiền', 'bell'],
+  ['nt-08', 'Linh chuông trước gió', 'bell'],
+  ['nt-09', 'Tông trầm tĩnh lặng', 'drone'],
+  ['nt-10', 'Tông sâu thăm thẳm', 'drone'],
+  ['nt-11', 'Tông sen lưu chuyển', 'drone'],
+  ['nt-12', 'Tông ngân tambura', 'drone'],
+  ['nt-13', 'Chuông chùa Zenkoji', 'nature'],
+  ['nt-14', 'Chùa cổ vắng lặng', 'nature'],
+  ['nt-15', 'Chùa đồi sương phủ', 'nature'],
+  ['nt-16', 'Gió rừng tre thiền', 'nature'],
+  ['nt-17', 'Sáo trúc thiền định', 'instrument'],
+  ['nt-18', 'Đàn tranh ngân dài', 'instrument'],
+  ['nt-19', 'Tiếng đàn Nhật Bản', 'instrument'],
+  ['nt-20', 'Handpan tĩnh tâm', 'instrument'],
+];
+
 /** Mỗi mục = một phiên thiền có âm nền và thời lượng sẵn.
- *  4 bài đầu tổng hợp bằng Web Audio (audio.js); 6 bài sau phát từ file thật
- *  (CC0 từ freesound.org – xem docs/nhac-thien.md) qua AMBIENCE_FILES. */
+ *  4 bài đầu tổng hợp bằng Web Audio (audio.js); 6 bài giữa phát từ file thật CC0;
+ *  20 bài cuối là nhạc thiền Phật giáo không lời (CC0, public/audio/nt-*.mp3). */
 export const SOUND_LIBRARY = [
   { id: 'zen', title: 'Thiền Tĩnh Tâm Ban Mai', minutes: 15, subject: 'lotus', featured: true },
   { id: 'bell', title: 'Tiếng chuông chánh niệm', minutes: 12, subject: 'bell' },
@@ -95,6 +123,7 @@ export const SOUND_LIBRARY = [
   { id: 'song-bien', title: 'Sóng êm bờ vắng', minutes: 20, subject: 'lotus' },
   { id: 'truong-am', title: 'Trường âm tĩnh lặng', minutes: 25, subject: 'lotus' },
   { id: 'chieu-som', title: 'Chim ca buổi sớm', minutes: 10, subject: 'lotus' },
+  ...NHAC_THIEN.map(([id, title, cat]) => ({ id, title, minutes: NT_MINUTES[cat], subject: 'lotus' })),
 ];
 
 // Bài phát từ file: id trùng SOUND_LIBRARY → tên file trong public/audio + âm lượng nền.
@@ -104,6 +133,9 @@ AMBIENCE_FILES['tan-am'] = { file: 'nhac-tan-am.mp3', gain: 0.55 };
 AMBIENCE_FILES['song-bien'] = { file: 'nhac-song-bien.mp3', gain: 0.8 };
 AMBIENCE_FILES['truong-am'] = { file: 'nhac-truong-am.mp3', gain: 0.6 };
 AMBIENCE_FILES['chieu-som'] = { file: 'nhac-chieu-som.mp3', gain: 0.85 };
+NHAC_THIEN.forEach(([id, , cat]) => {
+  AMBIENCE_FILES[id] = { file: `${id}.mp3`, gain: NT_GAIN[cat] };
+});
 
 export const soundById = (id) => SOUND_LIBRARY.find((x) => x.id === id) || SOUND_LIBRARY[0];
 
