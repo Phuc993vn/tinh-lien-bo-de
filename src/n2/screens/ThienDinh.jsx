@@ -1,6 +1,7 @@
 // THIỀN ĐỊNH (port của lib/screens/meditation.dart): chọn thời lượng 5–30 phút, vòng đếm ngược lớn
 // viền vàng + hiệu ứng vòng thở (hít vào – thở ra ~4s), chuông mở / đóng phiên, ghi số phút thiền
-// thực tế vào công phu hôm nay. Riêng của app này: chọn thêm âm nền (suối chảy, mưa nhẹ, nhạc tĩnh).
+// thực tế vào công phu hôm nay. Riêng của app này: chọn âm nền ngay trên màn — 11 lựa chọn
+// (chuông/suối/mưa/tĩnh + 6 bài thật CC0 v2.5.0 + im lặng), đổi được cả trong lúc đang thiền.
 import { useEffect, useRef, useState } from 'react';
 import { useN2, Haptic } from '../ds';
 import { usePalette } from '../palette';
@@ -14,12 +15,19 @@ import { store, useStore } from '../../lib/store';
 import { playBell } from '../../lib/audio';
 
 const DURATIONS = [5, 10, 15, 20, 30];
-/** Âm nền trong lúc thiền (âm tổng hợp của app – xem lib/audio.js). */
+/** Âm nền trong lúc thiền: 4 âm tổng hợp của app (lib/audio.js) + 6 bài thật CC0 phát từ file
+ *  (public/audio – id trùng AMBIENCE_FILES trong n2/data.js, v2.5.0) + im lặng. */
 const SOUNDS = [
   { id: 'bell', label: 'Tiếng chuông' },
   { id: 'stream', label: 'Suối chảy' },
   { id: 'rain', label: 'Mưa nhẹ' },
   { id: 'zen', label: 'Nhạc tĩnh' },
+  { id: 'bat-thien', label: 'Bát thiền' },
+  { id: 'bat-tay-tang', label: 'Bát Tây Tạng' },
+  { id: 'tan-am', label: 'Tánh âm 432' },
+  { id: 'song-bien', label: 'Sóng êm' },
+  { id: 'truong-am', label: 'Trường âm' },
+  { id: 'chieu-som', label: 'Chim sớm' },
   { id: '', label: 'Im lặng' },
 ];
 const BREATH_MS = 4000;
