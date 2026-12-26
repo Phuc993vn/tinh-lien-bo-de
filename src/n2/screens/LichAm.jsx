@@ -155,6 +155,10 @@ export default function LichAm() {
                   const isSel = sameDay(date, selected);
                   const m1 = li?.day === 1;
                   const dots = dotsFor(date, li, isToday);
+                  // v2.13.0: thanh màu tốt/xấu trên ô ngày — 2 hệ cùng kết luận mới đánh dấu
+                  // (tốt = Hoàng Đạo + Trực tốt/rất tốt · xấu = Hắc Đạo + Trực xấu)
+                  const qc = dayQuality(li);
+                  const qBar = qc.god.good && qc.truc.level.includes('tốt') ? (isToday ? 'rgba(255,255,255,0.92)' : pal.success) : !qc.god.good && qc.truc.level.includes('xấu') ? (isToday ? 'rgba(255,255,255,0.92)' : pal.warning) : null;
                   return (
                     <div
                       key={c}
@@ -168,6 +172,7 @@ export default function LichAm() {
                     >
                       <div
                         style={{
+                          position: 'relative',
                           width: '100%',
                           height: '100%',
                           boxSizing: 'border-box',
@@ -180,6 +185,7 @@ export default function LichAm() {
                           justifyContent: 'center',
                         }}
                       >
+                        {qBar && <div style={{ position: 'absolute', top: 4, left: '26%', right: '26%', height: 3, borderRadius: 2, backgroundColor: qBar }} />}
                         <div style={{ fontSize: 13.5, fontWeight: 700, lineHeight: 1.2, color: isToday ? '#FFFFFF' : pal.textPrimary }}>{date.getDate()}</div>
                         <div style={{ height: 1 }} />
                         <div style={{ fontSize: 9.5, fontWeight: m1 ? 700 : 500, lineHeight: 1.2, color: isToday ? '#FFFFFF' : m1 ? pal.primary : pal.textSecondary }}>{m1 ? `1/${li?.month}` : li?.day}</div>
@@ -201,6 +207,8 @@ export default function LichAm() {
           {/* Hàng chú giải dưới lưới */}
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
             {legendPill('Hôm nay', pal.primary)}
+            {legendPill('Ngày tốt (Hoàng Đạo · Trực tốt)', pal.success)}
+            {legendPill('Ngày xấu (Hắc Đạo · Trực xấu)', pal.warning)}
             {legendPill('Ngày Trai', pal.secondary)}
             {legendPill('Rằm – Mùng 1', pal.primary)}
             {legendPill('Lễ Phật giáo', pal.warning)}
