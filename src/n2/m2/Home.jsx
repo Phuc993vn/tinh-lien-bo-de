@@ -6,6 +6,7 @@ import { useN2, Haptic } from '../ds';
 import { useShell } from '../shell';
 import { go } from '../../lib/router';
 import { toLunar } from '../../lib/lunar';
+import { upcomingEvents } from '../../data/events';
 import { initDaily } from '../../lib/economy';
 import { useEconomy, useSettings, QUESTS } from '../data';
 import { Illus } from '../illus';
@@ -134,6 +135,8 @@ export default function Home() {
     const d = new Date();
     return toLunar(d.getFullYear(), d.getMonth() + 1, d.getDate());
   }, []);
+  // 3 lễ/vía sắp tới (yêu cầu 2026-12-26: lấp khoảng trống cuối Trang chủ)
+  const upcoming = useMemo(() => upcomingEvents(new Date(), 3), []);
 
   const pMed = m2Percent(eco.medMin, 45);
   const pKinh = m2Percent(eco.kinhSec / 60, 30);
@@ -284,6 +287,49 @@ export default function Home() {
             <QuestBar value={eco.questsDone / 5} />
           </M2Card>
         </div>
+
+        {/* ── Sự kiện sắp tới: 3 lễ/vía gần nhất theo âm lịch (chạm mở Lịch) ── */}
+        {upcoming.length > 0 && (
+          <>
+            <div style={{ height: m(28) }} />
+            <M2H2 text="Sự kiện sắp tới" />
+            <div style={{ height: m(14) }} />
+            <M2Card
+              radiusPx={15}
+              padding={[13, 15, 13, 15]}
+              onTap={() => {
+                Haptic.light();
+                go('lich');
+              }}
+              style={{ alignSelf: 'stretch' }}
+            >
+              {upcoming.map((ev, i) => (
+                <div
+                  key={`${ev.name}-${i}`}
+                  style={{
+                    alignSelf: 'stretch',
+                    ...(i ? { borderTop: `1px solid ${M2C.mint}`, paddingTop: m(10) } : null),
+                    display: 'flex',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                  }}
+                >
+                  <div style={{ flexShrink: 0, padding: `${m(2.8)}px ${m(9)}px`, backgroundColor: M2C.lunarBadgeBg, borderRadius: m(6) }}>
+                    <span style={t(12, { color: M2C.lunarBadgeText, weight: 600, whiteSpace: 'nowrap' })}>{ev.lunar ? `${ev.day}/${ev.month} ÂL` : `${ev.day}/${ev.month} DL`}</span>
+                  </div>
+                  <div style={{ width: m(10) }} />
+                  <div style={{ flex: 1, minWidth: 0, ...t(13.5, { weight: 600 }) }}>{ev.name}</div>
+                  <div style={{ width: m(10) }} />
+                  {ev.daysUntil === 0 ? (
+                    <span style={{ flexShrink: 0, ...t(12, { weight: 700, color: M2C.tealDeep, whiteSpace: 'nowrap' }) }}>Hôm nay</span>
+                  ) : (
+                    <span style={{ flexShrink: 0, ...t(12, { color: M2C.ink2, whiteSpace: 'nowrap' }) }}>còn {ev.daysUntil} ngày</span>
+                  )}
+                </div>
+              ))}
+            </M2Card>
+          </>
+        )}
       </div>
     </div>
   );
