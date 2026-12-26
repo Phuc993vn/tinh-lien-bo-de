@@ -31,6 +31,7 @@ import ThienDinh from './screens/ThienDinh';
 import KinhList from './screens/KinhList';
 import KinhDetail from './screens/KinhDetail';
 import NhacThien from './screens/NhacThien';
+import NhatKy from './screens/NhatKy';
 import LichAm from './screens/LichAm';
 import ChuongMo from './screens/ChuongMo';
 import Tuong from './screens/Tuong';
@@ -93,7 +94,7 @@ function CayDaCu() {
 }
 
 /** Các màn con (đẩy lên che cả thanh điều hướng): route → component. 'kinh'/'xem3d' có tham số = id. */
-const SUBS = { niemphat: NiemPhat, thien: ThienDinh, nhacthien: NhacThien, kinhlist: KinhList, kinh: KinhDetail, lich: LichAm, cayda: CayDaCu, chuong: ChuongMo, tuong: Tuong, xem3d: Xem3D, danghuong: DangHuong, thanhtuu: ThanhTuu };
+const SUBS = { niemphat: NiemPhat, thien: ThienDinh, nhacthien: NhacThien, nhatky: NhatKy, kinhlist: KinhList, kinh: KinhDetail, lich: LichAm, cayda: CayDaCu, chuong: ChuongMo, tuong: Tuong, xem3d: Xem3D, danghuong: DangHuong, thanhtuu: ThanhTuu };
 
 export const isTabRoute = (name) => name === 'home' || name === 'tutap' || name === 'kinh' || name === 'gild' || name === 'canhan';
 

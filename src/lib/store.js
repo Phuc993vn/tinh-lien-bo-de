@@ -23,6 +23,7 @@ export function initialState() {
     sweep: { level: 'Chậm rãi', music: true, sessions: 0, totalLeaves: 0, bestTime: null },
     // Nhạc thiền (v2.7.0): id bài đang nghe trong màn Nhạc thiền (null = dừng) — phát lặp qua App.jsx
     music: { playing: null, timer: null },
+    journal: { entries: {}, streak: 0, best: 0, total: 0 },
     notices: { readOn: null },
     // ── Bộ giao diện N2 ──
     // avatar (v2.3.0) = dataURL ảnh đại diện người dùng tự tải (rỗng = dùng ảnh mặc định từng mẫu)

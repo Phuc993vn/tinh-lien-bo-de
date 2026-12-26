@@ -171,6 +171,8 @@ export default function TuTap() {
             <div style={{ paddingLeft: n2.m1(25), paddingRight: n2.m1(25), display: 'flex', flexDirection: 'column', rowGap: n2.m1(13) }}>
               {/* Màn Nhạc thiền riêng (v2.7.0): 20 bài không lời, chọn bài nghe trực tiếp */}
               <EntryCard label="Nhạc thiền" sub="20 bài Phật giáo không lời · chọn bài để nghe" illus="m1_it_lotus" onTap={() => go('nhacthien')} />
+              {/* Màn Nhật ký tu tập (v2.17.0): ghi cảm nhận mỗi ngày */}
+              <EntryCard label="Nhật ký tu tập" sub="Ghi cảm nhận sau giờ công phu · +1 lá/ngày" illus="m1_it_scroll" onTap={() => go('nhatky')} />
               {showKinhEntry && <EntryCard label="Kinh sách" sub="Mở kho kinh để đọc & tụng" illus="m1_it_scroll" onTap={() => go('kinhlist')} />}
               {tracks.map((t) => (
                 <TrackCard key={t.id} item={t} onTap={(x) => startSoundSession(x.id)} />
