@@ -171,7 +171,7 @@ Toàn bộ tiến trình lưu trong `localStorage` với khoá `tlbd.state.v1` (
 
 - **Giao diện N2**: port từ dự án nguồn "Tịnh Liên Bồ Đề N2" (Flutter) do chủ dự án cung cấp – ảnh minh họa, toạ độ bố cục, bảng màu, golden test và logic kinh tế lá đều lấy đúng từ bản nguồn (nhập bằng `scripts/import-n2-assets.mjs`, `import-n2-data.mjs`).
 - **Mốc dát vàng**: bản nguồn N2 dát 100 lá/tượng; app này giữ **108** theo yêu cầu trước đó của chủ dự án (tràng hạt 108).
-- Logo app, video mở đầu: do chủ dự án cung cấp (giữ nguyên từ bản 1.0).
+- Logo app: MỚI từ v2.10.0 — sen hồng + lá bồ đề trong khung mandala vàng (người dùng cung cấp), xử lý sáng + nền dưới ấm + xoá watermark Gemini tự động (`assets/logo-nguon.png` → `npm run icons` + `npx capacitor-assets generate` sinh lại 74 icon/splash Android; bản cũ lưu `assets/logo-nguon-v1-backup.png`). Video mở đầu giữ từ bản 1.0.
 - Font: *Be Vietnam Pro* (nội dung) và *Cormorant Garamond* (kệ thơ) – giấy phép SIL Open Font License 1.1, nhúng cục bộ trong `public/fonts-n2`; *Noto Serif* (tiêu đề serif của màn Quét Lá Đa cũ) – OFL 1.1, trong `public/fonts`.
 - Ảnh sân chùa + chiếc chổi của màn Quét Lá Đa: ảnh do **Gemini** tạo cho dự án từ bản 1.0 (ảnh gốc trong `assets/gemini/`, đã xoá logo), sprite chổi cắt từ ảnh mẫu.
 - **Ảnh cây đa** (`public/n2/illus/banyan_real.webp`, thay cho ảnh "cô gái cầm sen" sai nội dung của N2 từ v2.1.0): do **Gemini** tạo theo yêu cầu ngày 2026-12-24, nền trắng tách trong suốt (lời nhắc + ảnh gốc trong `assets/gemini/cay-da-prompt.txt`).
