@@ -9,7 +9,8 @@ import { AppCard, BadgePill, SectionHeader } from '../ui';
 import { ThemeIllus } from '../illus';
 import { MIcon } from '../icons';
 import { back } from '../../lib/router';
-import { toLunar, canChiYear, canChiDay, canChiMonth, PRACTICE_TIMES } from '../../lib/lunar';
+import { toLunar, canChiYear, canChiDay, canChiMonth, PRACTICE_TIMES, CHI } from '../../lib/lunar';
+import { dayQuality, HOUR_RANGES } from '../../lib/almanac';
 import { EVENTS } from '../../data/events';
 import { DAILY_WISDOM, DAILY_IMAGES } from '../../data/wisdom';
 
@@ -72,6 +73,8 @@ export default function LichAm() {
   const isTrai = TRAI_DAYS.has(l?.day);
   const wisdom = DAILY_WISDOM[dayOfYear(s) % DAILY_WISDOM.length];
   const img = DAILY_IMAGES[dayOfYear(s) % DAILY_IMAGES.length];
+  // Ngày tốt xấu theo truyền thống (v2.8.0): trực + hoàng đạo/hắc đạo + giờ tốt xấu
+  const q = dayQuality(l);
 
   const arrow = (icon, onTap) => (
     <button
@@ -232,6 +235,48 @@ export default function LichAm() {
                 {isR && <BadgePill text="Rằm · Ngày 15 ÂL" />}
                 {isM1 && <BadgePill text="Mùng 1 ÂL" />}
                 {isTrai && <BadgePill text="Ngày Trai Thanh Tịnh" />}
+              </div>
+            )}
+            {/* ── Ngày tốt xấu (v2.8.0): Trực + Hoàng Đạo/Hắc Đạo + giờ tốt + Nên/Tránh ── */}
+            {q && (
+              <div style={{ marginTop: 12, padding: 13, borderRadius: 14, border: `1px solid ${pal.border}`, backgroundColor: pal.surfaceElevated }}>
+                <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  <BadgePill text={`Ngày ${q.god.good ? 'Hoàng Đạo' : 'Hắc Đạo'} · ${q.god.name}`} leading={<span style={{ width: 7, height: 7, borderRadius: 999, backgroundColor: q.god.good ? pal.secondary : pal.warning }} />} />
+                  <BadgePill text={`Trực ${q.truc.name}`} leading={<span style={{ width: 7, height: 7, borderRadius: 999, backgroundColor: pal.primary }} />} />
+                </div>
+                <div style={{ marginTop: 8, fontSize: 11.5, fontWeight: 600, color: pal.textSecondary }}>Trực {q.truc.name}: {q.truc.level} — {q.truc.meaning}</div>
+                <div style={{ marginTop: 10, display: 'flex', flexDirection: 'row', gap: 10 }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 9.5, letterSpacing: 1.8, fontWeight: 800, color: pal.secondary }}>NÊN LÀM</div>
+                    <div style={{ height: 5 }} />
+                    {q.truc.nen.map((x) => (
+                      <div key={x} style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', marginTop: 3 }}>
+                        <span style={{ width: 13, height: 13, flexShrink: 0, borderRadius: 999, backgroundColor: alpha(pal.secondary, 0.16), color: pal.secondary, fontSize: 9, fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✓</span>
+                        <span style={{ marginLeft: 5, fontSize: 11, lineHeight: 1.35, color: pal.textPrimary }}>{x}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ width: 1, backgroundColor: pal.border }} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 9.5, letterSpacing: 1.8, fontWeight: 800, color: pal.warning }}>NÊN TRÁNH</div>
+                    <div style={{ height: 5 }} />
+                    {q.truc.ky.map((x) => (
+                      <div key={x} style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', marginTop: 3 }}>
+                        <span style={{ width: 13, height: 13, flexShrink: 0, borderRadius: 999, backgroundColor: alpha(pal.warning, 0.14), color: pal.warning, fontSize: 9, fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✕</span>
+                        <span style={{ marginLeft: 5, fontSize: 11, lineHeight: 1.35, color: pal.textPrimary }}>{x}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div style={{ marginTop: 10, paddingTop: 9, borderTop: `1px dashed ${pal.border}` }}>
+                  <div style={{ fontSize: 10.5, fontWeight: 700, color: pal.textSecondary }}>
+                    Giờ hoàng đạo: <span style={{ fontWeight: 800, color: pal.secondary }}>{q.goodHours.map((h) => `${CHI[h]} ${HOUR_RANGES[h]}`).join(' · ')}</span>
+                  </div>
+                  <div style={{ marginTop: 3, fontSize: 10.5, fontWeight: 700, color: pal.textSecondary }}>
+                    Giờ hắc đạo: <span style={{ fontWeight: 800, color: pal.warning }}>{q.badHours.map((h) => `${CHI[h]} ${HOUR_RANGES[h]}`).join(' · ')}</span>
+                  </div>
+                </div>
+                <div style={{ marginTop: 7, fontSize: 9.5, fontStyle: 'italic', color: pal.textSecondary }}>Theo Ngọc Hạp Thông Thư / Thọ Mai Gia Lễ — chỉ mang tính tham khảo.</div>
               </div>
             )}
             {/* Khối lễ/vía: nền hào quang, tên lễ + thơ */}

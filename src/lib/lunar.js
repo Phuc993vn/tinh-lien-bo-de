@@ -1,5 +1,5 @@
 // Chuyển đổi Dương lịch ↔ Âm lịch Việt Nam (giờ UTC+7), kèm Can – Chi và ngày Trai.
-import { LUNAR_DATA, LUNAR_START_YEAR } from '../data/lunarData';
+import { LUNAR_DATA, LUNAR_START_YEAR } from '../data/lunarData.js';
 
 const LUNAR_END_YEAR = LUNAR_START_YEAR + LUNAR_DATA.length - 1;
 
