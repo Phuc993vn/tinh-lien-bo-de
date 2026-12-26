@@ -4,6 +4,7 @@
 // vào lại thấy bài đang phát và dừng được ngay.
 // Phát qua cơ chế setAmbience có sẵn (AMBIENCE_FILES + makeFile lặp vô hạn trong lib/audio.js);
 // bài đang nghe lưu store.music.playing, App.jsx gộp vào danh sách nền âm đang chạy.
+import { useEffect, useState } from 'react';
 import { useN2, Haptic } from '../ds';
 import { usePalette } from '../palette';
 import { useStore, store } from '../../lib/store';
@@ -15,20 +16,44 @@ import { back } from '../../lib/router';
 
 const SUBJECT = { bowl: 'singing_bowl', bell: 'bell', drone: 'temple', nature: 'temple', instrument: 'lotus_bloom' };
 
+/** Hẹn tắt nhạc (v2.14.0 — ý tưởng #4): mốc giờ ISO lưu trong store.music.timer,
+ *  App.jsx canh hết hạn rồi dừng bài đang nghe; nghe bài mới xoá hẹn cũ. */
+const TIMER_STEPS = [15, 30, 60];
+
 export default function NhacThien() {
   const n2 = useN2();
   const pal = usePalette();
   const playing = useStore((s) => s.music?.playing);
+  const timer = useStore((s) => s.music?.timer ?? null);
   const playingInfo = playing ? NHAC_THIEN.find(([id]) => id === playing) : null;
+
+  // đồng hồ đếm lùi "còn mm:ss" (chạy 1 giây/lần, chỉ khi có hẹn)
+  const [left, setLeft] = useState(null);
+  useEffect(() => {
+    if (!timer) { setLeft(null); return undefined; }
+    const tick = () => {
+      const ms = new Date(timer).getTime() - Date.now();
+      setLeft(ms > 0 ? `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}` : null);
+    };
+    tick();
+    const iv = setInterval(tick, 1000);
+    return () => clearInterval(iv);
+  }, [timer]);
 
   const play = (id) => {
     Haptic.light();
-    store.update('music', (x) => ({ ...x, playing: x.playing === id ? null : id }));
+    // nghe bài mới = bỏ hẹn cũ (người dùng hẹn lại nếu muốn)
+    store.update('music', (x) => ({ ...x, playing: x.playing === id ? null : id, timer: x.playing === id ? x.timer : null }));
   };
   const stop = () => {
     Haptic.light();
-    store.update('music', { playing: null });
+    store.update('music', { playing: null, timer: null });
   };
+  const setTimer = (min) => {
+    Haptic.selection();
+    store.update('music', { timer: min ? new Date(Date.now() + min * 60000).toISOString() : null });
+  };
+  const activeStep = timer ? TIMER_STEPS.find((m) => Math.abs(new Date(timer).getTime() - (Date.now() + m * 60000)) < 2500) ?? -1 : 0;
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', paddingTop: n2.top, paddingLeft: 16, paddingRight: 16 }}>
@@ -63,6 +88,31 @@ export default function NhacThien() {
           </div>
         </AppCard>
       )}
+
+      {/* Hẹn tắt nhạc (ý tưởng #4) — nghe lúc ngủ tự tắt sau 15/30/60 phút */}
+      <AppCard padding={12} style={{ marginBottom: 12 }}>
+        <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
+          <MIcon name="alarm" size={17} color={pal.primaryDark} />
+          <span style={{ marginLeft: 7, fontSize: 12.5, fontWeight: 800, color: pal.textPrimary }}>Hẹn tắt nhạc</span>
+          {timer && left && <span style={{ marginLeft: 8, fontSize: 11.5, fontWeight: 700, color: pal.primaryDark }}>còn {left}</span>}
+          <div style={{ flex: 1 }} />
+          {[...TIMER_STEPS, 0].map((m) => {
+            const on = m === 0 ? !timer : activeStep === m;
+            return (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setTimer(m)}
+                aria-label={m === 0 ? 'Bỏ hẹn tắt nhạc' : `Hẹn tắt sau ${m} phút`}
+                style={{ height: 30, padding: '0 10px', marginLeft: 6, borderRadius: 999, border: `1px solid ${on ? pal.primary : pal.border}`, backgroundColor: on ? pal.primaryTint : 'transparent', fontSize: 11.5, fontWeight: 800, color: on ? pal.primaryDark : pal.textSecondary, flexShrink: 0 }}
+              >
+                {m === 0 ? 'Không' : `${m}′`}
+              </button>
+            );
+          })}
+        </div>
+        {timer && <div style={{ marginTop: 8, fontSize: 10.5, color: pal.textSecondary }}>Đến hạn bài đang nghe tự tắt — đóng mở app vẫn giữ đúng hẹn.</div>}
+      </AppCard>
 
       {/* Danh sách 20 bài */}
       <div className="n2-scroll" style={{ flex: 1, minHeight: 0, paddingBottom: 24 }}>

@@ -1,7 +1,7 @@
 {
   "name": "tinh-lien-bo-de",
   "private": true,
-  "version": "2.13.0",
+  "version": "2.14.0",
   "description": "Tịnh Liên Bồ Đề - Ứng dụng tu tập & tĩnh tâm (Web + Android)",
   "type": "module",
   "scripts": {

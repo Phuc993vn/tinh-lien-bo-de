@@ -22,7 +22,7 @@ export function initialState() {
     gild: { gilded: 0, donated: 0, leaves: 0, goldFound: 0, vow: '', dedicated: 0, spots: [] }, // leaves = ví lá vàng
     sweep: { level: 'Chậm rãi', music: true, sessions: 0, totalLeaves: 0, bestTime: null },
     // Nhạc thiền (v2.7.0): id bài đang nghe trong màn Nhạc thiền (null = dừng) — phát lặp qua App.jsx
-    music: { playing: null },
+    music: { playing: null, timer: null },
     notices: { readOn: null },
     // ── Bộ giao diện N2 ──
     // avatar (v2.3.0) = dataURL ảnh đại diện người dùng tự tải (rỗng = dùng ảnh mặc định từng mẫu)

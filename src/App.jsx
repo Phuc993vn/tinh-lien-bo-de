@@ -4,7 +4,7 @@ import AppShell, { Splash } from './components/AppShell';
 import N2Root, { isTabRoute } from './n2/root';
 import { DesignProvider } from './n2/ds';
 import { go, useRoute } from './lib/router';
-import { useStore } from './lib/store';
+import { useStore, store } from './lib/store';
 import { setAmbience } from './lib/audio';
 import { fireBack } from './lib/back';
 import { hideNativeSplash } from './lib/nativeSplash';
@@ -21,6 +21,7 @@ export default function App() {
   const sound = useStore((s) => s.ui?.sound ?? true);
   // Nhạc thiền (màn Nhạc thiền v2.7.0): id bài đang nghe — phát lặp, nghe được ở mọi màn
   const musicPlaying = useStore((s) => s.music?.playing ?? null);
+  const musicTimer = useStore((s) => s.music?.timer ?? null);
   // Nhạc thiền của màn Cây Đa cũ (Quét Lá Đa) — phát khi đang ở màn đó và nhạc bật
   const sweepMusic = useStore((s) => s.sweep?.music !== false);
   const sweepLevel = useStore((s) => s.sweep?.level || 'Chậm rãi');
@@ -69,6 +70,15 @@ export default function App() {
     if (onSweep) types.push('zen');
     setAmbience(types, { period: levelPeriod });
   }, [medStatus, medSounds, sound, onSweep, levelPeriod, musicPlaying]);
+
+  // Hẹn tắt nhạc thiền (v2.14.0 — ý tưởng #4): hết hạn → dừng bài đang nghe.
+  // Hẹn lưu mốc giờ tuyệt đối (ISO) nên đóng/mở lại app vẫn đúng hạn.
+  useEffect(() => {
+    if (!musicTimer || !musicPlaying) return undefined;
+    const msLeft = Math.max(0, new Date(musicTimer).getTime() - Date.now());
+    const t = setTimeout(() => store.update('music', { playing: null, timer: null }), msLeft);
+    return () => clearTimeout(t);
+  }, [musicTimer, musicPlaying]);
 
   return (
     <AppShell>
