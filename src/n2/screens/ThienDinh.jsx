@@ -1,7 +1,9 @@
 // THIỀN ĐỊNH (port của lib/screens/meditation.dart): chọn thời lượng 5–30 phút, vòng đếm ngược lớn
-// viền vàng + hiệu ứng vòng thở (hít vào – thở ra ~4s), chuông mở / đóng phiên, ghi số phút thiền
+// viền vàng + hiệu ứng vòng thở, chuông mở / đóng phiên, ghi số phút thiền
 // thực tế vào công phu hôm nay. Riêng của app này: chọn âm nền ngay trên màn — 11 lựa chọn
 // (chuông/suối/mưa/tĩnh + 6 bài thật CC0 v2.5.0 + im lặng), đổi được cả trong lúc đang thiền.
+// v2.16.0 (ý tưởng #1): NHỊP THỞ DẪN THIỀN — vòng hào quang phồng–xẹp theo nhịp chọn:
+// Đều 4–4 · Vuông 4·4·4·4 · Thư giãn 4·7·8, nhãn từng pha (Hít vào/Giữ/Thở ra/Nghỉ nhẹ).
 import { useEffect, useRef, useState } from 'react';
 import { useN2, Haptic } from '../ds';
 import { usePalette } from '../palette';
@@ -31,6 +33,35 @@ const SOUNDS = [
   { id: '', label: 'Im lặng' },
 ];
 const BREATH_MS = 4000;
+/** Nhịp thở dẫn thiền (v2.16.0): mỗi pha có thời lượng chuyển (ms) + tỉ lệ phồng (to)
+ *  + nhãn. Vòng hào quang co giãn mượt theo đúng giây từng pha. */
+const RHYTHMS = {
+  '4-4': {
+    label: 'Đều 4–4',
+    phases: [
+      { ms: 4000, to: 1.06, t: 'Hít vào…' },
+      { ms: 4000, to: 0.68, t: 'Thở ra…' },
+    ],
+  },
+  '4-4-4-4': {
+    label: 'Vuông 4·4·4·4',
+    phases: [
+      { ms: 4000, to: 1.06, t: 'Hít vào…' },
+      { ms: 4000, to: 1.06, t: 'Giữ…' },
+      { ms: 4000, to: 0.68, t: 'Thở ra…' },
+      { ms: 4000, to: 0.68, t: 'Nghỉ nhẹ…' },
+    ],
+  },
+  '4-7-8': {
+    label: 'Thư giãn 4·7·8',
+    phases: [
+      { ms: 4000, to: 1.06, t: 'Hít vào…' },
+      { ms: 7000, to: 1.06, t: 'Giữ…' },
+      { ms: 8000, to: 0.68, t: 'Thở ra…' },
+    ],
+  },
+};
+const BREATH_KEYS = Object.keys(RHYTHMS);
 
 const mmss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 
@@ -43,7 +74,7 @@ export default function ThienDinh() {
   const status = session.use((s) => s.status);
   const [secsLeft, setSecsLeft] = useState(0);
   const [secsTotal, setSecsTotal] = useState(0);
-  const [exhale, setExhale] = useState(false);
+  const [breathPhase, setBreathPhase] = useState(0); // chỉ số pha trong RHYTHMS
   const latest = useRef({});
   latest.current = { sound: ui.sound, bellOpen: med.bellOpen, bellClose: med.bellClose };
 
@@ -65,13 +96,26 @@ export default function ThienDinh() {
     if (running && !secsTotal) setSecsTotal(session.get().total);
   }, [running, secsTotal]);
 
-  // Vòng thở nhẹ: hít vào 4 giây – thở ra 4 giây, chỉ chạy khi đang thiền
+  // Nhịp thở dẫn thiền (v2.16.0): máy pha theo nhịp chọn — chỉ chạy khi đang thiền;
+  // đổi nhịp giữa phiên tự bắt đầu lại chu kỳ từ pha "Hít vào".
+  const breathKey = med.breath && RHYTHMS[med.breath] ? med.breath : '4-4';
+  const rhythm = RHYTHMS[breathKey];
+  // chỉ số pha an toàn: đổi nhịp giữa phiên có thể để lại chỉ số vượt mảng mới
+  const phaseIdx = Math.min(breathPhase, rhythm.phases.length - 1);
+  const curPhase = rhythm.phases[phaseIdx];
   useEffect(() => {
     if (!running) return undefined;
-    setExhale(false);
-    const t = setInterval(() => setExhale((v) => !v), BREATH_MS);
-    return () => clearInterval(t);
-  }, [running]);
+    setBreathPhase(0);
+    let i = 0;
+    let to = 0;
+    const step = () => {
+      i = (i + 1) % RHYTHMS[breathKey].phases.length;
+      setBreathPhase(i);
+      to = setTimeout(step, RHYTHMS[breathKey].phases[i].ms);
+    };
+    to = setTimeout(step, RHYTHMS[breathKey].phases[0].ms);
+    return () => clearTimeout(to);
+  }, [running, breathKey]);
 
   const ring = (base = 440) => {
     if (latest.current.sound) playBell(0.6, base);
@@ -146,6 +190,23 @@ export default function ThienDinh() {
           ))}
         </div>
 
+        {/* Nhịp thở dẫn thiền (v2.16.0): đổi được cả trong phiên (tự bắt đầu lại chu kỳ) */}
+        <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', marginTop: 12 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: pal.textSecondary, marginRight: 8, flexShrink: 0 }}>Nhịp thở</div>
+          {BREATH_KEYS.map((k, i) => (
+            <div key={k} style={{ marginLeft: i ? 6 : 0 }}>
+              <PillChip
+                label={RHYTHMS[k].label}
+                selected={breathKey === k}
+                onTap={() => {
+                  Haptic.selection();
+                  store.update('meditation', { breath: k });
+                }}
+              />
+            </div>
+          ))}
+        </div>
+
         {/* Vòng đếm ngược lớn + vòng thở + trạng thái */}
         <div style={{ flex: 1, minHeight: 0, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
           {/* Âm nền trong lúc thiền (thêm của app này) – đặt ở vùng trống phía trên vòng đếm ngược */}
@@ -161,7 +222,7 @@ export default function ThienDinh() {
           </div>
 
           <div style={{ position: 'relative', width: 260, height: 260, flexShrink: 0 }}>
-            {/* Vòng hào quang thở nhẹ (1.0 → 1.05) phía sau vòng đếm */}
+            {/* Vòng hào quang thở: phồng–xẹp theo đúng giây của pha đang chạy (v2.16.0) */}
             <div
               style={{
                 position: 'absolute',
@@ -173,7 +234,8 @@ export default function ThienDinh() {
                 background: `radial-gradient(circle at 50% 50%, ${pal.halo} 0%, ${pal.haloEnd} 92%)`,
                 border: `1px solid ${pal.border}`,
                 boxSizing: 'border-box',
-                animation: running ? `n2-breath ${BREATH_MS * 2}ms ease-in-out infinite` : 'none',
+                transform: running ? `scale(${curPhase.to})` : 'scale(0.9)',
+                transition: `transform ${running ? curPhase.ms : 400}ms ease-in-out`,
               }}
             />
             <svg width={232} height={232} viewBox="0 0 232 232" style={{ position: 'absolute', left: 14, top: 14, transform: 'rotate(-90deg)' }} aria-hidden="true">
@@ -187,7 +249,7 @@ export default function ThienDinh() {
               <div style={{ height: 4 }} />
               <div style={{ fontSize: 11, fontWeight: 700, color: pal.textSecondary }}>{statusText}</div>
               <div style={{ height: 4 }} />
-              <div style={{ fontSize: 12.5, fontWeight: 600, color: pal.secondary, opacity: running ? 1 : 0, transition: 'opacity .3s' }}>{exhale ? 'Thở ra…' : 'Hít vào…'}</div>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: pal.secondary, opacity: running ? 1 : 0, transition: 'opacity .3s' }}>{curPhase.t}</div>
             </div>
           </div>
           <div style={{ height: 12 }} />
