@@ -8,6 +8,7 @@ import { usePalette } from '../palette';
 import { useShell } from '../shell';
 import { useEconomy, QUESTS } from '../data';
 import { DAILY_QUOTES } from '../../data/content';
+import { upcomingEvents } from '../../data/events';
 import { go } from '../../lib/router';
 import { Illus } from '../illus';
 import { MIcon } from '../icons';
@@ -138,6 +139,8 @@ export default function Home() {
   const { top, bottom } = useShell();
   const eco = useEconomy();
   const { text: quote, src: quoteSrc } = useQuote();
+  // 3 lễ/vía sắp tới (yêu cầu 2026-12-26: lấp khoảng trống cuối Trang chủ)
+  const upcoming = useMemo(() => upcomingEvents(new Date(), 3), []);
 
   const sweptToday = eco.swept || eco.fallen === 0;
   const rings = [
@@ -302,6 +305,61 @@ export default function Home() {
             </M1Card>
           </Row>
         </div>
+
+        {/* ── Sự kiện sắp tới: 3 lễ/vía gần nhất + nút mở Lịch (lấp khoảng trống cuối Trang chủ) ── */}
+        {upcoming.length > 0 && (
+          <div style={{ paddingTop: n2.m1(13), paddingLeft: n2.m1(25), paddingRight: n2.m1(25) }}>
+            <M1H2 text="Sự kiện sắp tới" />
+            <div style={{ height: n2.m1(14.9) }} />
+            <M1Card radius={16} padding={14} onTap={() => go('lich')} style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
+              {upcoming.map((ev, i) => (
+                <div
+                  key={`${ev.name}-${i}`}
+                  style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', ...(i ? { borderTop: `1px solid ${M1.creamBorder}`, marginTop: n2.m1(10), paddingTop: n2.m1(10) } : {}) }}
+                >
+                  <div style={{ flexShrink: 0, padding: `${n2.m1(2.8)}px ${n2.m1(9)}px`, backgroundColor: M1.cream, borderRadius: n2.m1(6) }}>
+                    <span style={m1t(n2, 12, { color: M1.ringText, weight: 600, whiteSpace: 'nowrap' })}>{ev.lunar ? `${ev.day}/${ev.month} ÂL` : `${ev.day}/${ev.month} DL`}</span>
+                  </div>
+                  <div style={{ width: n2.m1(10) }} />
+                  <div style={{ flex: 1, minWidth: 0, ...m1t(n2, 13.5, { weight: 600 }) }}>{ev.name}</div>
+                  <div style={{ width: n2.m1(10) }} />
+                  {ev.daysUntil === 0 ? (
+                    <span style={{ flexShrink: 0, ...m1t(n2, 12, { color: M1.green, weight: 700, whiteSpace: 'nowrap' }) }}>Hôm nay</span>
+                  ) : (
+                    <span style={{ flexShrink: 0, ...m1t(n2, 12, { color: M1.textGrey, whiteSpace: 'nowrap' }) }}>còn {ev.daysUntil} ngày</span>
+                  )}
+                </div>
+              ))}
+              <button
+                type="button"
+                aria-label="Xem Lịch"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  Haptic.light();
+                  go('lich');
+                }}
+                className="n2-press"
+                style={{
+                  marginTop: n2.m1(12),
+                  height: n2.m1(38),
+                  width: '100%',
+                  backgroundColor: M1.btnGold,
+                  border: 'none',
+                  borderRadius: n2.m1(10),
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: n2.m1(4),
+                  cursor: 'pointer',
+                  boxSizing: 'border-box',
+                }}
+              >
+                <span style={m1t(n2, 15, { color: '#FFFFFF', weight: 700 })}>Xem Lịch</span>
+                <MIcon name="chevron_right" size={n2.m1(20)} color="#FFFFFF" />
+              </button>
+            </M1Card>
+          </div>
+        )}
       </div>
     </div>
   );

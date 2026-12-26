@@ -301,7 +301,7 @@ export default function Home() {
                 Haptic.light();
                 go('lich');
               }}
-              style={{ alignSelf: 'stretch' }}
+              style={{ alignSelf: 'stretch', cursor: 'pointer' }}
             >
               {upcoming.map((ev, i) => (
                 <div
@@ -327,6 +327,33 @@ export default function Home() {
                   )}
                 </div>
               ))}
+              <button
+                type="button"
+                aria-label="Xem Lịch"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  Haptic.light();
+                  go('lich');
+                }}
+                className="n2-press"
+                style={{
+                  marginTop: m(12),
+                  height: m(38),
+                  width: '100%',
+                  backgroundColor: M2C.teal,
+                  border: 'none',
+                  borderRadius: m(10),
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: m(4),
+                  cursor: 'pointer',
+                  boxSizing: 'border-box',
+                }}
+              >
+                <span style={t(15, { color: '#FFFFFF', weight: 700 })}>Xem Lịch</span>
+                <MIcon name="chevron_right" size={m(20)} color="#FFFFFF" />
+              </button>
             </M2Card>
           </>
         )}

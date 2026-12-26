@@ -1,7 +1,9 @@
 // TAB 1 — TRANG CHỦ (mẫu 3 · Nắng Mai Ấm Áp, port của lib/m3/home.dart):
 // header sen + avatar + badge ngày tu, banner chào buổi sáng, thẻ Quét lá Cây Đa,
 // Tiến độ hôm nay (3 thẻ gắn dữ liệu thật) và khối tiện ích / nhiệm vụ ngày (cuộn xuống).
+import { useMemo } from 'react';
 import { go } from '../../lib/router';
+import { upcomingEvents } from '../../data/events';
 import { QUESTS, claimBonus6 } from '../../lib/economy';
 import { useEconomy, useSettings, useBeads } from '../data';
 import { useShell } from '../shell';
@@ -22,6 +24,8 @@ export default function Home() {
   const eco = useEconomy();
   const settings = useSettings();
   const beads = useBeads();
+  // 3 lễ/vía sắp tới (yêu cầu 2026-12-26: lấp khoảng trống cuối Trang chủ)
+  const upcoming = useMemo(() => upcomingEvents(new Date(), 3), []);
 
   const name = settings.name || 'Phật tử';
 
@@ -213,6 +217,62 @@ export default function Home() {
               {eco.bonus6 ? 'Đã đủ 5 nhiệm vụ — chạm để nhận thưởng +1 lá' : `Hoàn thành 5 nhiệm vụ để nhận thêm 1 lá · ví: ${eco.wallet} lá`}
             </div>
           </M3Card>
+
+          {/* ── Sự kiện sắp tới: 3 lễ/vía gần nhất + nút mở Lịch (lấp khoảng trống cuối Trang chủ) ── */}
+          {upcoming.length > 0 && (
+            <>
+              <div style={{ height: m3(30) }} />
+              <M3SectionTitle title="Sự kiện sắp tới" />
+              <div style={{ height: m3(14) }} />
+              <M3Card radius={20} padding={`${dx(14)}px ${dx(16)}px`} onTap={() => go('lich')}>
+                {upcoming.map((ev, i) => (
+                  <div
+                    key={`${ev.name}-${i}`}
+                    style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', minHeight: dx(42), ...(i ? { borderTop: `${dx(1)}px solid ${M3C.ringTrack}`, marginTop: dx(10), paddingTop: dx(10) } : {}) }}
+                  >
+                    <div style={{ flexShrink: 0, padding: `${dx(3)}px ${dx(9)}px`, backgroundColor: M3C.badgeBg, border: `${dx(1)}px solid ${M3C.badgeLine}`, borderRadius: 999, boxSizing: 'border-box' }}>
+                      <span style={t(12, { color: M3C.inkTan, weight: 600, whiteSpace: 'nowrap' })}>{ev.lunar ? `${ev.day}/${ev.month} ÂL` : `${ev.day}/${ev.month} DL`}</span>
+                    </div>
+                    <div style={{ width: dx(10) }} />
+                    <div style={{ flex: 1, minWidth: 0, ...t(13.5, { weight: 600 }) }}>{ev.name}</div>
+                    <div style={{ width: dx(10) }} />
+                    {ev.daysUntil === 0 ? (
+                      <span style={{ flexShrink: 0, ...t(12, { color: M3C.tick, weight: 700, whiteSpace: 'nowrap' }) }}>Hôm nay</span>
+                    ) : (
+                      <span style={{ flexShrink: 0, ...t(12, { color: M3C.inkBody, whiteSpace: 'nowrap' }) }}>còn {ev.daysUntil} ngày</span>
+                    )}
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  aria-label="Xem Lịch"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    Haptic.light();
+                    go('lich');
+                  }}
+                  className="n2-press"
+                  style={{
+                    marginTop: dx(12),
+                    height: dx(42),
+                    width: '100%',
+                    backgroundColor: M3C.ctaBg,
+                    border: 'none',
+                    borderRadius: dx(12),
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: dx(4),
+                    cursor: 'pointer',
+                    boxSizing: 'border-box',
+                  }}
+                >
+                  <span style={t(15, { color: M3C.ctaText, weight: 700 })}>Xem Lịch</span>
+                  <MIcon name="chevron_right" size={dx(20)} color={M3C.ctaText} />
+                </button>
+              </M3Card>
+            </>
+          )}
         </div>
       </div>
     </div>
