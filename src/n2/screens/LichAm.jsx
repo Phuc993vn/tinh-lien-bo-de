@@ -291,8 +291,8 @@ export default function LichAm() {
                 ))}
               </div>
             )}
-            {/* Ảnh Phật / cảnh Phật giáo trong ngày */}
-            {img && <img src={`${BASE}${img}`} alt="Ảnh Phật giáo trong ngày" draggable={false} style={{ marginTop: 12, width: '100%', height: 150, objectFit: 'cover', borderRadius: 14, display: 'block', backgroundColor: pal.surfaceElevated }} />}
+            {/* Ảnh cảnh Phật giáo trong ngày (chùa, rừng trúc, nơi thanh tịnh) */}
+            {img && <img src={`${BASE}${img}`} alt="Ảnh cảnh Phật giáo trong ngày" draggable={false} style={{ marginTop: 12, width: '100%', height: 150, objectFit: 'cover', borderRadius: 14, display: 'block', backgroundColor: pal.surfaceElevated }} />}
             {/* LỜI HAY NGÀY NÀY */}
             {wisdom && (
               <>
