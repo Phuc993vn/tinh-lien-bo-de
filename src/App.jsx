@@ -19,6 +19,8 @@ export default function App() {
   const medStatus = session.use((s) => s.status);
   const medSounds = useStore((s) => s.meditation.sounds);
   const sound = useStore((s) => s.ui?.sound ?? true);
+  // Nhạc thiền (màn Nhạc thiền v2.7.0): id bài đang nghe — phát lặp, nghe được ở mọi màn
+  const musicPlaying = useStore((s) => s.music?.playing ?? null);
   // Nhạc thiền của màn Cây Đa cũ (Quét Lá Đa) — phát khi đang ở màn đó và nhạc bật
   const sweepMusic = useStore((s) => s.sweep?.music !== false);
   const sweepLevel = useStore((s) => s.sweep?.level || 'Chậm rãi');
@@ -60,11 +62,13 @@ export default function App() {
   }, []);
 
   // Âm nền: tiếng thiền khi phiên thiền đang chạy (mọi màn) + nhạc thiền ở màn Quét Lá Đa
+  // + bài nhạc thiền người dùng chọn nghe (màn Nhạc thiền v2.7.0) — cùng chạy qua setAmbience
   useEffect(() => {
     const types = medStatus === 'running' && sound ? [...medSounds] : [];
+    if (musicPlaying && sound) types.push(musicPlaying);
     if (onSweep) types.push('zen');
     setAmbience(types, { period: levelPeriod });
-  }, [medStatus, medSounds, sound, onSweep, levelPeriod]);
+  }, [medStatus, medSounds, sound, onSweep, levelPeriod, musicPlaying]);
 
   return (
     <AppShell>

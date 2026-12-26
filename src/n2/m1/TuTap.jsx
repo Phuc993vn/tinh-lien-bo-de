@@ -162,13 +162,15 @@ export default function TuTap() {
           </div>
         )}
 
-        {(tracks.length > 0 || showKinhEntry || showTool) && (
+        {/* luôn hiển thị: danh sách có sẵn thẻ vào màn Nhạc thiền riêng (v2.7.0) */}
           <>
             <div style={{ paddingLeft: n2.m1(27), paddingTop: n2.m1(25.4) }}>
               <M1H2 text={cat === 'all' ? 'Nhạc thiền tĩnh tâm' : 'Bài phát được'} />
             </div>
             <div style={{ height: n2.m1(11.7) }} />
             <div style={{ paddingLeft: n2.m1(25), paddingRight: n2.m1(25), display: 'flex', flexDirection: 'column', rowGap: n2.m1(13) }}>
+              {/* Màn Nhạc thiền riêng (v2.7.0): 20 bài không lời, chọn bài nghe trực tiếp */}
+              <EntryCard label="Nhạc thiền" sub="20 bài Phật giáo không lời · chọn bài để nghe" illus="m1_it_lotus" onTap={() => go('nhacthien')} />
               {showKinhEntry && <EntryCard label="Kinh sách" sub="Mở kho kinh để đọc & tụng" illus="m1_it_scroll" onTap={() => go('kinhlist')} />}
               {tracks.map((t) => (
                 <TrackCard key={t.id} item={t} onTap={(x) => startSoundSession(x.id)} />
@@ -181,7 +183,6 @@ export default function TuTap() {
               )}
             </div>
           </>
-        )}
 
         {/* ── CÔNG CỤ TU TẬP (cuộn xuống mới thấy) ── */}
         <div style={{ paddingTop: n2.m1(26), paddingLeft: n2.m1(25), paddingRight: n2.m1(25) }}>

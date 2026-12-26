@@ -34,12 +34,14 @@ Cơ chế: `src/lib/audio.js` nạp mẫu bằng `ensureSample()` (fetch → dec
 `playMokugyo` phát file thật (fallback tổng hợp), các bài dài chạy qua `makeFile()` với
 `AudioBufferSourceNode` lặp vô hạn; đăng ký bài ↔ file ở `AMBIENCE_FILES` (src/n2/data.js).
 
-## 20 bài nhạc thiền Phật giáo không lời (v2.6.0 — sưu tầm CC0 freesound)
+## 20 bài nhạc thiền Phật giáo không lời (v2.6.0 — sưu tầm CC0 freesound; v2.7.0 tách màn riêng)
 
-Tách bạch với 11 âm nền của màn Thiền định: nhóm này là **nhạc thiền** nghe trong thư viện
-tab Tu tập (chip "Nhạc thiền"), toàn bộ **không có tiếng người nói/hát**, đã audition bằng
-spectrogram 2 cửa sổ/bài + cửa sổ đúng đoạn cắt. Mỗi bài: đoạn 120 giây giữa bản gốc,
-mono 44,1 kHz, MP3 80 kbps (~1,17 MB/bài, tổng ~23,4 MB), đỉnh −3 dB, vi-fade 12 ms hai mép.
+**Màn "Nhạc thiền" riêng** (vào từ thẻ "Nhạc thiền" ở tab Tu tập, route `#/nhacthien`):
+chạm bài nào nghe bài đó — KHÔNG phải phiên thiền đếm ngược như màn Thiền định (11 âm nền
+riêng), nhạc phát lặp liền mạch, rời màn vẫn nghe tiếp, vào lại thấy bài đang phát + nút Dừng.
+Toàn bộ **không có tiếng người nói/hát**, đã audition bằng spectrogram 2 cửa sổ/bài + cửa sổ
+đúng đoạn cắt. Mỗi bài: đoạn 120 giây giữa bản gốc, mono 44,1 kHz, MP3 80 kbps (~1,17 MB/bài,
+tổng ~23,4 MB), đỉnh −3 dB, vi-fade 12 ms hai mép.
 
 | File | Tên hiển thị (VN) | Tên bản gốc · tác giả | Thể loại | Link nguồn |
 |---|---|---|---|---|
