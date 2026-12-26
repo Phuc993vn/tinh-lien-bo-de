@@ -5,6 +5,12 @@ phát hành công cộng, không bắt buộc ghi công)**. Mỗi bản được
 (spectrogram) trước khi dùng: một cú gõ duy nhất với mõ; không có tiếng người nói, xe cộ
 hoặc nhiễu ghi âm với các bài nhạc.
 
+## Nhạc nền video mở đầu — "nước chảy thanh tịnh" (v2.12.0, thay bản v2.5.2)
+
+| File | Nguồn | Xử lý |
+| --- | --- | --- |
+| `public/video/mo-dau.mp4` (track audio) | ["Small Creek Runs over Sand Bank" · BenHarmSound](https://freesound.org/people/BenHarmSound/sounds/818504/) | Cắt 8–18 s, highpass 110 Hz + lowpass 7,5 kHz, RMS −29 dB nền suối chảy nhẹ suốt 0–9 s, fade-in 0,6 s, lắng 9→10 s; điểm nhấn tổng hợp khớp cảnh: plink giọt chạm nước ~2,98 s (−13,8 dB), chuông chùa mềm ~6,92 s lúc logo (−12,4 dB), hồi chuông khẽ ~8,35 s. Mux thẳng vào video (sync tuyệt đối). Bản nhạc cũ (v2.5.2/2.6.1) lưu `assets/mo-dau-nhac-cu-v261.mp4`; video gốc không nhạc `assets/mo-dau-goc-khong-nhac-moi.mp4` |
+
 ## Tiếng mõ (thay âm tổng hợp cũ)
 
 | File | Bài gốc · tác giả | Xử lý |
