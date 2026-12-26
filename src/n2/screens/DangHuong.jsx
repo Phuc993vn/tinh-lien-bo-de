@@ -1,9 +1,12 @@
-// DÂNG HƯƠNG (v2.3.0, yêu cầu riêng): thắp 3 cây hương mỗi ngày trên bát hương — khói bay
-// (CSS n2-smoke), đốm lửa nhấp nháy (n2-ember), tiếng chuông nhẹ; lưu chuỗi ngày dâng hương
-// liên tiếp (state incense). Kèm pháp ngữ hôm nay (data/wisdom). Vào từ ô "Dâng hương"
-// trong hàng "Nghi thức mỗi ngày" ở Trang chủ Mẫu 1 (mockup m1 có sẵn ô này).
+// DÂNG HƯƠNG (v2.3.0, yêu cầu riêng): thắp 3 cây hương mỗi ngày trên LƯ HƯƠNG ĐỒNG thật
+// (v2.11.0 — ảnh lư hương đồng Gemini n2/illus/lu_huong.webp, tách nền trắng, thay bát
+// CSS cũ) — khói bay (CSS n2-smoke), đốm lửa nhấp nháy (n2-ember), hào quang ấm khi
+// đã thắp, tiếng chuông nhẹ; lưu chuỗi ngày dâng hương (state incense). Kèm pháp ngữ
+// hôm nay (data/wisdom). Vào từ ô "Dâng hương" trong hàng "Nghi thức mỗi ngày"
+// ở Trang chủ Mẫu 1 (mockup m1 có sẵn ô này).
 import { useState } from 'react';
 import { useN2, Haptic } from '../ds';
+import { illusUrl } from '../illus';
 import { usePalette, alpha } from '../palette';
 import { SubviewBar, StatTile, SOFT_SHADOW } from '../ui';
 import { snack } from '../overlay';
@@ -86,16 +89,21 @@ export default function DangHuong() {
         <SubviewBar title="Dâng hương" onBack={() => back()} />
         <div style={{ height: 18 }} />
 
-        {/* ── Bát hương + 3 cây hương ── */}
-        <div style={{ padding: 24, backgroundColor: pal.surface, borderRadius: 22, border: `1px solid ${pal.border}`, boxShadow: SOFT_SHADOW, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <div key={flash} style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-end', gap: 14, height: 56 }}>
-            <Stick lit={litToday} tilt={-7} delay={0} />
-            <Stick lit={litToday} tilt={0} delay={0.5} />
-            <Stick lit={litToday} tilt={7} delay={1} />
+        {/* ── Lư hương đồng (ảnh thật) + 3 cây hương ── */}
+        <div style={{ padding: '22px 24px 16px', backgroundColor: pal.surface, borderRadius: 22, border: `1px solid ${pal.border}`, boxShadow: SOFT_SHADOW, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div key={flash} style={{ position: 'relative', width: 172, height: 196 }}>
+            {/* hào quang ấm sau lư khi đã thắp */}
+            {litToday && <div style={{ position: 'absolute', bottom: 6, left: 10, right: 10, top: 44, background: 'radial-gradient(ellipse at 50% 68%, rgba(255,186,92,0.22) 0%, rgba(255,150,60,0.10) 45%, transparent 72%)', borderRadius: '50%', filter: 'blur(1px)' }} />}
+            {/* 3 cây hương cắm vào miệng lư */}
+            <div style={{ position: 'absolute', bottom: 122, left: 0, right: 0, display: 'flex', flexDirection: 'row', justifyContent: 'center', gap: 24, alignItems: 'flex-end' }}>
+              <Stick lit={litToday} tilt={-7} delay={0} />
+              <Stick lit={litToday} tilt={0} delay={0.5} />
+              <Stick lit={litToday} tilt={7} delay={1} />
+            </div>
+            {/* lư hương đồng */}
+            <img src={illusUrl('lu_huong')} alt="Lư hương đồng" draggable={false} style={{ position: 'absolute', bottom: 0, left: 0, width: 172, height: 172, display: 'block' }} />
           </div>
-          {/* thân bát hương */}
-          <div style={{ marginTop: 2, width: 118, height: 34, borderRadius: '8px 8px 16px 16px', background: `linear-gradient(180deg, ${alpha(pal.primary, 0.32)} 0%, ${alpha(pal.primary, 0.5)} 100%)`, border: `1px solid ${alpha(pal.primary, 0.5)}`, boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.18)' }} />
-          <div style={{ marginTop: 10, fontSize: 12, fontWeight: 700, color: litToday ? pal.primaryDark : pal.textSecondary }}>
+          <div style={{ marginTop: 6, fontSize: 12, fontWeight: 700, color: litToday ? pal.primaryDark : pal.textSecondary }}>
             {litToday ? 'Hôm nay đã dâng hương — tâm an lành 🙏' : 'Chưa dâng hương hôm nay'}
           </div>
         </div>
