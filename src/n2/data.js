@@ -179,6 +179,15 @@ const CAT = {
   'kinh-vo-luong-tho-trich': ['Tịnh độ', '48 đại nguyện (trích)'],
   'kinh-phap-cu-trich': ['Kinh điển', 'Kệ chọn diễn nghĩa'],
   'kinh-thien-sinh-trich': ['Kinh điển', 'Sáu hướng người tại gia'],
+  // ── 8 bài sưu tầm đợt 2 (v2.9.0 — src/data/sutras-more2.js) ──
+  'kinh-vu-lan': ['Kinh điển', 'Đại báo hiếu — mùa Vu Lan'],
+  'kinh-chuyen-phap-luan': ['Kinh nguyên thủy', 'Bài giảng đầu tiên của Phật'],
+  'kinh-tu-thap-nhi-chuong': ['Kinh điển', 'Trích 12 chương giáo nghĩa'],
+  'luc-to-dan-kinh-trich': ['Kinh điển', 'Kệ Lục Tổ Huệ Năng'],
+  'kinh-dia-tang-trich': ['Kinh điển', 'Bổn nguyện Địa Tạng'],
+  'kinh-duoc-su-trich': ['Kinh điển', '12 đại nguyện Dược Sư'],
+  'kinh-vien-giac-trich': ['Kinh điển', 'Chương Văn Thù'],
+  'kinh-phap-hoa-trich': ['Kinh điển', 'Trích phẩm Phương Tiện'],
 };
 /** Hàng chip lọc của màn Kinh sách. */
 export const SUTRA_TABS = [
@@ -187,6 +196,7 @@ export const SUTRA_TABS = [
   { id: 'Tịnh độ', label: 'Tịnh độ' },
   { id: 'Phổ Môn', label: 'Phổ Môn' },
   { id: 'Kinh điển', label: 'Kinh điển' },
+  { id: 'Kinh nguyên thủy', label: 'Nguyên thủy' },
   { id: 'Thần chú', label: 'Thần chú' },
   { id: 'Kệ', label: 'Kệ' },
 ];

@@ -21,7 +21,8 @@
 //   { type: 'text', text }           — đoạn dẫn (lời khai kinh, lời hiệu chú...)
 //   { type: 'mantra', text, no }     — một câu chú, `no` đánh số từ 1
 
-import SUTRAS_EXTRA from './sutras-more';
+import SUTRAS_EXTRA from './sutras-more.js';
+import SUTRAS_EXTRA2 from './sutras-more2.js';
 
 const BASE_SUTRAS = [
   // ─────────────────────────────────────────────────────────────────────────────
@@ -1012,5 +1013,5 @@ const BASE_SUTRAS = [
 ];
 
 // v2.4.0: 10 bài gốc + 8 bài sưu tầm thêm (sutras-more.js)
-export const SUTRAS = [...BASE_SUTRAS, ...SUTRAS_EXTRA];
+export const SUTRAS = [...BASE_SUTRAS, ...SUTRAS_EXTRA, ...SUTRAS_EXTRA2];
 export default SUTRAS;

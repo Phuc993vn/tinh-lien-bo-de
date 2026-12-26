@@ -1,0 +1,14 @@
+10 lời nhắc tạo ảnh cảnh Phật giáo cho DAILY_IMAGES (Lịch Âm — v2.8.x)
+Qua Gemini (tài khoản người dùng, trình duyệt Orca) — chế độ "Tạo hình ảnh", tỷ lệ 16:9.
+Lưu ảnh gốc + prompt theo quy ước assets/gemini/. Ảnh dùng trong app: public/n2/daily/canh_*.webp.
+
+1. canh_aosen: Ảnh chụp phong cảnh thật, tỷ lệ ngang: hồ sen nở hoa hồng trước cổng chùa cổ kính Việt Nam buổi sáng sớm, sương mỏng bay trên mặt nước, nắng vàng dịu chiếu qua tán lá, không người, không chữ viết, không logo
+2. canh_chuatre: Ảnh chụp phong cảnh thật: ngôi chùa mái ngói cổ giữa rừng tre xanh ngát, nắng sớm xuyên qua lá tre, con đường đá dẫn tới cổng chùa, không người, không chữ viết, không logo
+3. canh_bode: Ảnh chụp phong cảnh thật: cây bồ đề cổ thụ trước sân chùa, tán lá xanh rủ, ánh sáng xuyên qua từng tầng lá, vài lá vàng rơi trên nền đá, tĩnh tại, không người, không chữ viết
+4. canh_tamquan: Ảnh chụp phong cảnh thật: cổng tam quan chùa cổ sơn đỏ phủ rêu xanh, cây xanh hai bên, con đường nhỏ trải lá mùa thu, ánh chiều dịu nhẹ, không người, không chữ viết
+5. canh_thapchuong: Ảnh chụp phong cảnh thật lúc bình minh: tháp chuông chùa cổ in bóng trên mặt hồ tĩnh lặng, mây hồng phản chiếu, sương mỏng, không người, không chữ viết
+6. canh_bantho: Ảnh chụp thật: bàn thờ Phật trong chùa với bát hương đồng tỏa khói trắng mềm mại, hai ngọn nến, bông sen trắng trong lọ, ánh sáng ấm dịu, không người, không chữ viết
+7. canh_tranghat: Ảnh chụp cận cảnh thật: chuỗi tràng hạt gỗ đặt trên cuốn kinh cũ, bên cạnh chén trà gốm còn khói, ánh nến ấm áp, hậu cảnh mờ là góc chùa, không chữ viết
+8. canh_duongda: Ảnh chụp phong cảnh thật: con đường đá rêu phong dẫn lên chùa trên đồi, cây xanh hai bên, nắng chiếu qua tán lá, xa xa thấy mái chùa, không người, không chữ viết
+9. canh_nuichua: Ảnh chụp phong cảnh thật: núi non hùng vĩ mây trắng vờn quanh, một ngôi chùa nhỏ mái ngói nằm bên vách đá lưng chừng núi, hoàng hôn vàng cam, không người, không chữ viết
+10. canh_vuonchua: Ảnh chụp phong cảnh thật sau cơn mưa: vườn chùa với lá sen đọng giọt nước long lanh, ánh sáng dịu sau mưa, xa là mái điện chùa, không người, không chữ viết
