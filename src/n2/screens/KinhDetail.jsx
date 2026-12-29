@@ -31,6 +31,7 @@ export default function KinhDetail({ id }) {
   const pal = usePalette();
   const sutra = sutraById(id);
   const reader = useStore((s) => s.reader);
+  const ttsVoice = useStore((s) => s.ui.ttsVoice);
   const font = reader.font || FONT_DEFAULT;
   const chapters = sectionsOf(sutra);
   const multi = chapters.length > 1;
@@ -93,7 +94,9 @@ export default function KinhDetail({ id }) {
       setVerseIdx(i);
       scrollToVerse(i);
       const b = ch.blocks[i];
-      await speak(b.type === 'verse' ? b.han : b.text);
+      // Giọng AI: audio sinh sẵn theo từng câu kệ của chính chương này (mục public/audio/kinh)
+      const audioUrl = ttsVoice === 'ai' ? `audio/kinh/${sutra.id}/${chapter}-${i}.mp3` : undefined;
+      await speak(b.type === 'verse' ? b.han : b.text, { audioUrl });
     }
     if (run.current !== my) return;
     clearInterval(timer.current);

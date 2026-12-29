@@ -27,7 +27,7 @@ export function initialState() {
     notices: { readOn: null },
     // ── Bộ giao diện N2 ──
     // avatar (v2.3.0) = dataURL ảnh đại diện người dùng tự tải (rỗng = dùng ảnh mặc định từng mẫu)
-    ui: { template: 'ivory', sound: true, haptic: true, name: '', firstUse: '', ttsVoice: 'nu', ttsRate: 0.45, avatar: '' },
+    ui: { template: 'ivory', sound: true, haptic: true, name: '', firstUse: '', ttsVoice: 'ai', ttsRate: 0.45, avatar: '' },
     // Kinh tế lá vàng: điểm danh, Cây Đa rơi lá, nhiệm vụ ngày (xem src/lib/economy.js)
     eco: {
       day: '',

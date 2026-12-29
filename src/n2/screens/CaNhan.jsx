@@ -28,7 +28,7 @@ const AVATAR = { ivory: 'm1_avatar', jade: 'm2_avatar', apricot: 'm3_avatar' };
 const avatarUrl = (key) => illusUrl(AVATAR[key] || 'm1_avatar');
 const FONT_OPTIONS = [16, 17, 18, 20, 22, 24];
 const VERSE_FONT = "'Cormorant Garamond', Georgia, serif";
-const APP_VERSION = '2.18.1'; // giữ đồng bộ versionName trong android/app/build.gradle + package.json
+const APP_VERSION = '2.19.0'; // giữ đồng bộ versionName trong android/app/build.gradle + package.json
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const fmtDate = (iso) => {
@@ -53,8 +53,14 @@ function VoiceBody({ draft, set }) {
       <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--n2-text-2)' }}>Giọng đọc</div>
       <div style={{ height: 8 }} />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        <PillChip label="Giọng Nam" selected={draft.voice === 'nam'} onTap={() => set({ voice: 'nam' })} />
-        <PillChip label="Giọng Nữ" selected={draft.voice !== 'nam'} onTap={() => set({ voice: 'nu' })} />
+        <PillChip label="AI · Nữ (Google)" selected={draft.voice === 'ai'} onTap={() => set({ voice: 'ai' })} />
+        <PillChip label="Giọng Nam (thiết bị)" selected={draft.voice === 'nam'} onTap={() => set({ voice: 'nam' })} />
+        <PillChip label="Giọng Nữ (thiết bị)" selected={draft.voice === 'nu'} onTap={() => set({ voice: 'nu' })} />
+      </div>
+      <div style={{ height: 8 }} />
+      <div style={{ fontSize: 11.5, lineHeight: 1.45, color: 'var(--n2-text-2)' }}>
+        Giọng AI thu sẵn cho 26 bài kinh — nghe được cả khi máy không có giọng tiếng Việt (cần mạng lần đầu trên web).
+        Giọng thiết bị đọc mọi văn bản bằng trình đọc của máy.
       </div>
       <div style={{ height: 16 }} />
       <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--n2-text-2)' }}>Tốc độ đọc: {Math.round(draft.rate * 100)}%</div>
@@ -465,7 +471,7 @@ export default function CaNhan() {
   };
 
   const ttsDialog = async () => {
-    draft.current = { voice: ui.ttsVoice || 'nu', rate: ui.ttsRate ?? 0.45 };
+    draft.current = { voice: ui.ttsVoice || 'ai', rate: ui.ttsRate ?? 0.45 };
     const i = await dialog({
       title: <div style={{ fontSize: 17, fontWeight: 800, color: pal.textPrimary }}>Giọng đọc kinh</div>,
       body: <VoiceBody draft={draft.current} set={(p) => (draft.current = { ...draft.current, ...p })} />,
@@ -671,7 +677,7 @@ export default function CaNhan() {
         {/* NHẮC TU TẬP (v2.3.0): thông báo Android thật — xem src/lib/reminders.js */}
         <AppTile leading={<IconBox name="alarm" />} title="Nhắc tu tập hằng ngày" subtitle={reminders.on ? `Đang bật · ${reminders.morning} sáng · ${reminders.evening} tối` : 'Chọn giờ nhắc mỗi ngày'} onTap={() => { Haptic.light(); remindersDialog(); }} />
         {tileGap}
-        <AppTile leading={<IconBox name="record_voice_over" />} title="Giọng đọc kinh (Nam/Nữ · tốc độ)" subtitle={`Giọng ${ui.ttsVoice === 'nam' ? 'Nam' : 'Nữ'} · ${Math.round((ui.ttsRate ?? 0.45) * 100)}%`} onTap={ttsDialog} />
+        <AppTile leading={<IconBox name="record_voice_over" />} title="Giọng đọc kinh (AI · Nam/Nữ · tốc độ)" subtitle={`Giọng ${ui.ttsVoice === 'ai' ? 'AI · Nữ (Google)' : ui.ttsVoice === 'nam' ? 'Nam' : 'Nữ'} · ${Math.round((ui.ttsRate ?? 0.45) * 100)}%`} onTap={ttsDialog} />
         {tileGap}
         <AppTile leading={<IconBox name="format_size" />} title="Cỡ chữ đọc kinh mặc định" subtitle={`${store.get().reader.font || 18} px · tùy chỉnh 16–24 px`} onTap={fontDialog} />
         {tileGap}
